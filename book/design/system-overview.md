@@ -9,6 +9,10 @@ Book, and they use its design and agreed roadmaps to build the system. The engin
 checks the deterministic rules and makes evidence and gaps available to that
 work. mdBook presents the same Book and results for people to inspect.
 
+These design chapters describe the intended system and remain drafts for review; individual governing records state their own acceptance. Start here and with [Using Anchor Book with an Agent](user-guidance.md), then read the capabilities relevant to the work. Navigation lists those chapters directly. The roadmaps record progress and evidence.
+
+Changes to the goal are made in the owning design chapters through the project's review workflow. When RFD support is enabled, proposals coordinate changes across affected design and work; Git history retains superseded designs.
+
 ## Anchors
 
 > **`A-check-independent-build`** (accepted): **A broken Book remains diagnosable by its own engine**
@@ -33,31 +37,47 @@ work. mdBook presents the same Book and results for people to inspect.
 
 ## Components
 
+The engine library owns four groups of operations: checking the Book, evaluating evidence, delivering agent instructions and managed content, and rendering records. The CLI selects those operations and handles arguments, streams, and exit status. Rust integrations call the library directly. The mdBook adapter connects checking and rendering to mdBook's chapter protocol. Shared readers and rules give each entry point a consistent interpretation of the Book.
+
 ```mermaid
-%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+%%{init: {"flowchart": {"useMaxWidth": false, "nodeSpacing": 16, "rankSpacing": 30, "padding": 12}}}%%
 flowchart LR
-    callers["CLI, CI, Rust tests"] --> engine["Engine library"]
-    source["Book and configuration"] --> engine
-    core["Versioned core content"] --> engine
-    later["Other Books and verifiers"] -.-> engine
-    engine --> results["Findings, contract, progress"]
-    engine -->|"materialize"| managed["Managed Book content"]
-    mdbook["mdBook"] --> adapter["Anchor Book preprocessor"]
-    adapter --> engine
-    adapter --> site["mdBook renderer"]
-    class callers,source,core,later,mdbook guide-context
-    class engine,adapter,site guide-build
-    class results,managed guide-design
+    callers["CLI and Rust<br/>callers"]
+    mdbook["mdBook"]
+    subgraph engine["Engine library"]
+        checking["Checking<br/>check"]
+        verification["Verification<br/>verify · proof"]
+        delivery["Content delivery<br/>contract · template<br/>bootstrap"]
+        rendering["Rendering<br/>md"]
+        model["Configuration · Navigation<br/>Records · Roadmaps"]
+        content["Versioned content<br/>Ownership and change plans"]
+        checking --> model
+        verification --> model
+        rendering --> model
+        delivery --> content
+    end
+    callers --> checking & verification & delivery & rendering
+    mdbook -->|"md"| rendering
+    verification -->|"execute"| runners["Native test and<br/>proof tools"]
+    class callers,mdbook,runners guide-context
+    class checking,verification,delivery,rendering guide-build
+    class model,content guide-design
 ```
 
-The boxes describe responsibilities, not separate services or Cargo packages.
-Dashed inputs are cross-Book and verifier
-integrations whose formats are outside this design. People and agents use the CLI; automation can call
-either the CLI or Rust library. On the rendering path, mdBook reads the authored
-and managed Book files and supplies their chapter content to the preprocessor.
+The diagram groups responsibilities within one library. Arrows from operations to shared elements show their principal dependencies. The [Rust Engine](rust-engine.md#internal-boundaries) defines the module and API boundaries. The elements below keep identity, source interpretation, and result meaning consistent across operations.
 
-The [record-rendering adapter](record-rendering.md) uses shared records to present anchors and authorities within files read by mdBook. Structural
-checking operates independently of the renderer and its output.
+| Shared element | Responsibility |
+| --- | --- |
+| [Configuration and navigation](configuration.md) | Resolve phase, paths, section roles, and chapter membership; retain the source locations that explain those choices. |
+| [Records and authority](authority-definitions.md) | Read requirements, decisions, anchors, and criteria; establish unique identities and validate authority relationships. |
+| [Roadmap model](roadmap-definitions.md) | Read milestones, authored status, tasks, completion criteria, anchor coverage, and completion claims. |
+| [Evidence model and runners](verification-evidence.md) | Resolve links to criteria, identify evaluated inputs and scope, execute native checks, and combine their outcomes with required proof guards. Recorded approval or completion cannot substitute for passing evidence. |
+| [Versioned content and ownership](project-guidance.md) | Supply the contract, templates, and rendering assets; distinguish engine-owned content from project-owned content when planning changes. |
+| [Typed findings and results](rust-engine.md#internal-boundaries) | Preserve locations, scope, failures, and incomplete evaluation for callers to format, assert, or render. Change plans remain distinct from observations and evidence. |
+
+Sharing these elements does not require every operation to read every input. Contract retrieval needs the configured phase and packaged text; bootstrap inspects configuration and its instruction-file destinations. Checking reads the configured Book, while verification additionally reads declared evidence sources and invokes native runners. Rendering consumes chapter text supplied by mdBook and completed evidence when configured. Loading configuration alone does not validate the Book, and rendering does not execute verification.
+
+The [Book state view](book-state.md) combines configuration, navigation, records, and roadmaps into a status report with links to its sources. The same check reports structural findings and identifies any unavailable inventories. Verification results come from a separate operation.
 
 ## What a Book describes
 
@@ -128,23 +148,23 @@ an example.
 
 ## Operations
 
-Operations share engine models and rules. Record rendering obtains its chapter
-inventory from mdBook and does not require project configuration.
+The command surface selects library operations with explicit inputs and effects. This table describes their intended responsibilities; [project guidance](../working-on-anchor-book.md#available-tools-and-checks) and the roadmaps identify what is delivered. Agents and CI can inspect typed library results or use the CLI's presentation of those results.
 
-| Operation | Purpose | Writes |
+| Command | Library responsibility | Output and effects |
 | --- | --- | --- |
-| Initialize | Configure a new Book and establish its initial structure through materialization | Configuration and scaffold |
-| Adopt | Map an existing project into Book roles, expose gaps, and apply reviewed changes through materialization | Agreed configuration and managed structure |
-| Materialize | Reconcile required structure, core content, and selected integration settings | Declared managed content |
-| Check | Evaluate the current Book against an explicit rule scope | None |
-| Verify | Evaluate linked tests and proofs; report progress by chapter, anchor, and criterion | Derived evidence reports only |
-| Contract | Return the effective AI Working Contract through a command into agent context | None |
-| Build | Assemble anchor, verification, and roadmap progress and render it using mdBook | Derived reports and rendered output |
+| `check` | Evaluate structure within a declared rule scope and derive the Book’s recorded status. | Findings, evaluation limits, and source-linked state; no writes or project-tool execution. |
+| `verify` | Resolve criterion links, execute configured tests and proofs, evaluate required guards, and assess completion claims. | Evidence by method, criterion, anchor, and chapter, with input identity and scope; writes only derived verification output. |
+| `proof` | Run the strict native proof-target gate used by verification. | Target and function results under verification output; target success alone does not satisfy a criterion's proof guards. |
+| `contract` | Select the complete effective AI Working Contract for the configured phase. | Print the common contract and any applicable phase guidance to stdout. Retrieval is read-only. |
+| `template` | Supply a versioned starter, such as project guidance, for adaptation by the project. | Text on stdout; no installation or claim of ownership over the project's later edits. |
+| `bootstrap` | Plan and apply the engine-owned agent startup section within explicit ownership boundaries. | Located conflicts, a read-only drift check, or explicit instruction-file updates; retrieving the contract remains a separate operation. |
+| `md` | Adapt mdBook's input to the shared structural check and record/roadmap renderer; present applicable completed evidence. | Transformed chapter content returned to mdBook, which writes the rendered site; authored sources stay unchanged and no tests or proofs run. |
 
-Materialization preserves project-authored design and authority. It plans changes
-within explicit ownership boundaries, detects conflicts, and produces no changes
-when managed content already conforms. It does not prevent subsequent edits;
-checks detect drift and CI can gate it.
+The record and roadmap readers and renderer are also library interfaces. They operate on supplied chapter text, so another Rust caller can use them without mdBook or process I/O. The `md` command adds the configured structural gate and mdBook protocol around that rendering operation. [Record Rendering](record-rendering.md) defines the presentation and link behavior.
+
+Initialization and adoption are setup workflows. Initialization establishes a new configuration and Book structure; adoption maps an existing project into Book roles, exposes gaps, and applies agreed configuration and managed structure. Both use templates and materialization. Materialization reconciles required structure, versioned content, and selected integration settings within declared ownership boundaries. Bootstrap is the specific instruction-file operation within that broader responsibility. These workflows do not imply additional CLI commands.
+
+Materialization preserves project-authored design and authority. It plans changes within explicit ownership boundaries, detects conflicts, and produces no changes when managed content already conforms. It does not prevent subsequent edits; checks detect drift and CI can gate it.
 
 Build keeps three views distinct: anchor development, verification evidence,
 and agreed roadmap completion. Missing, failed, stale, or incomplete evidence
@@ -162,6 +182,8 @@ state, paths, commands, and policies remain in normal Book content and configura
 Repository bootstrap instructions identify the contract, project guidance, and
 Book source. Agents read all three; retrieving the contract alone does not supply
 project context.
+
+The engine owns and injects the bootstrap as a [managed section of AGENTS.md](project-integration.md#managed-bootstrap-section), preserving the rest of that project-owned file. Setup and upgrade reconcile this versioned entry point; ordinary contract retrieval does not rewrite it.
 
 [Project Guidance and Terminology](project-guidance.md) defines that local
 guidance and the ownership split between standard and project terms. Versioned

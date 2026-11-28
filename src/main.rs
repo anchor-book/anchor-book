@@ -1,4 +1,6 @@
 //! CLI invocation, streams, and exit statuses for engine adapters.
+#[path = "cli/bootstrap.rs"]
+mod bootstrap;
 use std::{
     io::{self, Read, Write},
     process::ExitCode,
@@ -24,6 +26,9 @@ fn main() -> ExitCode {
     if args.first().is_some_and(|a| a == "template") {
         return template(&args[1..]);
     }
+    if args.first().is_some_and(|a| a == "bootstrap") {
+        return bootstrap::run(&args[1..]);
+    }
     if args.len() == 1 && (args[0] == "--version" || args[0] == "-V") {
         return if writeln!(
             io::stdout().lock(),
@@ -41,7 +46,7 @@ fn main() -> ExitCode {
             ExitCode::FAILURE
         };
     }
-    let help = "Anchor Book engine prototype\n\nUsage: anchorbook check --config PATH | verify --config PATH | proof --config PATH | md [supports html] | contract [--config PATH] | template project-guidance | --help | --version\n\nRecord reading is available through the Rust library.\nThe mdBook 0.5.4 HTML adapter is available through md; it checks structure before rendering.\nStructural checking and configuration loading are available.\ncontract prints the common AI Working Contract; --config appends guidance for the configured phase.\ntemplate project-guidance prints a starter for project-owned working instructions without changing files.\nMaterialization is not implemented.\n";
+    let help = "Anchor Book engine prototype\n\nUsage: anchorbook check --config PATH | verify --config PATH | proof --config PATH | md [supports html] | contract [--config PATH] | bootstrap --config PATH --agents PATH --command COMMAND [--check] [--replace FILE] | template project-guidance | --help | --version\n\nRecord reading is available through the Rust library.\nThe mdBook 0.5.4 HTML adapter is available through md; it checks structure before rendering.\ncheck reports structural findings and a bounded Book state view from current sources; it runs no project tools.\ncontract prints the common AI Working Contract; --config appends guidance for the configured phase.\ntemplate project-guidance prints a starter for project-owned working instructions without changing files.\nbootstrap installs or updates the engine-owned AGENTS.md section; --check compares without writing. General Book materialization is not implemented.\n";
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
         return if writeln!(io::stdout().lock(), "{help}").is_ok() {
             ExitCode::SUCCESS
@@ -121,16 +126,24 @@ fn md(args: &[std::ffi::OsString]) -> ExitCode {
             io::stderr().lock().write_all(text.as_bytes())?;
             return Ok(ExitCode::from(outcome.exit_code()));
         }
-        // The check passed, so the configuration loads; its roadmap role names the
-        // chapter whose subtree holds the Book's roadmaps.
+        // Use the same section selection as verification, including part siblings.
         let configuration = anchor_book::configuration::load(&config)?;
-        let roadmaps = configuration
-            .section(anchor_book::configuration::SectionRole::ImplementationRoadmaps)
-            .strip_prefix(configuration.source())
-            .ok()
-            .map(std::path::Path::to_path_buf);
-        let output =
-            anchor_book::adapters::mdbook::preprocess_with_roadmaps(&request, roadmaps.as_deref())?;
+        use anchor_book::configuration::{SectionRole, SectionScope};
+        let role = SectionRole::ImplementationRoadmaps;
+        let output = match configuration.section_scope(role) {
+            SectionScope::Chapter => {
+                let root = configuration
+                    .section(role)
+                    .strip_prefix(configuration.source())?;
+                anchor_book::adapters::mdbook::preprocess_with_roadmaps(&request, Some(root))?
+            }
+            SectionScope::Part => {
+                let roadmaps = anchor_book::checking::section_chapters(&configuration, role)?;
+                anchor_book::adapters::mdbook::preprocess_with_roadmap_chapters(
+                    &request, &roadmaps,
+                )?
+            }
+        };
         writeln!(io::stdout().lock(), "{output}")?;
         Ok(ExitCode::SUCCESS)
     })();
@@ -155,9 +168,9 @@ fn check(args: &[std::ffi::OsString]) -> ExitCode {
         let _ = writeln!(io::stderr().lock(), "Usage: anchorbook check --config PATH");
         return ExitCode::from(2);
     }
-    let report = structural_report(std::path::Path::new(&args[1]));
-    let outcome = report.outcome();
-    let text = anchor_book::adapters::check::format_report(&report);
+    let observation = anchor_book::checking::check_with_state(std::path::Path::new(&args[1]));
+    let outcome = observation.structure.outcome();
+    let text = anchor_book::adapters::check::format_observation(&observation);
     let written = if outcome == anchor_book::checking::Outcome::Incomplete {
         io::stderr().lock().write_all(text.as_bytes())
     } else {

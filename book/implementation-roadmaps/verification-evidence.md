@@ -23,12 +23,7 @@ results and old review-method states are not current verification evidence;
 
 ## Sequence and scope
 
-The [development sequence](index.md#first-major-milestone-symposium-adopts-anchor-book)
-starts with engine reporting, using the existing model, test runner, and CLI from
-milestones 4 and 1. Independent fixtures and this Book supply the first acceptance
-cases; new Symposium tests or coding trials are not prerequisites. Milestone 2's
-native proof runner and engine CI remain in place for their recorded scope;
-Symposium's work uses tests and requires no Verus.
+The [development sequence](symposium-integration.md#first-major-milestone-symposium-adopts-anchor-book) starts with engine reporting, using the existing model, test runner, and CLI from milestones 4 and 1. Independent fixtures and this Book supply the first acceptance cases; new Symposium tests or coding trials are not prerequisites. Milestone 2's native proof runner and engine CI remain in place for their recorded scope; Symposium's work uses tests and requires no Verus.
 
 Milestone 3 exposes current results directly to agents through the library and
 CLI. Milestone 9 then exercises correction from those results and connects

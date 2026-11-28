@@ -1,10 +1,6 @@
 # Research
 
-This chapter holds source observations and exploratory comparisons. They explain
-what was observed at a recorded revision, not what the target must do. Governing
-design belongs in [Design](design/index.md); unresolved choices belong in
-[Open questions](open-questions.md). Roadmaps own scoped trial results, remaining
-work, and completion evidence.
+This chapter holds source observations and exploratory comparisons. They explain what was observed at a recorded revision, not what the target must do. Governing design belongs in [Design](design/system-overview.md); unresolved choices belong in [Open questions](open-questions.md). Roadmaps own scoped trial results, remaining work, and completion evidence.
 
 ## Record syntax observations
 

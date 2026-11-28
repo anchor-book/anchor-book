@@ -1,14 +1,47 @@
 //! Read-only structural checking, independent of rendering and project tools.
+mod book_state;
 mod inspect;
 mod model;
 mod navigation;
 mod rules;
+mod sections;
 
 use crate::configuration::{self, SourceState};
+pub use book_state::{
+    Availability, BookChapter, BookComponent, BookState, ChapterTarget, GoverningLink,
+    ObservedMilestone, ObservedText, StateProblem,
+};
 pub use model::{
     CheckError, CheckReport, Finding, Group, GroupResult, Kind, Location, Outcome, State,
 };
+pub use sections::{SectionError, section_chapters};
 use std::path::Path;
+
+#[cfg(test)]
+#[path = "../tests/support/checking.rs"]
+mod fixture;
+
+/// Structural evaluation and independently available Book observations.
+#[derive(Debug)]
+pub struct BookCheck {
+    /// The unchanged structural/v1 report, including incomplete findings.
+    pub structure: CheckReport,
+    /// Current authored facts, never a computed verification or readiness result.
+    pub state: BookState,
+}
+
+/// Check structure and collect the current Book state from the same inputs.
+///
+/// Inspect both `structure.outcome()` and `state.availability()`. Malformed
+/// records can make state partial while structure passes. No tools run and no
+/// files are written. Unlike [`check`], this also reads chapter contents.
+pub fn check_with_state(config_path: &Path) -> BookCheck {
+    let (structure, state) = run(config_path, true);
+    BookCheck {
+        structure: structure.unwrap_or_else(CheckError::into_report),
+        state,
+    }
+}
 
 /// Inspect the configured Book and return a completed report or an incomplete error.
 ///
@@ -31,8 +64,13 @@ use std::path::Path;
 /// # Ok::<(), anchor_book::checking::CheckError>(())
 /// ```
 pub fn check(config_path: &Path) -> Result<CheckReport, CheckError> {
+    run(config_path, false).0
+}
+
+fn run(config_path: &Path, collect_state: bool) -> (Result<CheckReport, CheckError>, BookState) {
     let mut report = CheckReport::new(config_path);
-    let config = match configuration::load(config_path) {
+    let mut state = BookState::default();
+    let (config, config_text) = match configuration::load_with_source(config_path) {
         Ok(config) => config,
         Err(error) => {
             report.base = std::path::absolute(config_path)
@@ -53,6 +91,14 @@ pub fn check(config_path: &Path) -> Result<CheckReport, CheckError> {
                 Kind::Configuration
             };
             let code = error.kind().code();
+            if collect_state {
+                state.problems.push(StateProblem::new(
+                    BookComponent::Configuration,
+                    code,
+                    location.clone(),
+                    error.to_string(),
+                ));
+            }
             let mut finding = Finding::new(
                 Group::Configuration,
                 kind,
@@ -76,7 +122,7 @@ pub fn check(config_path: &Path) -> Result<CheckReport, CheckError> {
             ] {
                 report.block(group, code);
             }
-            return report.finish();
+            return (report.finish(), state);
         }
     };
     report.base = config.path().parent().map(Path::to_owned);
@@ -85,9 +131,16 @@ pub fn check(config_path: &Path) -> Result<CheckReport, CheckError> {
     match config.source_state() {
         SourceState::Directory => {
             report.pass(Group::Source);
-            rules::navigation(&config, inspect::summary(&config), &mut report);
+            let navigation = inspect::summary(&config);
+            if collect_state {
+                state = book_state::collect(&config, config_path, &config_text, Some(&navigation));
+            }
+            rules::navigation(&config, navigation, &mut report);
         }
         other => {
+            if collect_state {
+                state = book_state::collect(&config, config_path, &config_text, None);
+            }
             report.push(
                 Finding::new(
                     Group::Source,
@@ -107,25 +160,15 @@ pub fn check(config_path: &Path) -> Result<CheckReport, CheckError> {
             }
         }
     }
-    report.finish()
+    (report.finish(), state)
 }
 
-/// Local chapters the Book's navigation lists, in order, as source-relative
-/// paths with their nesting depth; drafts and external links are omitted.
+/// Local chapters and their selected required roles in navigation order.
 ///
 /// For operations that read the Book after a passing check. Reads only the
 /// navigation file.
 pub(crate) fn chapters(
     config: &configuration::Configuration,
-) -> Result<Vec<(std::path::PathBuf, usize)>, String> {
-    let path = config.source().join("SUMMARY.md");
-    let text = inspect::text(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-    let entries = navigation::parse(&text).map_err(|e| e.message)?;
-    Ok(entries
-        .into_iter()
-        .filter_map(|entry| {
-            let target = entry.target?;
-            (!navigation::is_external(&target.to_string_lossy())).then_some((target, entry.depth))
-        })
-        .collect())
+) -> Result<Vec<(std::path::PathBuf, Option<configuration::SectionRole>)>, SectionError> {
+    sections::read(config)
 }

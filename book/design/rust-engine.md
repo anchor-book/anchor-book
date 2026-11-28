@@ -148,10 +148,12 @@ src/
   main.rs                 CLI entry point
   configuration.rs        Public configuration loader and validated layout
   configuration/          Private schema, path resolution, and errors
-  checking.rs             Read-only check operation and public report API
-  checking/               Private observations, navigation, rules, and report model
+  checking.rs             Structural check, check_with_state, and public report APIs
+  checking/               Observations, navigation, section selection, rules, and models
+  checking/book_state.rs  Current source collection and independently available inventories
   contract.rs             AI Working Contract joined from the section files in contract/
   adapters/check.rs       Plain-text report formatting without process I/O
+  adapters/book_state.rs  Bounded state presentation from captured observations
   adapters.rs             External protocol interfaces
   adapters/mdbook.rs       JSON input, validation, and Book transformation
   rendering.rs            Record and roadmap rendering operation and typed errors

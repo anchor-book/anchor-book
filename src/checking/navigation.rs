@@ -2,10 +2,42 @@ use mdbook_summary::{SummaryItem, parse_summary};
 use pulldown_cmark::{Event, HeadingLevel, Parser, Tag, TagEnd};
 use std::{error::Error, path::PathBuf};
 
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Position {
+    pub depth: usize,
+    pub part: Option<usize>,
+    pub part_start: bool,
+}
+
+/// Resolve both supported scopes against the same mdBook navigation positions.
+pub(super) fn members(
+    positions: &[Position],
+    root: usize,
+    scope: crate::configuration::SectionScope,
+) -> Result<std::ops::Range<usize>, &'static str> {
+    use crate::configuration::SectionScope;
+    let position = positions[root];
+    if position.depth != 0 {
+        return Err("the mapped chapter must be at the top level");
+    }
+    if scope == SectionScope::Part && (!position.part_start || position.part.is_none()) {
+        return Err("a part mapping must name the first numbered chapter after a part heading");
+    }
+    let count = positions[root + 1..]
+        .iter()
+        .take_while(|next| match scope {
+            SectionScope::Chapter => next.depth > position.depth,
+            SectionScope::Part => next.part == position.part,
+        })
+        .count();
+    Ok(root..root + 1 + count)
+}
+
 #[derive(Debug)]
 pub(super) struct Entry {
+    pub title: String,
     pub target: Option<PathBuf>,
-    pub depth: usize,
+    pub position: Position,
     pub offset: usize,
 }
 #[derive(Debug)]
@@ -37,13 +69,39 @@ pub(super) fn parse(text: &str) -> Result<Vec<Entry>, Failure> {
     fn collect(
         items: &[SummaryItem],
         depth: usize,
-        out: &mut Vec<(Option<PathBuf>, usize)>,
+        part: Option<usize>,
+        numbered: bool,
+        next_part: &mut usize,
+        out: &mut Vec<(String, Option<PathBuf>, Position)>,
     ) -> Result<(), Failure> {
+        let mut part = part;
+        let mut part_start = false;
         for item in items {
             match item {
                 SummaryItem::Link(link) => {
-                    out.push((link.location.clone(), depth));
-                    collect(&link.nested_items, depth + 1, out)?;
+                    out.push((
+                        link.name.clone(),
+                        link.location.clone(),
+                        Position {
+                            depth,
+                            part,
+                            part_start,
+                        },
+                    ));
+                    part_start = false;
+                    collect(
+                        &link.nested_items,
+                        depth + 1,
+                        part,
+                        numbered,
+                        next_part,
+                        out,
+                    )?;
+                }
+                SummaryItem::PartTitle(_) if numbered => {
+                    part = Some(*next_part);
+                    *next_part += 1;
+                    part_start = true;
                 }
                 SummaryItem::Separator | SummaryItem::PartTitle(_) => {}
                 _ => {
@@ -59,14 +117,36 @@ pub(super) fn parse(text: &str) -> Result<Vec<Entry>, Failure> {
         Ok(())
     }
     let mut entries = Vec::new();
-    collect(&summary.prefix_chapters, 0, &mut entries)?;
-    collect(&summary.numbered_chapters, 0, &mut entries)?;
-    collect(&summary.suffix_chapters, 0, &mut entries)?;
+    let mut next_part = 0;
+    collect(
+        &summary.prefix_chapters,
+        0,
+        None,
+        false,
+        &mut next_part,
+        &mut entries,
+    )?;
+    collect(
+        &summary.numbered_chapters,
+        0,
+        None,
+        true,
+        &mut next_part,
+        &mut entries,
+    )?;
+    collect(
+        &summary.suffix_chapters,
+        0,
+        None,
+        false,
+        &mut next_part,
+        &mut entries,
+    )?;
     if entries.len() != origins.len()
         || entries
             .iter()
             .zip(&origins)
-            .any(|((target, _), (original, _))| target != original)
+            .any(|((_, target, _), (original, _))| target != original)
     {
         return Err(Failure {
             code: "input.unsupported",
@@ -79,9 +159,10 @@ pub(super) fn parse(text: &str) -> Result<Vec<Entry>, Failure> {
     Ok(entries
         .into_iter()
         .zip(origins)
-        .map(|((target, depth), (_, offset))| Entry {
+        .map(|((title, target, position), (_, offset))| Entry {
+            title,
             target,
-            depth,
+            position,
             offset,
         })
         .collect())
@@ -222,7 +303,7 @@ mod tests {
         assert_eq!(
             entries
                 .iter()
-                .map(|e| (e.target.as_deref(), e.depth))
+                .map(|e| (e.target.as_deref(), e.position.depth))
                 .collect::<Vec<_>>(),
             [
                 (Some(std::path::Path::new("intro.md")), 0),
@@ -373,7 +454,7 @@ mod tests {
             .collect::<String>();
         let entries = parse(&allowed).unwrap();
         assert_eq!(entries.len(), 128);
-        assert_eq!(entries.last().unwrap().depth, 127);
+        assert_eq!(entries.last().unwrap().position.depth, 127);
         let source = (0..129)
             .map(|n| format!("{}- [Level](level-{n}.md)\n", "  ".repeat(n)))
             .collect::<String>();

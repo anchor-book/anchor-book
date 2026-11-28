@@ -223,16 +223,9 @@ headings; the preprocessor does not perform that migration.
 
 ## Roadmap rendering
 
+Roadmap membership follows the configured chapter or part scope. With a part mapping, the command supplies all selected source paths from the shared navigation reader, including sibling and nested roadmap chapters. The adapter validates that each selected chapter is present before rendering. It preserves mdBook's part headings and navigation metadata; display titles and directory names do not select roadmaps. The existing chapter-subtree adapter remains available for callers using that format.
 
-Roadmaps are written in plain Markdown in the
-[roadmap format](../implementation-roadmaps/index.md#defining-the-work), so agents
-read only content. The preprocessor recognizes milestone and criterion
-headings by their fragments, validates identifiers and anchor-coverage references
-against the record inventory, and renders each milestone as a card: a header with
-its status and identifier, its fields as a labeled grid, and its tasks (with
-progress), criteria, and evidence as open, collapsible sections. As with records,
-the source is never rewritten, and an invalid roadmap fails preprocessing with
-located diagnostics.
+Roadmaps are written in plain Markdown in the [roadmap format](roadmap-definitions.md#defining-the-work), so agents read only content. The preprocessor recognizes milestone and criterion headings by their fragments, validates identifiers and anchor-coverage references against the record inventory, and renders each milestone as a card: a header with its status and identifier, its fields as a labeled grid, and its tasks (with progress), criteria, and evidence as open, collapsible sections. As with records, the source is never rewritten, and an invalid roadmap fails preprocessing with located diagnostics.
 
 ## RFD presentation
 

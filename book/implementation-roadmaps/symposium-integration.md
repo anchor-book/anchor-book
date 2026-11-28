@@ -24,13 +24,7 @@ upstream and final design-document ownership are its maintainers' decisions.
 
 ## Sequence and scope
 
-Follow the [development sequence](index.md#first-major-milestone-symposium-adopts-anchor-book),
-which builds the next engine reporting increment with independent fixtures and
-the engine's Book. Symposium's coding trials are later project acceptance work.
-Its existing Book, bootstrap, and assessed configuration loop from milestones 1,
-3, and 4 can support a bounded assignment in milestone 7 when assigned. The
-current-tools baseline compares `check`, project tests, and `verify --anchor`
-with the shared-report workflow; it does not gate engine implementation.
+Follow the [development sequence](symposium-integration.md#first-major-milestone-symposium-adopts-anchor-book), which builds the next engine reporting increment with independent fixtures and the engine's Book. Symposium's coding trials are later project acceptance work. Its existing Book, bootstrap, and assessed configuration loop from milestones 1, 3, and 4 can support a bounded assignment in milestone 7 when assigned. The current-tools baseline compares `check`, project tests, and `verify --anchor` with the shared-report workflow; it does not gate engine implementation.
 
 **Engine capabilities are exercised here first.** Implement each needed correction
 or new reporting capability in Anchor Book with independent fixtures and this
@@ -54,6 +48,43 @@ ordinary commands, pinned setup, and CI. Milestone 8 completes upstream adoption
 The contract plugin in milestone 6 remains deferred unless actual use establishes
 that it is needed. Broader proof work is separate from this test-only adoption;
 the engine's existing proof checks continue to protect its own implementation.
+
+## First major milestone: Symposium adopts Anchor Book
+
+The goal is an engine that enables engineers and coding agents to build Symposium from the system defined in its Anchor Book. The Book supplies intended behavior, governing records, and agreed work; Symposium owns its implementation and tests; the engine supplies structural findings, current linked-test results, and checks of recorded completion claims. Development must preserve that relationship as both the design and implementation evolve.
+
+The first practical acceptance target is [Symposium Integration milestone 7](symposium-integration.md#symposium-integration-7): recorded coding sessions complete scoped work from the Book and use engine feedback to correct it. These are agents developing Symposium, not agent-mode tests of Symposium's own features. A successful read-and-readiness report is bootstrap evidence; development additionally needs code, tests, and Book progress to remain consistent after a change.
+
+```mermaid
+flowchart TD
+    goal["Book: intended system and criteria"] --> assignment["Assigned milestone"]
+    assignment --> implementation["Symposium code and project-owned tests"]
+    implementation --> feedback["Engine: findings, criterion results, completion claims"]
+    feedback --> correction["Agent corrects the work"]
+    correction --> implementation
+    feedback --> progress["Book: recorded progress and evidence"]
+    class goal guide-design
+    class assignment,implementation,correction guide-build
+    class feedback,progress guide-context
+```
+
+The current footing is usable for a bounded development trial: contract delivery, Book checking and rendering, and the linked-test `verify --anchor` loop are implemented. The configuration-loading trial exercised passing, failing, and restored results; fresh sessions can read the Book. Unified build reports, rendered evidence, migrated executable acceptance checks, and native CI integration remain open work. The engine's existing proof CI stays in place; Symposium requires no proofs.
+
+| Order | Work and owning milestone | Observable outcome |
+| --- | --- | --- |
+| 1. Exercise the coding experience, then connect rendering | [Verification Evidence 9](verification-evidence.md#verification-evidence-9) starts with an agent locating and correcting a failure from current feedback, then connects the shared results to rendering. | The agent uses the Book and evidence to correct work; the rendered Book presents the same current state without rerunning tests. |
+| 2. Make the engine workflow reproducible | [Project Integration 4](project-integration.md#project-integration-4) supplies version alignment and contributor setup; [Verification Evidence 9](verification-evidence.md#verification-evidence-9) integrates current project-run results without duplicate tests. Retention is optional and needs an explicit purpose and expiration policy. | Ordinary commands and CI produce the same scoped report, and a fresh checkout reproduces the workflow with documented setup. |
+| 3. Define each project area before building it | [Symposium Integration 2](symposium-integration.md#symposium-integration-2) adapts design and authority for the next project assignment; [milestone 4](symposium-integration.md#symposium-integration-4) extends links to project-owned tests. Full design coverage remains its own completion requirement. | Each assigned change has a clear goal, governing records, criteria, and roadmap scope. Porting the entire Book is not a prerequisite for using the areas already defined. |
+| 4. Demonstrate and adopt the development workflow in Symposium | [Symposium Integration 7](symposium-integration.md#symposium-integration-7) exercises missing tests, an implementation change, and a design change, comparing current tools with the shared-report workflow. [Milestone 5](symposium-integration.md#symposium-integration-5) applies the native commands and CI integration. | The Book guides implementation; code, tests, records, and progress agree after each change. Agents and readers receive current evidence from the same engine workflow. |
+| 5. Integrate the proven workflow upstream | [Symposium Integration 8](symposium-integration.md#symposium-integration-8) resolves maintainer review and design-document ownership and verifies the adopted contributor workflow. | Symposium uses the Book and engine for ordinary development upstream; a fork trial alone does not complete adoption. |
+
+These are iterative stages, not a requirement to finish each whole roadmap before starting the next. Fix engine findings where they obstruct or misrepresent the workflow, exercise corrections in this Book, and repeat the affected Symposium case. Project test behavior stays the project's responsibility. The retired [execution-report proposal](verification-evidence.md#verification-evidence-10) is not a prerequisite. Review-method records are retired. Only executable tests and proofs can satisfy anchor criteria; unevaluated methods and missing coverage remain explicit. Human assessment of design and trial usefulness remains separate.
+
+**Unselected proposal:** [RFD design and process](rfds.md) preparation merged in [PR #45](https://github.com/anchor-book/anchor-book/pull/45). The design, source format, templates, and conditional contract guidance define relationships between proposals, affected design, and work if the capability is selected. The [RFD-support decision](../open-questions.md#rfd-support) remains open; this proposal is not a prerequisite for the sequence above. Parser and view implementation remain proposed milestones. [Verification Evidence 3's structured result](verification-evidence.md#verification-evidence-3-retained-report) is available through `verify --format json`; it preserves project outcomes and requires no report history. Coding feedback, saved-input validation, and shared rendering remain in milestone 9 and do not require RFD support.
+
+Symposium's missing hook-continuation test remains a proposed project assignment in [milestone 7](symposium-integration.md#symposium-integration-7). Neither that test nor a new Symposium coding trial is a prerequisite for engine implementation. Existing trial findings can inform the work, and new findings return to the engine when the project exercises it.
+
+Later milestones remain Proposed until their scope and prerequisites are settled and work is assigned. Broader proof guards, consumer proofs, contract plugins, registry release, initialization, and materialization remain outside this first major milestone unless a concrete adoption finding requires them. The existing proof requirements and engine CI checks are preserved.
 
 ## Milestone 1. Symposium checks and renders a first Anchor Book {#symposium-integration-1}
 
@@ -89,7 +120,7 @@ On the Symposium branch, the documented commands check and render the Anchor Boo
 Every gap found has a fix with evidence in this Book or an entry in the relevant roadmap.
 
 - **Anchor coverage:** None — trial record.
-- **Evidence:** Recorded. (1) Cargo does not resolve a shortened `--rev`; fixed in [running the engine](../design/project-integration.md#running-the-engine), which now asks for the full commit hash. (2) `anchorbook --version` printed only the package version, so installations of different revisions were indistinguishable; fixed: it now prints the commit the binary was built from, as [running the engine](../design/project-integration.md#running-the-engine) describes. `tests/cli.rs` compares it with Git's `HEAD` for this checkout; by hand, a packaged crate reported its `.cargo_vcs_info.json` commit, and the same source without Git, or nested inside another repository, reported the revision as unknown. (3) The record and milestone styles and print script lived only in this repository's theme, so Symposium's cards rendered unstyled and its details did not expand when printing; fixed: the engine compiles them in and `anchorbook md` appends them to each chapter it renders records or milestones in, as [mdBook integration](../design/record-rendering.md#mdbook-integration) describes. This Book no longer lists them in its `book.toml` and renders with the delivered copies; `tests/rendering.rs` and `tests/roadmaps.rs` check the block appears once, last, in rendered chapters and not in others. Both fixes merged in PR #32, and Symposium's Anchor Book then pinned the merged engine `2af5c89`. (4) A project's authoring references are this Book's chapters at a pinned revision, with no versioned reference delivered with the engine; this is an entry in [remaining project integration](index.md#later-work-retained-from-the-design). (5) Symposium's `AGENTS.md` asks agents to add a `Co-authored-by` line, which conflicts with the engineer's practice of no commit attribution; it is left for [milestone 3](#symposium-integration-3)'s reconciliation.
+- **Evidence:** Recorded. (1) Cargo does not resolve a shortened `--rev`; fixed in [running the engine](../design/project-integration.md#running-the-engine), which now asks for the full commit hash. (2) `anchorbook --version` printed only the package version, so installations of different revisions were indistinguishable; fixed: it now prints the commit the binary was built from, as [running the engine](../design/project-integration.md#running-the-engine) describes. `tests/cli.rs` compares it with Git's `HEAD` for this checkout; by hand, a packaged crate reported its `.cargo_vcs_info.json` commit, and the same source without Git, or nested inside another repository, reported the revision as unknown. (3) The record and milestone styles and print script lived only in this repository's theme, so Symposium's cards rendered unstyled and its details did not expand when printing; fixed: the engine compiles them in and `anchorbook md` appends them to each chapter it renders records or milestones in, as [mdBook integration](../design/record-rendering.md#mdbook-integration) describes. This Book no longer lists them in its `book.toml` and renders with the delivered copies; `tests/rendering.rs` and `tests/roadmaps.rs` check the block appears once, last, in rendered chapters and not in others. Both fixes merged in PR #32, and Symposium's Anchor Book then pinned the merged engine `2af5c89`. (4) A project's authoring references are this Book's chapters at a pinned revision, with no versioned reference delivered with the engine; this is an entry in [remaining project integration](project-integration.md#later-work-retained-from-the-design). (5) Symposium's `AGENTS.md` asks agents to add a `Co-authored-by` line, which conflicts with the engineer's practice of no commit attribution; it is left for [milestone 3](#symposium-integration-3)'s reconciliation.
 
 ### Completion record
 
@@ -449,7 +480,7 @@ workflow are separate criteria; both remain outstanding.
 
 **Dependencies:** Milestones 2, 3, 4, 5, and 7, resolution of findings that would make the adopted workflow misleading or unusable, and the maintainers' integration workflow. The contract plugin, consumer proofs, and registry publication are not prerequisites.
 
-**Design basis:** [Project Integration](../design/project-integration.md), the [agreed sequence](index.md#first-major-milestone-symposium-adopts-anchor-book), and the preceding trial evidence.
+**Design basis:** [Project Integration](../design/project-integration.md), the [agreed sequence](symposium-integration.md#first-major-milestone-symposium-adopts-anchor-book), and the preceding trial evidence.
 
 **Tasks**
 

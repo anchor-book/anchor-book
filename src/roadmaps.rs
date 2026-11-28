@@ -38,7 +38,7 @@ pub struct MilestoneField {
     pub label: String,
     /// The value's Markdown source.
     pub value: String,
-    /// Byte range of the field's line, excluding its line ending.
+    /// Byte range of the field paragraph, excluding its final line ending.
     pub line: Range<usize>,
 }
 
@@ -382,18 +382,43 @@ fn section_end_after(body: &[&Line<'_>], position: usize, default: usize) -> usi
         .map_or(default, |l| l.start)
 }
 
-fn read_fields(body: &[&Line<'_>]) -> Vec<MilestoneField> {
-    body.iter()
+fn read_fields(body: &[&Line<'_>], content: &str) -> Vec<MilestoneField> {
+    let starts: std::collections::BTreeSet<_> = body
+        .iter()
         .skip(1)
         .take_while(|l| !l.text.starts_with("### "))
-        .filter_map(|l| {
-            let rest = l.text.strip_prefix("**")?;
+        .filter(|line| {
+            let bold = line
+                .text
+                .strip_prefix("**")
+                .and_then(|s| s.split_once("**"));
+            line.text == "**Tasks**" || bold.is_some_and(|(label, _)| label.ends_with(':'))
+        })
+        .map(|line| line.start)
+        .collect();
+    let paragraphs: Vec<_> = Parser::new(content)
+        .into_offset_iter()
+        .filter_map(|(event, range)| matches!(event, Event::Start(Tag::Paragraph)).then_some(range))
+        .collect();
+    starts
+        .iter()
+        .filter_map(|&start| {
+            let paragraph = paragraphs.iter().find(|range| range.contains(&start))?;
+            // Preserve the line grammar's adjacent fields as well as wrapped paragraphs.
+            let end = starts
+                .range(start + 1..)
+                .next()
+                .copied()
+                .unwrap_or(paragraph.end)
+                .min(paragraph.end);
+            let source = content[start..end].trim_end_matches(['\r', '\n']);
+            let rest = source.strip_prefix("**")?;
             let colon = rest.find(":**")?;
             let value = rest[colon + 3..].trim();
             (!value.is_empty()).then(|| MilestoneField {
                 label: rest[..colon].to_owned(),
                 value: value.to_owned(),
-                line: l.start..l.end,
+                line: start..start + source.len(),
             })
         })
         .collect()
@@ -538,7 +563,7 @@ fn read_milestone(
         heading: heading.start..heading.end,
         end: section_end,
         status: (*status?).to_owned(),
-        fields: read_fields(body)
+        fields: read_fields(body, chapter.content)
             .into_iter()
             .filter(|f| f.label != "Identifier")
             .collect(),

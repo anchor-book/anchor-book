@@ -51,6 +51,15 @@ impl SectionRole {
     }
 }
 
+/// How navigation determines the chapters belonging to a configured section.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SectionScope {
+    /// The mapped chapter and its nested chapters; the original string mapping.
+    Chapter,
+    /// The numbered part beginning with the mapped chapter, including its siblings.
+    Part,
+}
+
 /// Source-directory observation made while loading configuration.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SourceState {
@@ -67,7 +76,7 @@ pub enum SourceState {
 /// Paths are absolute and resolve existing symbolic links. Missing suffixes are
 /// resolved without creating them. Observations are a snapshot, not permission
 /// for future writes; writing operations must revalidate paths and ownership.
-#[derive(Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Configuration {
     path: PathBuf,
     phase: Phase,
@@ -76,6 +85,7 @@ pub struct Configuration {
     output: PathBuf,
     mdbook: PathBuf,
     sections: [PathBuf; 3],
+    section_scopes: [SectionScope; 3],
     project_guidance: Option<PathBuf>,
 }
 impl Configuration {
@@ -111,6 +121,27 @@ impl Configuration {
             SectionRole::Authority => 1,
             SectionRole::ImplementationRoadmaps => 2,
         }]
+    }
+
+    /// The explicit navigation scope of a required section.
+    pub fn section_scope(&self, role: SectionRole) -> SectionScope {
+        self.section_scopes[match role {
+            SectionRole::Design => 0,
+            SectionRole::Authority => 1,
+            SectionRole::ImplementationRoadmaps => 2,
+        }]
+    }
+
+    pub(crate) fn mapped_scopes(
+        &self,
+    ) -> impl Iterator<Item = (&'static str, &Path, SectionScope)> {
+        SectionRole::ALL
+            .into_iter()
+            .map(|role| (role.as_str(), self.section(role), self.section_scope(role)))
+            .chain(
+                self.project_guidance()
+                    .map(|path| ("project-guidance", path, SectionScope::Chapter)),
+            )
     }
 
     /// Resolved project-guidance chapter, when explicitly configured. Omission
@@ -154,6 +185,11 @@ impl Configuration {
 /// # Ok::<(), anchor_book::configuration::Error>(())
 /// ```
 pub fn load(path: &Path) -> Result<Configuration, Error> {
+    load_with_source(path).map(|(configuration, _)| configuration)
+}
+
+/// Retain the exact configuration text used by an observing operation.
+pub(crate) fn load_with_source(path: &Path) -> Result<(Configuration, String), Error> {
     let actual = fs::canonicalize(path).map_err(|cause| Error::io(path, None, cause))?;
     let text = fs::read_to_string(&actual).map_err(|cause| Error::io(path, None, cause))?;
     let settings = schema::parse(path, &text)?;
@@ -230,14 +266,18 @@ pub fn load(path: &Path) -> Result<Configuration, Error> {
             Ok(target)
         })
         .transpose()?;
-    Ok(Configuration {
-        path: actual,
-        phase: settings.phase,
-        source,
-        source_state,
-        output,
-        mdbook,
-        sections,
-        project_guidance,
-    })
+    Ok((
+        Configuration {
+            path: actual,
+            phase: settings.phase,
+            source,
+            source_state,
+            output,
+            mdbook,
+            sections,
+            section_scopes: settings.section_scopes,
+            project_guidance,
+        },
+        text,
+    ))
 }

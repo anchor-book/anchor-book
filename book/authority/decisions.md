@@ -2,6 +2,24 @@
 
 Each decision states its own status. These choices govern the system being built; other parts of the Book must account for them.
 
+> **`D-derived-book-state`** (draft): **Derive reported project status from the Book on demand**
+> Choice: Extend `check` with a compact view of the configured phase, records, and roadmap milestones. Use the existing readers and navigation to identify the source of each observation. Report structural findings, inventory availability, and recorded status separately.
+> Requirements: `R-guided-workflow`; `R-truthful-results`; `R-observation-only`
+> Rationale: Projects already maintain these facts in the Book. Reading them on each check makes an edit visible at the next invocation.
+> Alternatives:
+> - A separate status document would duplicate the work of maintaining the roadmaps and records.
+> - Treating recorded milestone status as evidence of verification would obscure which tests or proofs actually ran.
+> Reconsider when: A measured collection cost justifies a cache that can validate its inputs.
+
+> **`D-engine-managed-bootstrap`** (draft): **The engine owns its bootstrap section in AGENTS.md**
+> Choice: Package the canonical bootstrap text with the engine and inject it as an explicitly delimited, engine-managed section of the project's AGENTS.md during setup and adoption. Engine upgrades reconcile that section while preserving all project-owned instructions outside it. The section directs agents to retrieve and fully read the current configured contract before project work. An existing CLAUDE.md receives a reference to AGENTS.md only when missing; setup does not create CLAUDE.md or duplicate the bootstrap there.
+> Requirements: `R-project-adoption`; `R-managed-content-boundary`
+> Rationale: Correct contract delivery depends on correct startup instructions. Engine ownership keeps those instructions aligned with its release without making each project maintain a separate version of the bootstrap.
+> Alternatives:
+> - Project-maintained snippets drift independently of the engine and require manual updates when retrieval changes.
+> - Owning the whole AGENTS.md file would overwrite unrelated project instructions.
+> Reconsider when: An agent platform supplies an equivalent reliable startup mechanism; preserve complete contract reading and project content ownership.
+
 > **`D-explicit-configuration`** (accepted): **Configuration defines the Book's layout and roles**
 > Choice: Define Book paths and section roles in anchorbook.toml. Resolve Book paths relative to that configuration and section paths relative to the source.
 > Requirements: `R-configured-structure`

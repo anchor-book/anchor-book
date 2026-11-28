@@ -8,10 +8,10 @@ use std::{
 };
 
 pub(super) struct InputError {
-    code: &'static str,
+    pub code: &'static str,
     summary: &'static str,
-    location: Box<Location>,
-    message: String,
+    pub location: Box<Location>,
+    pub message: String,
     cause: Option<Box<dyn Error + Send + Sync>>,
 }
 impl InputError {
@@ -45,6 +45,11 @@ impl InputError {
 pub(super) struct Input<T> {
     pub path: PathBuf,
     pub value: Result<Option<T>, InputError>,
+    pub source: Option<Source>,
+}
+pub(super) struct Source {
+    pub path: PathBuf,
+    pub text: String,
 }
 pub(super) struct Setting {
     pub field: &'static str,
@@ -53,8 +58,10 @@ pub(super) struct Setting {
     pub resolved: io::Result<PathBuf>,
 }
 pub(super) struct Chapter {
+    pub title: String,
+    pub declared_target: Option<PathBuf>,
     pub location: Location,
-    pub depth: usize,
+    pub position: navigation::Position,
     pub target: Target,
 }
 pub(super) enum Target {
@@ -73,7 +80,7 @@ pub(super) enum Target {
 pub(super) fn text(path: &Path) -> io::Result<String> {
     fs::read_to_string(path)
 }
-fn read(root: &Path, name: &str) -> Result<Option<String>, InputError> {
+fn read(root: &Path, name: &str) -> Result<Option<Source>, InputError> {
     let requested = root.join(name);
     let resolved = configuration::resolve_within(root, name, true).map_err(|error| {
         InputError::io(
@@ -84,7 +91,10 @@ fn read(root: &Path, name: &str) -> Result<Option<String>, InputError> {
         )
     })?;
     match text(&resolved) {
-        Ok(text) => Ok(Some(text)),
+        Ok(text) => Ok(Some(Source {
+            path: resolved,
+            text,
+        })),
         Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
         Err(error) => Err(InputError::io(
             &requested,
@@ -156,21 +166,28 @@ pub(super) fn renderer(config: &Configuration) -> Input<Vec<Setting>> {
             .collect(),
         ))
     });
-    Input { path, value }
+    Input {
+        path,
+        value,
+        source: None,
+    }
 }
 
 pub(super) fn summary(config: &Configuration) -> Input<Vec<Chapter>> {
     let path = config.source().join("SUMMARY.md");
+    let mut source = None;
     let value = read(config.source(), "SUMMARY.md").and_then(|text| {
-        let Some(text) = text else {
+        source = text;
+        let Some(captured) = source.as_ref() else {
             return Ok(None);
         };
-        let entries = navigation::parse(&text).map_err(|error| InputError {
+        let text = &captured.text;
+        let entries = navigation::parse(text).map_err(|error| InputError {
             code: error.code,
             summary: "Book navigation cannot be interpreted",
             location: Box::new(error.offset.map_or_else(
                 || Location::file(&path),
-                |offset| Location::at(&path, &text, offset),
+                |offset| Location::at(&path, text, offset),
             )),
             message: error.message,
             cause: error.cause,
@@ -179,6 +196,7 @@ pub(super) fn summary(config: &Configuration) -> Input<Vec<Chapter>> {
             entries
                 .into_iter()
                 .map(|entry| {
+                    let declared_target = entry.target.clone();
                     let target = match entry.target {
                         None => Target::Draft,
                         Some(raw) if navigation::is_external(&raw.to_string_lossy()) => {
@@ -200,15 +218,21 @@ pub(super) fn summary(config: &Configuration) -> Input<Vec<Chapter>> {
                         },
                     };
                     Chapter {
-                        location: Location::at(&path, &text, entry.offset),
-                        depth: entry.depth,
+                        title: entry.title,
+                        declared_target,
+                        location: Location::at(&path, text, entry.offset),
+                        position: entry.position,
                         target,
                     }
                 })
                 .collect(),
         ))
     });
-    Input { path, value }
+    Input {
+        path,
+        value,
+        source,
+    }
 }
 
 /// mdBook permits relative/absolute settings; outside paths are drift rather

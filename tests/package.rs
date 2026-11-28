@@ -154,6 +154,7 @@ fn packaged_engine_is_usable_and_contains_no_verifier_dependency() {
     for asset in [
         "contract/guidance.md",
         "templates/project-guidance.md",
+        "templates/agent-bootstrap.md",
         "LICENSE-MIT",
         "LICENSE-APACHE",
         "build.rs",
@@ -217,14 +218,35 @@ fn packaged_engine_is_usable_and_contains_no_verifier_dependency() {
         anchor_book::contract::text()
     );
     assert_eq!(
+        run(
+            &trial.root,
+            binary,
+            &["contract", "--config", "anchorbook.toml"]
+        ),
+        anchor_book::contract::text()
+    );
+    assert_eq!(
         run(&trial.root, binary, &["template", "project-guidance"]).trim(),
         anchor_book::templates::PROJECT_GUIDANCE.trim()
     );
-    run(
+    let status = run(
         &trial.root,
         binary,
         &["check", "--config", "anchorbook.toml"],
     );
+    assert!(status.contains("book state: complete"));
+    let bootstrap = [
+        "bootstrap",
+        "--config",
+        "anchorbook.toml",
+        "--agents",
+        "AGENTS.md",
+        "--command",
+        "anchorbook contract --config anchorbook.toml",
+    ];
+    run(&trial.root, binary, &bootstrap);
+    let installed_section = fs::read_to_string(trial.path("AGENTS.md")).unwrap();
+    assert!(installed_section.contains("```sh\nanchorbook contract --config anchorbook.toml\n```"));
     let renderer = format!(
         "{}\n[preprocessor.anchorbook]\ncommand = {}\nconfig = \"anchorbook.toml\"\n",
         fixture::RENDERER,

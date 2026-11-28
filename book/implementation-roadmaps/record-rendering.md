@@ -241,7 +241,7 @@ Complete on 2026-11-10: authority coverage, local preview, CI ordering, publicat
 
 ## Milestone 4. Roadmaps render from plain Markdown {#record-rendering-4}
 
-**Outcome:** The Anchor Book preprocessor recognizes roadmap milestones written in the [roadmap format](index.md#defining-the-work), validates their identifiers and anchor references, and renders each milestone as a card with collapsible tasks, criteria, and evidence, while agents keep reading the compact Markdown source.
+**Outcome:** The Anchor Book preprocessor recognizes roadmap milestones written in the [roadmap format](../design/roadmap-definitions.md#defining-the-work), validates their identifiers and anchor references, and renders each milestone as a card with collapsible tasks, criteria, and evidence, while agents keep reading the compact Markdown source.
 
 **Status:** Complete
 
@@ -249,7 +249,7 @@ Complete on 2026-11-10: authority coverage, local preview, CI ordering, publicat
 
 **Dependencies:** Record Rendering milestone 2 and the converted roadmaps.
 
-**Design basis:** [Roadmap rendering](../design/record-rendering.md#roadmap-rendering), [A-render-roadmap-milestones](../design/record-rendering.md#A-render-roadmap-milestones), and the [roadmap format](index.md#defining-the-work).
+**Design basis:** [Roadmap rendering](../design/record-rendering.md#roadmap-rendering), [A-render-roadmap-milestones](../design/record-rendering.md#A-render-roadmap-milestones), and the [roadmap format](../design/roadmap-definitions.md#defining-the-work).
 
 **Tasks**
 
@@ -344,8 +344,4 @@ Reconcile prototype findings with design and records under the
 working contract (`anchorbook contract`). Happy-path rendering alone does
 not complete a milestone.
 
-[Structural Checking](structural-checker.md) extends this crate with configuration
-and layout/navigation checks, reusing record infrastructure without invoking the
-renderer. See [later work](index.md#later-work-retained-from-the-design) for deferred
-capabilities. No existing checker milestone is completed
-or renumbered by this roadmap.
+[Structural Checking](structural-checker.md) extends this crate with configuration and layout/navigation checks, reusing record infrastructure without invoking the renderer. See [later work](project-integration.md#later-work-retained-from-the-design) for deferred capabilities. No existing checker milestone is completed or renumbered by this roadmap.

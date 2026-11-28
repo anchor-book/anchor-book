@@ -60,7 +60,12 @@ fn real_cli_and_library_agree_for_pass_failure_and_incomplete_with_preserved_fil
             (&result.stdout, &result.stderr)
         };
         assert!(empty.is_empty());
-        assert_eq!(String::from_utf8_lossy(written), format_report(&r));
+        assert!(String::from_utf8_lossy(written).starts_with(&format_report(&r)));
+        let observation = anchor_book::checking::check_with_state(&book.config());
+        assert_eq!(
+            String::from_utf8_lossy(written),
+            anchor_book::adapters::check::format_observation(&observation)
+        );
         assert_eq!(book.snapshot(), before);
         assert!(!book.path("generated").exists());
         assert!(format_report(&r).contains("files changed by check: none"));
@@ -359,7 +364,10 @@ fn passing_report_has_the_documented_scope_and_complete_group_results() {
         "anchorbook check: passed\nconfig: {}\npaths: relative to the configuration directory\nscope: structural/v1\n\nchecks: configuration passed; source passed; summary passed; renderer passed; chapters passed; roles passed;\nresult: passed (0 errors)\nnot evaluated: anchor semantics, implementation, verification evidence, roadmap completion, or links within chapter prose\nfiles changed by check: none\n",
         book.config().display()
     );
-    assert_eq!(String::from_utf8(output.stdout).unwrap(), expected);
+    let text = String::from_utf8(output.stdout).unwrap();
+    let (structural, state) = text.split_once("\nbook state:").unwrap();
+    assert_eq!(structural, expected);
+    assert!(state.starts_with(" complete (observations; not readiness)\n"));
     book.write(
         "docs/SUMMARY.md",
         &format!("{SUMMARY}\n- [Missing](missing.md)"),

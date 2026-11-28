@@ -2,7 +2,7 @@
 use crate::checking::{CheckReport, Location, Outcome};
 use std::{fmt::Write, path::Path};
 
-fn safe(text: &str) -> String {
+pub(super) fn safe(text: &str) -> String {
     text.chars()
         .flat_map(|c| {
             if c.is_control() {
@@ -13,7 +13,7 @@ fn safe(text: &str) -> String {
         })
         .collect()
 }
-fn path(path: &Path, base: Option<&Path>) -> String {
+pub(super) fn path(path: &Path, base: Option<&Path>) -> String {
     safe(
         &base
             .and_then(|b| path.strip_prefix(b).ok())
@@ -83,5 +83,16 @@ pub fn format_report(report: &CheckReport) -> String {
         Outcome::Incomplete=>text.push_str("findings are partial; resolve input or access problems, then rerun the same check.\n"),
     }
     text.push_str("files changed by check: none\n");
+    text
+}
+
+/// Present structural findings and a bounded view of the same Book observations.
+/// Formatting performs no filesystem access and does not alter structural scope.
+pub fn format_observation(observation: &crate::checking::BookCheck) -> String {
+    let mut text = format_report(&observation.structure);
+    text.push_str(&super::book_state::format_state(
+        &observation.state,
+        observation.structure.path_base(),
+    ));
     text
 }

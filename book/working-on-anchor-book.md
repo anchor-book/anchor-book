@@ -19,6 +19,8 @@ sections for this engine's verification and development needs. The
 Read `book/SUMMARY.md` and every chapter it lists from the current checkout.
 Edit sources under `book/`; generated output belongs in `target/anchorbook/`.
 
+Design, Authority, and Implementation Roadmaps use plain part headings with actual chapters directly underneath. `anchorbook.toml` maps each role to its first chapter with `scope = "part"`; keep the mapping aligned when changing that first chapter. [Configuration](design/configuration.md#navigation-groups-without-index-pages) defines the boundaries. No section index pages or separate chapter lists are needed.
+
 Use these definitions and conventions while authoring this Book:
 
 - [Anchor Definitions](design/anchor-definitions.md) defines the goal record syntax
@@ -38,7 +40,7 @@ Use these definitions and conventions while authoring this Book:
   changes to its owning design, distinguishing record acceptance, milestone
   progress, and computed verification. The glossary does not supply runtime
   capability: use the available-tool descriptions below.
-- [Implementation Roadmaps](implementation-roadmaps/index.md) defines milestone
+- [Roadmap Definitions](design/roadmap-definitions.md) defines milestone
   structure, identifiers, planned coverage, statuses, and evidence records.
 
 Write records in the [record syntax](design/anchor-definitions.md#record-syntax),
@@ -100,6 +102,8 @@ uses the same Verus runner as a strict proof-target gate. Target success leaves
 criterion guards outstanding. This Book's tests are linked to its anchors' criteria
 with `/// anchorbook:` doc comments. Materialization remains planned. Loading configuration
 alone does not check Book format.
+
+The CLI check also shows the [current Book state](design/book-state.md), including recorded milestone statuses and links to the chapters that define them. [Project Integration milestone 8](implementation-roadmaps/project-integration.md#project-integration-8) covers the library and CLI behavior.
 
 `book.sections.project-guidance` maps this page. Structural checking enforces its
 file, top-level navigation, and separation from other roles. The engine prints a
@@ -209,7 +213,7 @@ runner supplies no guard results until milestone 6 implements the actual checks.
 
 ## Development priority
 
-The [current sequence](implementation-roadmaps/index.md#first-major-milestone-symposium-adopts-anchor-book)
+The [current sequence](implementation-roadmaps/symposium-integration.md#first-major-milestone-symposium-adopts-anchor-book)
 centers on agents building Symposium from its Book's system definition. Direct
 structured verification results and conversational contract guidance are available.
 The [RFD design](design/rfds.md) remains an unselected draft; its preparation
@@ -254,6 +258,8 @@ switch, reusable validation jobs, and recovery. First publication, ownership, tr
 consumer adoption remain outstanding.
 
 ## Contract source
+
+Use `anchorbook bootstrap` to install or update the engine-owned section of `AGENTS.md`. `CONTRIBUTING.md` gives the command for this checkout and its `--check` form. Project instructions belong outside the markers. Our `CLAUDE.md` imports `AGENTS.md`.
 
 The engine owns the contract, as the [contract delivery design](design/system-overview.md#contract-delivery)
 describes. Its source is the section files in `contract/` at the repository root,

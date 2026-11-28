@@ -35,12 +35,7 @@ of one package does not settle that automated policy.
 
 ## Managed content
 
-How are owned regions declared, how are conflicts presented, and when is a plan
-applied? [Materialization](design/system-overview.md#A-materialize-owned-content)
-already requires preservation, conflict reporting, and a conforming no-op.
-[Deferred materialization work](implementation-roadmaps/index.md#later-work-retained-from-the-design)
-needs these choices before implementation; atomic writes are not implied by the
-current design.
+How are owned regions declared, how are conflicts presented, and when is a plan applied? [Materialization](design/system-overview.md#A-materialize-owned-content) already requires preservation, conflict reporting, and a conforming no-op. [Deferred materialization work](implementation-roadmaps/project-integration.md#later-work-retained-from-the-design) needs these choices before implementation; atomic writes are not implied by the current design.
 
 ## Guidance and terminology
 
@@ -87,9 +82,6 @@ The [shared adapter boundary](design/verification.md#shared-verification-adapter
    not-applicable states.
 2. **Supported Verus versions.** How wide a report-version range the engine can
    maintain, and how a project learns of the supported range.
-3. **Bootstrap ownership.** Whether initialization writes and checks the
-   `AGENTS.md` section as managed content, or the project maintains it from the
-   template.
 
 [Project Integration milestone 4](implementation-roadmaps/project-integration.md#project-integration-4)
 owns version alignment and bootstrap references. Consumer proof experiments in

@@ -441,23 +441,12 @@ pub fn plan(config_path: &Path, scope: Scope) -> Result<Plan, VerifyError> {
     ];
     let proof_snapshot = identity::snapshot(&proof_inputs);
 
-    // Chapters in navigation order; roadmaps are the role chapter and its subtree.
-    let listed = checking::chapters(&configuration).map_err(VerifyError::Read)?;
-    let roadmap_role = configuration
-        .section(SectionRole::ImplementationRoadmaps)
-        .strip_prefix(configuration.source())
-        .map(Path::to_owned)
-        .ok();
+    // The shared navigation selection includes either a chapter subtree or a part.
+    let listed =
+        checking::chapters(&configuration).map_err(|error| VerifyError::Read(error.to_string()))?;
     let mut sources = Vec::with_capacity(listed.len());
-    let mut roadmap_depth = None;
-    for (path, depth) in &listed {
-        let roadmap = match roadmap_depth {
-            Some(role) if *depth > role => true,
-            _ => {
-                roadmap_depth = (Some(path) == roadmap_role.as_ref()).then_some(*depth);
-                roadmap_depth.is_some()
-            }
-        };
+    for (path, role) in &listed {
+        let roadmap = *role == Some(SectionRole::ImplementationRoadmaps);
         let full = configuration.source().join(path);
         let text = fs::read_to_string(&full)
             .map_err(|e| VerifyError::Read(format!("{}: {e}", full.display())))?;
