@@ -1,6 +1,6 @@
 use super::{Error, FileChange, error};
 use std::{
-    fs::{self, OpenOptions, Permissions},
+    fs::{self, File, Permissions},
     io::{self, Write},
     path::{Path, PathBuf},
     sync::atomic::{AtomicU64, Ordering},
@@ -86,6 +86,15 @@ pub(super) fn protect(path: &Path, protected: &[PathBuf]) -> Result<(), Error> {
 
 pub(super) struct Staged(PathBuf);
 
+// An occupied name is retryable. Other create failures belong to the destination.
+fn reserve(path: &Path) -> io::Result<Option<File>> {
+    match File::create_new(path) {
+        Ok(file) => Ok(Some(file)),
+        Err(e) if e.kind() == io::ErrorKind::AlreadyExists => Ok(None),
+        Err(e) => Err(e),
+    }
+}
+
 impl Staged {
     pub fn write(change: &FileChange) -> Result<Self, Error> {
         let (mut file, temporary) = loop {
@@ -94,10 +103,10 @@ impl Staged {
                 std::process::id(),
                 NEXT.fetch_add(1, Ordering::Relaxed)
             ));
-            match OpenOptions::new().write(true).create_new(true).open(&path) {
-                Ok(file) => break (file, Self(path)),
-                Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
-                Err(e) => return Err(error(&change.path, None, e.to_string())),
+            if let Some(file) =
+                reserve(&path).map_err(|e| error(&change.path, None, e.to_string()))?
+            {
+                break (file, Self(path));
             }
         };
         let result = (|| {
@@ -121,4 +130,16 @@ impl Drop for Staged {
     fn drop(&mut self) {
         let _ = fs::remove_file(&self.0);
     }
+}
+
+#[cfg(all(test, unix))]
+#[test]
+fn a_non_directory_parent_is_neither_a_missing_input_nor_a_staging_collision() {
+    let path = std::env::current_exe().unwrap().join("AGENTS.md");
+    let expected = fs::symlink_metadata(&path).unwrap_err();
+    assert_eq!(expected.kind(), io::ErrorKind::NotADirectory);
+    let failure = read(&path).unwrap_err();
+    assert_eq!(failure.path, path);
+    assert_eq!(failure.message, expected.to_string());
+    assert_eq!(reserve(&path).unwrap_err().kind(), expected.kind());
 }

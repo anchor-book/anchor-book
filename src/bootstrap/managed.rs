@@ -59,7 +59,6 @@ pub(super) fn existing(path: &Path, bytes: &[u8]) -> Result<Option<Range<usize>>
     if line_text(bytes, &start) != Some(START)
         || line_text(bytes, &end) != Some(END)
         || start.end != metadata.start
-        || metadata.end > end.start
     {
         return Err(invalid());
     }
@@ -118,7 +117,8 @@ pub(super) fn migrate(path: &Path, bytes: &[u8], passage: &[u8]) -> Result<Range
     }
     let start = matches[0];
     let end = start + passage.len();
-    if (start != 0 && bytes[start - 1] != b'\n') || (end != bytes.len() && bytes[end - 1] != b'\n')
+    if (start != 0 && !bytes[..start].ends_with(b"\n"))
+        || (end != bytes.len() && !passage.ends_with(b"\n"))
     {
         return Err(error(
             path,
@@ -131,7 +131,7 @@ pub(super) fn migrate(path: &Path, bytes: &[u8], passage: &[u8]) -> Result<Range
 
 pub(super) fn newline(bytes: &[u8]) -> &'static str {
     match bytes.iter().position(|b| *b == b'\n') {
-        Some(i) if i > 0 && bytes[i - 1] == b'\r' => "\r\n",
+        Some(i) if bytes[..i].ends_with(b"\r") => "\r\n",
         _ => "\n",
     }
 }

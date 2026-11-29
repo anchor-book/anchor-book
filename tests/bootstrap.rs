@@ -86,9 +86,8 @@ fn missing_bootstrap_installs_contract_command_and_project_paths_without_a_book_
     let text = fs::read_to_string(book.path("AGENTS.md")).unwrap();
     for required in [
         "At the start of a project session",
-        "read its output in full",
-        "Read the file in full",
-        COMMAND,
+        "Read the output in full",
+        "```sh\nanchorbook contract --config anchorbook.toml\n```",
         "retrieve the working contract for `anchorbook.toml`",
         "If retrieval fails, report the error",
         "`docs/workflow.md`",
@@ -116,12 +115,10 @@ fn missing_bootstrap_installs_contract_command_and_project_paths_without_a_book_
 /// anchorbook: A-project-agent-bootstrap#managed-section
 #[cfg(unix)]
 #[test]
-fn startup_shell_example_captures_one_retrieval_and_discards_failed_output() {
+fn startup_command_returns_the_project_output_and_exit_status_in_one_invocation() {
     let book = fixture::Book::new();
     let payload = "contract section\n".repeat(4000);
     book.write("payload.md", &payload);
-    let captures = book.path("captured contracts");
-    fs::create_dir(&captures).unwrap();
     let mut options = options(&book);
     options.command =
         "printf 'called\\n' >> calls; cat payload.md; exit \"$ANCHORBOOK_TRIAL_STATUS\"".into();
@@ -132,7 +129,6 @@ fn startup_shell_example_captures_one_retrieval_and_discards_failed_output() {
     let run_script = |status| {
         Command::new("sh")
             .args(["-c", script])
-            .env("TMPDIR", &captures)
             .env("ANCHORBOOK_TRIAL_STATUS", status)
             .current_dir(&book.root)
             .output()
@@ -141,17 +137,11 @@ fn startup_shell_example_captures_one_retrieval_and_discards_failed_output() {
 
     let success = run_script("0");
     assert_success(&success);
-    let stdout = String::from_utf8(success.stdout).unwrap();
-    let saved = Path::new(stdout.trim_end());
-    assert!(saved.starts_with(&captures));
-    assert_eq!(fs::read_to_string(saved).unwrap(), payload);
+    assert_eq!(success.stdout, payload.as_bytes());
     assert_eq!(fs::read_to_string(book.path("calls")).unwrap(), "called\n");
 
     let failure = run_script("17");
     assert_eq!(failure.status.code(), Some(17));
-    assert!(failure.stdout.is_empty());
-    assert_eq!(fs::read_dir(&captures).unwrap().count(), 1);
-    assert_eq!(fs::read_to_string(saved).unwrap(), payload);
     assert_eq!(
         fs::read_to_string(book.path("calls")).unwrap(),
         "called\ncalled\n"
@@ -319,21 +309,19 @@ fn checkout_line_ending_conversion_does_not_look_like_a_local_edit() {
 /// anchorbook: A-project-agent-bootstrap#managed-section-preservation
 #[test]
 fn existing_claude_receives_only_a_missing_reference() {
-    for text in [
-        "",
-        "# Claude rules",
-        "# Claude rules\r\n",
-        "```md\n@AGENTS.md\n```\n",
+    for (text, appended) in [
+        ("", "@AGENTS.md\n"),
+        ("# Claude rules", "\n\n@AGENTS.md\n"),
+        ("# Claude rules\r\n", "\r\n@AGENTS.md\r\n"),
+        ("\nFirst line was blank\n", "\n@AGENTS.md\n"),
+        ("```md\n@AGENTS.md\n```\n", "\n@AGENTS.md\n"),
+        ("See [other rules](subdir/AGENTS.md).\n", "\n@AGENTS.md\n"),
     ] {
         let book = fixture::Book::new();
         book.write("CLAUDE.md", text);
         assert_success(&run(&book, &[]));
         let after = fs::read_to_string(book.path("CLAUDE.md")).unwrap();
-        assert!(after.starts_with(text));
-        assert_eq!(
-            after.matches("@AGENTS.md").count(),
-            text.matches("@AGENTS.md").count() + 1
-        );
+        assert_eq!(after, format!("{text}{appended}"));
         assert!(!after.contains("anchorbook:bootstrap"));
         assert_success(&run(&book, &[]));
         assert_eq!(fs::read_to_string(book.path("CLAUDE.md")).unwrap(), after);
@@ -398,9 +386,22 @@ fn changed_ambiguous_empty_and_partial_migration_ranges_do_not_write() {
         book.write("migration.md", passage);
         assert_conflict(&book, &["--replace", "migration.md"], "passage");
     }
-    book.write("AGENTS.md", "Original instructions.\n");
-    book.write("migration.md", "instructions.");
-    assert_conflict(&book, &["--replace", "migration.md"], "whole lines");
+    book.write("AGENTS.md", "Intro.\nOriginal instructions.\nTail.");
+    for passage in ["instructions.\n", "Original instructions", "instructions."] {
+        book.write("migration.md", passage);
+        assert_conflict(&book, &["--replace", "migration.md"], "whole lines");
+    }
+    for (passage, prefix, suffix) in [
+        ("Original instructions.\n", "Intro.\n", "Tail."),
+        ("Tail.", "Intro.\nOriginal instructions.\n", ""),
+    ] {
+        book.write("AGENTS.md", "Intro.\nOriginal instructions.\nTail.");
+        book.write("migration.md", passage);
+        assert_success(&run(&book, &["--replace", "migration.md"]));
+        let result = fs::read_to_string(book.path("AGENTS.md")).unwrap();
+        assert!(result.starts_with(&format!("{prefix}<!-- anchorbook:bootstrap:start")));
+        assert!(result.ends_with(&format!("<!-- anchorbook:bootstrap:end -->\n{suffix}")));
+    }
     book.write("AGENTS.md", "");
     book.write("migration.md", "Original instructions.\n");
     assert_conflict(&book, &["--replace", "migration.md"], "passage");
@@ -442,6 +443,30 @@ fn edited_duplicate_malformed_and_unknown_sections_are_located_conflicts() {
         );
         assert_eq!(book.snapshot(), before);
     }
+}
+
+/// anchorbook: A-project-agent-bootstrap#managed-section-preservation
+#[test]
+fn bootstrap_distinguishes_malformed_metadata_from_an_edited_body() {
+    let book = fixture::Book::new();
+    for section in [
+        OLD.replace("engine=0.0.1", "engine=0@1"),
+        OLD.replace("1a0533a47e701728", "1a0533a47e70172"),
+        OLD.replace("1a0533a47e701728", "1A0533A47E701728"),
+        OLD.replace("1a0533a47e701728", "1g0533a47e701728"),
+        OLD.replace(":start v1 -->\n", ":start v1 -->\nextra line\n"),
+    ] {
+        book.write("AGENTS.md", &section);
+        assert_conflict(&book, &[], "AGENTS.md:1: malformed");
+    }
+    book.write("AGENTS.md", &OLD.replace("Old generated", "User-edited"));
+    assert_conflict(&book, &[], "AGENTS.md:3: managed bootstrap text was edited");
+    let empty_body = OLD
+        .replace("Old generated instructions.\n", "")
+        .replace("1a0533a47e701728", "cbf29ce484222325");
+    book.write("AGENTS.md", &empty_body);
+    assert_success(&run(&book, &[]));
+    assert_success(&run(&book, &["--check"]));
 }
 
 /// anchorbook: A-project-agent-bootstrap#managed-section-preservation
@@ -574,8 +599,84 @@ fn symlinks_hardlinks_parent_retargeting_and_permissions_are_respected() {
         0o640
     );
     book.write("CLAUDE.md", "Do not overwrite read-only files.\n");
+    book.write("AGENTS.md", "First replacement needs staging.\n");
     fs::set_permissions(book.path("CLAUDE.md"), fs::Permissions::from_mode(0o444)).unwrap();
     assert_conflict(&book, &[], "read-only");
+}
+
+#[test]
+fn bootstrap_error_reports_files_already_updated_after_partial_application() {
+    let mut error = bootstrap::Error {
+        path: "CLAUDE.md".into(),
+        line: None,
+        message: "rename failed".into(),
+        applied: Vec::new(),
+    };
+    assert_eq!(error.to_string(), "CLAUDE.md: rename failed");
+    error.applied.push("AGENTS.md".into());
+    assert_eq!(
+        error.to_string(),
+        "CLAUDE.md: rename failed; already updated: [\"AGENTS.md\"]; rerun bootstrap to reconcile remaining files"
+    );
+}
+
+/// anchorbook: A-project-agent-bootstrap#managed-section-preservation
+#[cfg(unix)]
+#[test]
+fn occupied_staging_name_survives_a_successful_bootstrap() {
+    let book = fixture::Book::new();
+    // exec keeps the shell's PID, so the fixture occupies this invocation's first name.
+    let output = Command::new("sh")
+        .args([
+            "-c",
+            r#"printf 'keep' > ".anchorbook-bootstrap-$$-0.tmp" || exit 1; exec "$@""#,
+            "trial",
+            env!("CARGO_BIN_EXE_anchorbook"),
+            "bootstrap",
+            "--config",
+            "anchorbook.toml",
+            "--agents",
+            "AGENTS.md",
+            "--command",
+            COMMAND,
+        ])
+        .current_dir(&book.root)
+        .output()
+        .unwrap();
+    assert_success(&output);
+    assert_success(&run(&book, &["--check"]));
+    let temporary: Vec<_> = fs::read_dir(&book.root)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.extension().is_some_and(|ext| ext == "tmp"))
+        .collect();
+    assert_eq!(temporary.len(), 1);
+    assert_eq!(fs::read(&temporary[0]).unwrap(), b"keep");
+}
+
+/// anchorbook: A-project-agent-bootstrap#managed-section
+#[test]
+fn bootstrap_quotes_edge_backticks_and_rejects_reserved_path_text() {
+    let book = fixture::Book::new();
+    for name in ["`project.toml", "project.toml`"] {
+        book.write(name, fixture::CONFIG);
+        let config = configuration::load(&book.path(name)).unwrap();
+        let plan = bootstrap::plan(&config, &options(&book)).unwrap();
+        let section = std::str::from_utf8(plan.files()[0].proposed()).unwrap();
+        assert!(section.contains(&format!("for `` {name} ``")));
+    }
+    #[cfg(unix)]
+    for name in ["anchorbook:bootstrap.toml", "project\tconfig.toml"] {
+        book.write(name, fixture::CONFIG);
+        let config = configuration::load(&book.path(name)).unwrap();
+        let error = bootstrap::plan(&config, &options(&book)).unwrap_err();
+        assert_eq!(error.path, config.path());
+        assert!(
+            error
+                .message
+                .contains("control characters or bootstrap markers")
+        );
+    }
 }
 
 /// anchorbook: A-project-agent-bootstrap#managed-section

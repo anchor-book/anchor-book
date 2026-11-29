@@ -135,6 +135,8 @@ fn current_sources_supply_phase_navigation_records_and_authored_work() {
             CoverageLevel::Full
         );
         let text = format_observation(&observed);
+        assert!(text.contains("components: configuration complete; navigation complete; records complete; roadmaps complete;"));
+        assert!(text.contains("chapters: 3 local, 1 draft, 1 external, 0 unresolved"));
         assert!(text.contains("anchors: 2 (1 draft, 1 accepted)"));
         assert!(text.contains("requirements: 2 (1 draft, 1 accepted)"));
         assert!(text.contains("decisions: 1 (1 draft, 0 accepted)"));
@@ -326,6 +328,17 @@ fn invalid_components_are_unknown_and_do_not_change_structural_exit_meaning() {
             assert!(observed.state.roadmaps.is_none(), "{case}");
         }
         let text = cli(&book, &book.root, "anchorbook.toml");
+        if case == "directory" {
+            let problem = observed
+                .state
+                .problems
+                .iter()
+                .find(|p| p.code == "state.chapter-unavailable")
+                .unwrap();
+            assert_eq!(problem.message, "Chapter target is not a regular file");
+            assert_eq!(problem.location.path, book.path("docs/authority.md"));
+            assert_eq!(problem.related[0].path, book.path("docs/SUMMARY.md"));
+        }
         assert!(
             text.contains(&format!("book state: {}", availability.as_str())),
             "{case}"
@@ -402,6 +415,35 @@ fn large_views_label_excerpts_omissions_and_source_locations_without_copying_evi
     let before = book.snapshot();
     assert_eq!(format_observation(&observed), text);
     assert_eq!(book.snapshot(), before);
+}
+
+/// anchorbook: A-book-state-provenance#bounded-view
+#[test]
+fn exactly_eight_chapter_sources_and_three_governing_links_fit_without_omissions() {
+    let book = populated();
+    let work = milestone("open-1", "Proposed", "Open work.")
+        .replace("[System][system]", "[System][system], [Limits](limits.md)");
+    book.write("docs/roadmap.md", &work);
+    let mut summary = SUMMARY.to_owned();
+    for i in 1..=8 {
+        summary.push_str(&format!("  - [Done {i}](done-{i}.md)\n"));
+        book.write(
+            &format!("docs/done-{i}.md"),
+            &milestone(&format!("done-{i}"), "Complete", "Recorded work."),
+        );
+    }
+    book.write("docs/SUMMARY.md", &summary);
+    let text = cli(&book, &book.root, "anchorbook.toml");
+    assert!(text.contains("8 milestones in 8 chapters"));
+    assert_eq!(
+        text.lines()
+            .filter(|line| line.starts_with("  source: docs/done-"))
+            .count(),
+        8
+    );
+    assert_eq!(text.matches(" link: ").count(), 3);
+    assert!(!text.contains("additional chapter links omitted"));
+    assert!(!text.contains("additional governing links omitted"));
 }
 
 /// anchorbook: A-book-state-provenance#source-derivation
@@ -529,6 +571,10 @@ fn external_targets_symlink_escapes_and_source_text_execute_nothing() {
     );
     let observed = check_with_state(&book.config());
     assert_eq!(observed.structure.outcome(), Outcome::Failed);
+    assert!(
+        format_observation(&observed)
+            .contains("chapters: 3 local, 0 draft, 0 external, 1 unresolved")
+    );
     assert!(
         observed
             .structure

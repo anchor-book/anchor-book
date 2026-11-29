@@ -235,6 +235,7 @@ fn packaged_engine_is_usable_and_contains_no_verifier_dependency() {
         &["check", "--config", "anchorbook.toml"],
     );
     assert!(status.contains("book state: complete"));
+    let contract_command = "anchorbook contract --config anchorbook.toml";
     let bootstrap = [
         "bootstrap",
         "--config",
@@ -242,11 +243,29 @@ fn packaged_engine_is_usable_and_contains_no_verifier_dependency() {
         "--agents",
         "AGENTS.md",
         "--command",
-        "anchorbook contract --config anchorbook.toml",
+        contract_command,
     ];
     run(&trial.root, binary, &bootstrap);
     let installed_section = fs::read_to_string(trial.path("AGENTS.md")).unwrap();
-    assert!(installed_section.contains("```sh\nanchorbook contract --config anchorbook.toml\n```"));
+    let (_, block) = installed_section.split_once("```sh\n").unwrap();
+    let (startup, _) = block.split_once("\n```").unwrap();
+    assert_eq!(startup, contract_command);
+    #[cfg(unix)]
+    {
+        let bin = installed.join("bin");
+        let path = std::env::var("PATH").unwrap();
+        let contract = run(
+            &trial.root,
+            "env",
+            &[
+                &format!("PATH={}:{path}", bin.display()),
+                "sh",
+                "-c",
+                startup,
+            ],
+        );
+        assert_eq!(contract, anchor_book::contract::text());
+    }
     let renderer = format!(
         "{}\n[preprocessor.anchorbook]\ncommand = {}\nconfig = \"anchorbook.toml\"\n",
         fixture::RENDERER,

@@ -70,7 +70,6 @@ pub(super) fn parse(text: &str) -> Result<Vec<Entry>, Failure> {
         items: &[SummaryItem],
         depth: usize,
         part: Option<usize>,
-        numbered: bool,
         next_part: &mut usize,
         out: &mut Vec<(String, Option<PathBuf>, Position)>,
     ) -> Result<(), Failure> {
@@ -89,21 +88,15 @@ pub(super) fn parse(text: &str) -> Result<Vec<Entry>, Failure> {
                         },
                     ));
                     part_start = false;
-                    collect(
-                        &link.nested_items,
-                        depth + 1,
-                        part,
-                        numbered,
-                        next_part,
-                        out,
-                    )?;
+                    collect(&link.nested_items, depth + 1, part, next_part, out)?;
                 }
-                SummaryItem::PartTitle(_) if numbered => {
+                // mdBook emits part titles only among numbered chapters.
+                SummaryItem::PartTitle(_) => {
                     part = Some(*next_part);
                     *next_part += 1;
                     part_start = true;
                 }
-                SummaryItem::Separator | SummaryItem::PartTitle(_) => {}
+                SummaryItem::Separator => {}
                 _ => {
                     return Err(Failure {
                         code: "input.unsupported",
@@ -118,30 +111,13 @@ pub(super) fn parse(text: &str) -> Result<Vec<Entry>, Failure> {
     }
     let mut entries = Vec::new();
     let mut next_part = 0;
-    collect(
+    for group in [
         &summary.prefix_chapters,
-        0,
-        None,
-        false,
-        &mut next_part,
-        &mut entries,
-    )?;
-    collect(
         &summary.numbered_chapters,
-        0,
-        None,
-        true,
-        &mut next_part,
-        &mut entries,
-    )?;
-    collect(
         &summary.suffix_chapters,
-        0,
-        None,
-        false,
-        &mut next_part,
-        &mut entries,
-    )?;
+    ] {
+        collect(group, 0, None, &mut next_part, &mut entries)?;
+    }
     if entries.len() != origins.len()
         || entries
             .iter()

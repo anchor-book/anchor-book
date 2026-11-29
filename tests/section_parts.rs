@@ -356,6 +356,48 @@ fn invalid_part_roots_and_overlapping_roles_are_explicit_findings() {
 
 /// anchorbook: A-check-navigation-conformance#section-membership
 #[test]
+fn disjoint_parts_can_appear_in_reverse_role_order() {
+    let book = book();
+    book.write("docs/SUMMARY.md", "# Summary\n\n# Work\n\n- [Plan](roadmap.md)\n\n# Authority\n\n- [Rules](authority.md)\n\n# Design\n\n- [System](design.md)\n");
+    let report = checking::check(&book.config()).unwrap();
+    assert_eq!(report.outcome(), Outcome::Passed, "{:?}", report.findings());
+}
+
+#[test]
+fn selection_errors_expose_the_navigation_path_message_and_underlying_io_failure() {
+    use std::{error::Error, io};
+    let book = book();
+    let config = configuration::load(&book.config()).unwrap();
+    let summary = book.path("docs/SUMMARY.md");
+    fs::remove_file(&summary).unwrap();
+    let failure = checking::section_chapters(&config, SectionRole::Design).unwrap_err();
+    let cause = failure
+        .source()
+        .unwrap()
+        .downcast_ref::<io::Error>()
+        .unwrap();
+    assert_eq!(cause.kind(), io::ErrorKind::NotFound);
+    assert_eq!(failure.path(), summary);
+    assert_eq!(failure.message(), cause.to_string());
+    assert_eq!(
+        failure.to_string(),
+        format!(
+            "navigation.selection-failed: {}: {cause}",
+            summary.display()
+        )
+    );
+
+    book.write("docs/SUMMARY.md", "# Summary\n\n- [Plan](roadmap.md)\n");
+    let failure = checking::section_chapters(&config, SectionRole::Design).unwrap_err();
+    assert_eq!(
+        failure.message(),
+        "design has no mapped chapter; rerun check"
+    );
+    assert!(failure.source().is_none());
+}
+
+/// anchorbook: A-check-navigation-conformance#section-membership
+#[test]
 fn string_mappings_still_select_only_their_subtree_inside_a_part() {
     let book = book();
     let config = fs::read_to_string(book.config()).unwrap().replace(

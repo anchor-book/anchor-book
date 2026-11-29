@@ -248,7 +248,7 @@ dependencies are constraints on that build:
 
 The engine maintains a [marked section of `AGENTS.md`](#managed-bootstrap-section). It identifies the command and project paths needed to follow the working contract:
 
-1. At the start of a project session, run `anchorbook contract --config PATH` using the project's explicit configuration path and read the output in full. The bootstrap includes a shell example that captures the first invocation in a fresh temporary file for hosts with limited output. Hosts that retain complete output can use the project command directly.
+1. At the start of a project session, run the project's configured `anchorbook contract --config PATH` command and read its output in full. The command prints the contract embedded in the engine build, including any guidance selected by the project's phase.
 2. Read the page mapped by `book.sections.project-guidance`, following the
    [standard guidance structure](project-guidance.md#project-guidance). It
    identifies the phase setting, commands, authoring references, and terminology
