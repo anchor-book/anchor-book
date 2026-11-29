@@ -85,9 +85,11 @@ fn missing_bootstrap_installs_contract_command_and_project_paths_without_a_book_
     assert_success(&run(&book, &[]));
     let text = fs::read_to_string(book.path("AGENTS.md")).unwrap();
     for required in [
+        "At the start of a project session",
         "read its output in full",
-        "```sh\nanchorbook contract --config anchorbook.toml\n```",
-        "prints the working contract for `anchorbook.toml`",
+        "Read the file in full",
+        COMMAND,
+        "retrieve the working contract for `anchorbook.toml`",
         "If retrieval fails, report the error",
         "`docs/workflow.md`",
         "`docs/SUMMARY.md`",
@@ -109,6 +111,51 @@ fn missing_bootstrap_installs_contract_command_and_project_paths_without_a_book_
     let mut after = book.snapshot();
     after.remove(Path::new("AGENTS.md"));
     assert_eq!(after, before);
+}
+
+/// anchorbook: A-project-agent-bootstrap#managed-section
+#[cfg(unix)]
+#[test]
+fn startup_shell_example_captures_one_retrieval_and_discards_failed_output() {
+    let book = fixture::Book::new();
+    let payload = "contract section\n".repeat(4000);
+    book.write("payload.md", &payload);
+    let captures = book.path("captured contracts");
+    fs::create_dir(&captures).unwrap();
+    let mut options = options(&book);
+    options.command =
+        "printf 'called\\n' >> calls; cat payload.md; exit \"$ANCHORBOOK_TRIAL_STATUS\"".into();
+    let plan = plan(&book, &options);
+    let instructions = std::str::from_utf8(plan.files()[0].proposed()).unwrap();
+    let (_, block) = instructions.split_once("```sh\n").unwrap();
+    let (script, _) = block.split_once("\n```").unwrap();
+    let run_script = |status| {
+        Command::new("sh")
+            .args(["-c", script])
+            .env("TMPDIR", &captures)
+            .env("ANCHORBOOK_TRIAL_STATUS", status)
+            .current_dir(&book.root)
+            .output()
+            .unwrap()
+    };
+
+    let success = run_script("0");
+    assert_success(&success);
+    let stdout = String::from_utf8(success.stdout).unwrap();
+    let saved = Path::new(stdout.trim_end());
+    assert!(saved.starts_with(&captures));
+    assert_eq!(fs::read_to_string(saved).unwrap(), payload);
+    assert_eq!(fs::read_to_string(book.path("calls")).unwrap(), "called\n");
+
+    let failure = run_script("17");
+    assert_eq!(failure.status.code(), Some(17));
+    assert!(failure.stdout.is_empty());
+    assert_eq!(fs::read_dir(&captures).unwrap().count(), 1);
+    assert_eq!(fs::read_to_string(saved).unwrap(), payload);
+    assert_eq!(
+        fs::read_to_string(book.path("calls")).unwrap(),
+        "called\ncalled\n"
+    );
 }
 
 /// anchorbook: A-project-agent-bootstrap#managed-section
@@ -537,12 +584,13 @@ fn missing_guidance_is_explicit_and_substitutions_do_not_interpret_command_text(
     let book = fixture::Book::new();
     let mut options = options(&book);
     options.command =
-        "tool '{{guidance}}' `echo not-executed` contract --config anchorbook.toml".into();
+        "tool '{{guidance}}' '```' `echo not-executed` contract --config anchorbook.toml".into();
     let plan = plan(&book, &options);
     assert!(!book.path("AGENTS.md").exists());
     let text = String::from_utf8(plan.files()[0].proposed().to_owned()).unwrap();
     assert!(text.contains("No project-guidance page is configured"));
     assert!(text.contains(&options.command));
+    assert!(text.contains("````sh\n"));
     assert!(
         !text.contains("# AI Working Contract"),
         "the full contract is not copied into AGENTS.md"

@@ -71,14 +71,7 @@ ordinary chapter checks require its file to exist. Content quality, section
 completeness, and the appropriateness of project policies remain agent and human
 review obligations; a structural pass does not assess them.
 
-Upgrade every engine entry point before adding the field; earlier engines reject
-it as unknown. Keep the existing schema number because the additional field is
-optional and existing configurations retain their meaning. This does not enable
-the separate draft RFD schema. Contract retrieval remains reusable text plus
-phase guidance; it neither includes nor executes the project's instructions.
-The agent finds the page through the mapping, relative to the configured Book
-source, and reads it separately. Checking, template retrieval, and contract
-retrieval never create, replace, or synchronize project guidance.
+Upgrade every engine entry point before adding the field. Earlier engines reject it as unknown. The field is optional, so existing configurations keep their meaning under the same schema number. The contract command supplies reusable text and phase guidance. The agent reads the project instructions separately, using the mapped path relative to the Book source. Checking, template retrieval, and contract retrieval leave that page untouched.
 
 Automatic materialization and standard terminology delivery are separate work.
 The terminology page's mandatory status and mapping remain
@@ -112,10 +105,7 @@ the reference-delivery mechanism shared with contributor setup. A consumer's
 own design chapters define its project terms. For Anchor Book's own Book, that
 design also defines the standard concepts, so local links can serve both purposes.
 
-Optional or proposed concepts stay visibly conditional. Listing RFD terminology,
-for example, neither enables RFD support nor makes that proposal an accepted
-capability. General technical vocabulary belongs in the project table when it
-is specific to understanding that system; not every word needs an entry.
+Label optional or proposed concepts as such. Include technical vocabulary in the project table when readers need it to understand that system.
 
 ### Authoring and maintenance
 

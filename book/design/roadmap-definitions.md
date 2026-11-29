@@ -62,8 +62,6 @@ Fields are separate paragraphs, in this order, with outcome and status first. Th
 
 Milestones may be split into smaller outcomes. Keep detailed tasks and evidence in one place and link from the parent. Anchors provide traceability, not work boundaries: several milestones may advance one anchor or vice versa. Put work outside a roadmap's goal in a separate roadmap. Ownership belongs to assignments; owner fields and issue links are optional.
 
-When an [RFD](rfds.md) coordinates the change, link it to the affected work. Several roadmaps can implement one proposal; one milestone can serve several proposals. The roadmap owns task and evidence records, while the RFD preserves the coherent change and derives progress from these links.
-
 The Anchor Book preprocessor reads this format in the chapters of the `implementation-roadmaps` role: it validates milestone and criterion identifiers and anchor-coverage references and renders each criterion as a collapsible section, as [Roadmap rendering](record-rendering.md#roadmap-rendering) describes. A malformed milestone fails the Book build with a located diagnostic.
 
 ## Naming and references

@@ -28,7 +28,7 @@ The existing [observation-only anchor](structural-checking.md#A-check-observatio
 | Authority and planned coverage | The record reader's authority references and the roadmap reader's anchor-criterion coverage. Planned coverage supplies no executed evidence. |
 | Structural findings and input problems | The structural report and located diagnostics from the existing readers, with the scope that could be evaluated. |
 
-Use the shared configuration, navigation, record, and roadmap readers. The new responsibility is collecting their observations and presenting a smaller view. Do not introduce a competing parser or a persistent relationship store. A dependency graph or broader [proposal relationship model](rfds.md#shared-relationship-model) needs its own explicit relationships and validation; this view does not activate RFD support or depend on implementing it.
+The state view collects observations from the shared configuration, navigation, record, and roadmap readers. It presents only relationships those sources declare.
 
 ## Collection and lifetime
 

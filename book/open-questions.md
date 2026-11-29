@@ -6,16 +6,6 @@ remain valid; settle only the missing choice with the engineer, then update its
 owning design, authority, criteria, and work. Source observations belong in
 [Research](research.md), not in this list.
 
-## RFD support
-
-Should Anchor Book implement the proposed optional RFD capability? The engineer
-is reconsidering whether to proceed. Its [design](design/rfds.md), governing
-requirement, and anchors remain draft, and both [RFD milestones](implementation-roadmaps/rfds.md)
-remain Proposed. Retain the preparation for evaluation; implementation needs a
-new decision and assignment. Ordinary design iteration, roadmap work, and
-verification do not depend on selecting this capability. Existing external RFDs
-can still supply source context without being imported into a new engine role.
-
 ## Anchor walkthroughs
 
 Should an agent proactively offer an optional anchor walkthrough when proposing

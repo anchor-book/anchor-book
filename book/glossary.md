@@ -26,7 +26,6 @@ engine does not synchronize a consumer's copy.
 | Project guidance | An engine-managed Book role for developer workflow, review guidance, and project logistics, with project-owned instructions alongside the contract; see [Project Guidance](design/project-guidance.md#project-guidance). |
 | Goal system | The system the engineer and agents are building, as the Book describes it; see the AI Working Contract (`anchorbook contract`). |
 | Design | The Book's description of the goal system as a whole; see [Design](design/system-overview.md). |
-| RFD (Request for Discussion) | A coherent proposal for a substantial design change, with review disposition and links across affected capabilities and work; see [Requests for Discussion](design/rfds.md). An optional capability; listing the term does not enable it. |
 | Anchor | A named property that must hold in the built system, grounded in authority and with verification criteria; see [Anchor Definitions](design/anchor-definitions.md). |
 | Anchor satisfaction | The computed verification result when every declared criterion and every required method has current passing evidence. It does not establish design acceptance or reveal omitted obligations; see [Evidence states](design/verification-evidence.md#evidence-states). |
 | Property | The statement of what an anchor guarantees, with its scope and limits; see [anchor fields](design/anchor-definitions.md#anchor-fields). |
@@ -56,7 +55,6 @@ agreed design; raise new meanings or conflicts for the engineer's judgment.
 Updates to the standard table preserve this table and project-authored prose.
 “Function contract” distinguishes that technical meaning from the AI Working
 Contract above.
-This Book's [RFD capability remains an unselected draft](open-questions.md#rfd-support).
 
 | Term | Meaning |
 | --- | --- |

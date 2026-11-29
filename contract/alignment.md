@@ -9,11 +9,6 @@ planned work or an explicit deferral with a reason. Check wording and presentati
 changes for impact without inventing implementation work. This obligation applies
 in every phase; iteration is part of each phase, not a separate phase.
 
-For a change coordinated by an RFD, reconcile its full set of affected
-relationships and linked work, including effects outside its main design topic.
-Follow [the RFD process](#use-rfds-when-enabled) when scope or
-agreement changes. Updating one destination does not reconcile the whole proposal.
-
 | Phase | Reconcile changed design and work |
 | --- | --- |
 | **Port** | Reconcile source findings and compatibility choices with the target design before changing implementation work. Reassess evidence against target criteria and keep unresolved questions in scoped experiments. |

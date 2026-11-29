@@ -12,11 +12,7 @@ and evidence. [Milestone 7](#symposium-integration-7) demonstrates this developm
 workflow; [milestone 8](#symposium-integration-8) completes upstream adoption.
 Symposium does not use Verus.
 
-Symposium keeps its existing user Book in `md/`. The Anchor Book is separate, with
-its own `book.toml`, and adapts design chapters, tenets, and requests for discussion
-(RFDs). Intended behavior comes from that definition, not from copying whatever
-the implementation currently does. Content stays draft for maintainer review;
-scoped prototyping assignments can use it without accepting the entire design.
+Symposium keeps its existing user Book in `md/`. Its separate Anchor Book has its own `book.toml`. The port draws on Symposium's design chapters, tenets, and earlier Requests for Discussion (RFDs) to describe intended behavior. The adapted content stays draft for maintainer review and can guide scoped prototyping assignments.
 
 [Project Integration](../design/project-integration.md) supplies the shared engine
 setup. The engineer's fork is the trial workspace; integration into Symposium
@@ -80,7 +76,7 @@ The current footing is usable for a bounded development trial: contract delivery
 
 These are iterative stages, not a requirement to finish each whole roadmap before starting the next. Fix engine findings where they obstruct or misrepresent the workflow, exercise corrections in this Book, and repeat the affected Symposium case. Project test behavior stays the project's responsibility. The retired [execution-report proposal](verification-evidence.md#verification-evidence-10) is not a prerequisite. Review-method records are retired. Only executable tests and proofs can satisfy anchor criteria; unevaluated methods and missing coverage remain explicit. Human assessment of design and trial usefulness remains separate.
 
-**Unselected proposal:** [RFD design and process](rfds.md) preparation merged in [PR #45](https://github.com/anchor-book/anchor-book/pull/45). The design, source format, templates, and conditional contract guidance define relationships between proposals, affected design, and work if the capability is selected. The [RFD-support decision](../open-questions.md#rfd-support) remains open; this proposal is not a prerequisite for the sequence above. Parser and view implementation remain proposed milestones. [Verification Evidence 3's structured result](verification-evidence.md#verification-evidence-3-retained-report) is available through `verify --format json`; it preserves project outcomes and requires no report history. Coding feedback, saved-input validation, and shared rendering remain in milestone 9 and do not require RFD support.
+[Verification Evidence 3's structured result](verification-evidence.md#verification-evidence-3-retained-report) is available through `verify --format json`. It preserves project outcomes without requiring report history. [Verification Evidence 9](verification-evidence.md#verification-evidence-9) covers coding feedback, saved-input validation, and shared rendering.
 
 Symposium's missing hook-continuation test remains a proposed project assignment in [milestone 7](symposium-integration.md#symposium-integration-7). Neither that test nor a new Symposium coding trial is a prerequisite for engine implementation. Existing trial findings can inform the work, and new findings return to the engine when the project exercises it.
 
@@ -128,7 +124,7 @@ Complete on 2026-11-10, on fork branch `anchor-book`, pushed to the fork and not
 
 ## Milestone 2. Symposium's design is ported into Anchor Book's format {#symposium-integration-2}
 
-**Outcome:** Symposium's Anchor Book defines the intended system for development: capability chapters explain behavior, responsibilities, interfaces, and failures; key correctness guarantees have anchors grounded in requirements and decisions adapted from accepted and completed RFDs. Areas are adapted before the next assignment needs them, with whole-design coverage required for completion. Content is ported with light review and stays draft.
+**Outcome:** Symposium's Anchor Book defines the intended system for development. Capability chapters explain behavior, responsibilities, interfaces, and failures. Key guarantees have anchors grounded in requirements and decisions traceable to Symposium's agreed design. Areas are adapted before the next assignment needs them, with whole-design coverage required for completion. Content is ported with light review and stays draft.
 
 **Status:** Proposed
 
@@ -142,7 +138,7 @@ Complete on 2026-11-10, on fork branch `anchor-book`, pushed to the fork and not
 
 - [ ] **Design areas:** Adapt each design area in Symposium's contribution guide, such as sync, init, state, hooks, agents, subcommands, telemetry, and the report layer, prioritizing the next development assignment. Preserve intended behavior and identify unresolved choices for engineer judgment. Put key correctness anchors in their owning chapters; overview chapters can link them, and routine testable details need no anchor. Do not redefine the goal merely to match current code.
 - [ ] **Tenets:** Carry Symposium's tenets into the design overview as prose. A tenet becomes a requirement's source or a decision's rationale where a record needs it; tenets are not records themselves.
-- [ ] **RFDs and authority:** Use Symposium's existing RFDs as source context, preserving their identities, review context, supporting material, and links to all affected design and work. Derive requirements and decisions from agreed choices, each tracing its source; retain drafts as proposals without making them governing authority. Preserve source disposition separately from imported-record review and evidence. Import into an engine-owned RFD role is a separate conditional proposal, dependent on selecting and implementing [RFD support](rfds.md); it is not required to adapt the design.
+- [ ] Cite the original Symposium design discussion when adapting an agreed choice into a requirement or decision. Follow its effects across chapters and affected work. Distinguish agreement in the source project from review of the imported records and from implementation evidence.
 - [ ] **Methods:** Use executable `test` criteria for this trial; no criterion requires `proof`. Human design review does not satisfy anchor criteria.
 - [ ] **Gaps:** Record record-format, authority, checking, or rendering gaps found at this size as in milestone 1.
 
@@ -159,9 +155,7 @@ Every design area in Symposium's contribution guide is represented by coherent t
 
 Each anchor cites at least one requirement or decision that resolves, and each adapted requirement and decision names its source. Light review checks that the port preserves the existing design and flags uncertain interpretations; maintainers review the content at upstream integration. Tenets remain prose except where a particular record uses one as its source or rationale.
 
-RFDs retain their coherent change context and map to every affected capability,
-not one destination chapter. Draft proposals remain distinguishable from the
-agreed goal; linked milestones own implementation progress and evidence.
+Where a source decision spans several capabilities, each affected chapter reflects that decision and traces back to the discussion. Open choices remain visible as questions. The linked milestones record implementation progress and evidence.
 
 - **Anchor coverage:** None — project content.
 - **Evidence:** Pending.

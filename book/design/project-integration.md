@@ -248,13 +248,12 @@ dependencies are constraints on that build:
 
 The engine maintains a [marked section of `AGENTS.md`](#managed-bootstrap-section). It identifies the command and project paths needed to follow the working contract:
 
-1. Run `anchorbook contract --config PATH`, using the project's explicit
-   configuration path, and read the output in full before project work.
+1. At the start of a project session, run `anchorbook contract --config PATH` using the project's explicit configuration path and read the output in full. The bootstrap includes a shell example that captures the first invocation in a fresh temporary file for hosts with limited output. Hosts that retain complete output can use the project command directly.
 2. Read the page mapped by `book.sections.project-guidance`, following the
    [standard guidance structure](project-guidance.md#project-guidance). It
    identifies the phase setting, commands, authoring references, and terminology
    page with its separately owned standard and project tables.
-3. Read the Book's `SUMMARY.md` and every chapter it lists.
+3. Read the Book's `SUMMARY.md` and every chapter it lists in full, then run the project's structural check.
 
 The contract comes from the engine version the project declares; no generated
 copy is checked in. Project-specific instructions belong in the guidance chapter,
@@ -275,16 +274,9 @@ retry configured retrieval. Projects without configuration can still retrieve th
 common contract. Use an engine supporting Port and configured retrieval before
 changing bootstrap instructions to that form.
 
-After reading, agents use the contract's required readiness-report template to
-show the Book's state, every open milestone, its completion criteria and evidence
-gaps, and what can be assigned. The contract owns the report's format and detail;
-projects do not maintain a separate template in their bootstrap instructions.
+After reading and checking, agents give the [session orientation](user-guidance.md#opening-a-project-session). A request to read the Book ends with that orientation. A request that also names assigned work continues directly into it. An explicit request for a full readiness report selects the contract's exhaustive template.
 
-The common contract also delivers [conversational user guidance](user-guidance.md).
-An agent uses it to explain the workflow and recommend a next step from the
-project's current Book. An explicit request for guidance or next-step advice gets
-a concise answer; a request to read the Book or report readiness retains the full
-template. Projects do not copy the user guide or maintain their own prompt catalog.
+The common contract also delivers [conversational guidance](user-guidance.md#get-useful-guidance-in-the-conversation) for workflow and next-step questions. The contract owns the response formats. Projects supply the facts, source links, and commands through their own Books.
 
 The engine supplies `anchorbook template project-guidance` to print the guidance
 starter. The agent reconciles it with project practices, adds the dedicated

@@ -11,7 +11,7 @@ work. mdBook presents the same Book and results for people to inspect.
 
 These design chapters describe the intended system and remain drafts for review; individual governing records state their own acceptance. Start here and with [Using Anchor Book with an Agent](user-guidance.md), then read the capabilities relevant to the work. Navigation lists those chapters directly. The roadmaps record progress and evidence.
 
-Changes to the goal are made in the owning design chapters through the project's review workflow. When RFD support is enabled, proposals coordinate changes across affected design and work; Git history retains superseded designs.
+Propose a design change by editing the chapters that own it. The Book pull request is the proposal. Reviewers can see how the change affects the design, its guarantees, and the work needed to implement it. After merge, the chapters describe the revised goal. Each record carries its own acceptance status, and Git history preserves earlier designs.
 
 ## Anchors
 
@@ -84,7 +84,6 @@ The [Book state view](book-state.md) combines configuration, navigation, records
 | Concept | Responsibility |
 | --- | --- |
 | Design | The intended system as a whole, as well as it is currently understood |
-| Requests for Discussion | Optional coherent proposals for changes across the system, with review disposition and links to affected design and work |
 | Authority | Requirements and decisions that govern the system |
 | Anchors | Named properties grounded in at least one authority, with criteria for verification |
 | Implementation Roadmaps | AI-proposed work reviewed and agreed with people, including dependencies and completion evidence |
@@ -95,11 +94,6 @@ The [Book state view](book-state.md) combines configuration, navigation, records
 A design change updates the goal; it does not establish that the change is
 implemented. A roadmap defines agreed implementation work; evidence establishes
 its completion.
-
-When the Book enables an RFD section, [Requests for Discussion](rfds.md) defines
-its expected structure and process. RFDs join the shared relationship model;
-their acceptance neither replaces governing authority nor establishes
-implementation. The contract includes conditional guidance for these Books.
 
 ### Working through agents
 

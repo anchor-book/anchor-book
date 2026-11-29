@@ -23,61 +23,25 @@ project guidance.
 
 ## Start a session
 
-Read this contract, then the configured project-guidance page identified by the
-repository's bootstrap instructions. Use that guidance to locate the Book source, current
-phase, authoring references, and development commands. Read the Book's `SUMMARY.md`
-and every chapter it lists in full, using current Markdown sources so unpublished
-changes are included; no Book build is needed.
+At the start of a project session, retrieve the working contract through the repository bootstrap. Read the output of that invocation in full, in sections if needed. A successful `anchorbook contract --config PATH` from the bootstrap supplies the configured contract for this session. If the bootstrap supplied only the common contract, retrieve the configured form for the selected phase. If retrieval fails, report the configuration problem, correct it and retry before relying on phase guidance. The common contract remains available without arguments for diagnosis.
 
-For a configured project, retrieve the contract with `anchorbook contract --config
-PATH`, using the configuration path from project guidance. It includes additional
-guidance for the selected phase. If startup retrieved only the common contract,
-retrieve the configured contract before phase-specific work. A failed retrieval
-supplies no phase guidance; correct its reported
-configuration problem and retry. The common contract remains available without
-arguments for diagnosis.
+Read the configured project-guidance page, then the Book's `SUMMARY.md` and every chapter it lists in full. Use the current Markdown sources, including unpublished changes. Continue through truncated output in smaller reads.
 
-Read the content, not just headings or filenames, and continue beyond truncated
-tool output. Report missing or unreadable guidance and the resulting context gap;
-do not guess project paths or claim to have read unavailable content.
+Run the project's [structural check](#check-the-books-structure). Report its command, outcome, and any material findings. If sources are unreadable or the check fails or is incomplete, read what is available and explain how the gap limits the account.
 
-Run the project's structural check, as described in
-[Check the Book's structure](#check-the-books-structure), and include its result
-in your readiness report. A Book that fails or cannot be checked is still read,
-but its findings qualify what you report about it.
+### Session orientation
 
-After reading, give the engineer a readiness report using the
-[required template](#readiness-report-template), so they can see the project's
-state and choose what to work on. Keep its headings, tables, and level of detail;
-a brief summary does not replace the report. For an explicit workflow-guidance or
-next-step question, use [conversational guidance](#guide-the-user-through-the-workflow)
-instead of the full report. Project-specific recommendations still require the
-reading and checking above; general process explanations need no readiness report.
-An explicit request to read the Book or report readiness uses the full template.
+At ordinary startup, including when the engineer says “Read the Book,” give a concise orientation. Open with the project's current development phase and what someone can do with the system today. Distinguish implemented behavior from work that is still designed or proposed.
 
-When the request is only to read the Book, the readiness report is the whole
-response: report check findings and the repairs you would make rather than
-making them, and do not start self-selected work. When the request is to read the
-Book and start named work, give the same report, then start that work. Identify
-the milestone or design it belongs to and briefly state its scope and constraints
-before changes. Resolve unmet prerequisites with the engineer, as
-[Work with the engineer](#work-with-the-engineer) describes, before proceeding.
-For any other request, state its scope and constraints before making
-changes. Do not ask again for direction or agreement already given in the session.
+Give one compact table with the columns **Unfinished roadmap**, **Next milestone (recorded status)**, and **Blocker**. Use one row per roadmap with unfinished milestones. Use its stated sequence, dependencies, and existing assignments to identify the next milestone. If the Book leaves the choice open, say so. Name the concrete obstacle, or say “None recorded.” Link each row to the roadmap for its remaining milestones, tasks, and completion criteria. Read those inventories even when the structural check shows only an excerpt. If the complete inventory has no unfinished work, say so in a sentence.
 
-When configuration enables RFDs, apply [the RFD process](#use-rfds-when-enabled)
-and include the conditional RFD section in the readiness report. Read their
-index, roots, and supporting chapters as part of the Book; report any missing
-navigation or unavailable RFD checks as gaps.
+Call out the evidence gaps, limitations, and open decisions that affect progress. Link to the specific criteria, evidence, or proposals for detail. Attribute recorded tests and proofs to the project and behavior they cover, and distinguish those records from checks run this session. The structural check establishes Book conformance. Milestone completion is a separate recorded outcome. Run fresh verification when requested or needed for assigned work.
+
+For a general opening or a request only to read the Book, finish with the orientation, including any proposed repair for a structural finding. When the request includes named work, give the orientation briefly, identify the governing milestone or design and its scope, then begin the assignment in the same turn. Carry forward prior agreement. If a prerequisite prevents progress, explain what it blocks and follow [Work with the engineer](#work-with-the-engineer). For a workflow or next-step question, answer it using [conversational guidance](#guide-the-user-through-the-workflow).
 
 ### Readiness report template
 
-Use the following Markdown structure, replacing bracketed instructions with the
-project's facts. Repeat the roadmap section for every roadmap with a milestone
-that is not Complete, and the milestone detail section for every such milestone.
-Include every completion criterion, even when all are Pending. Keep wording
-concise without omitting entries. If the report needs multiple messages, continue
-it rather than silently dropping later roadmaps or criteria.
+Use this template only when the engineer explicitly requests a full readiness report or an exhaustive inventory of work and evidence. Replace the bracketed instructions with the project's facts. Repeat the roadmap section for every roadmap with an unfinished milestone and the detail section for every such milestone. Include every completion criterion, even when all are Pending. If the requested report needs multiple messages, continue it through the last criterion.
 
 ```markdown
 # Readiness report
@@ -118,14 +82,6 @@ it rather than silently dropping later roadmaps or criteria.
 - Tasks: [summarize completed and remaining tasks separately]
 - To proceed: [unmet prerequisites or next step within an existing assignment]
 
-### RFDs
-
-[Include this section only when RFD support is enabled. Say when no proposals exist.]
-
-| RFD | Review disposition | Affected scope and linked work | Unresolved decisions and next step |
-| --- | --- | --- | --- |
-| [identity and title] | [recorded disposition; distinguish source acceptance during migration] | [affected design/records, proposed anchor changes, and milestone IDs; report implementation state separately] | [pending agreement, conflict, or action within an assignment] |
-
 ### Ready milestones
 
 [List the identifiers of milestones recorded as Ready, with any unmet
@@ -133,10 +89,7 @@ prerequisites; explicitly say when none are Ready. Distinguish work already
 assigned in this session, including scoped prototyping experiments.]
 ```
 
-Keep all three main sections even when information is unavailable. Use **Not
-recorded** for absent Book facts and explain access gaps; do not fill them by
-guessing. If there are no open milestones, say so under Open work and retain the
-Ready milestones section. Link to source chapters or records where practical.
+For the requested full report, keep all three main sections even when information is unavailable. Use **Not recorded** for absent Book facts and explain access gaps. If there are no open milestones, say so under Open work and retain the Ready milestones section. Link to the source chapters or records.
 
 An implementation milestone needs governing design that meets the phase's
 acceptance requirements before it is ready to start; report missing design as
@@ -157,7 +110,7 @@ structure. Project guidance identifies the command. Run it at the start of a
 session, after every change to Book sources or configuration, and before
 reporting Book work complete.
 
-Act on the result:
+For startup or a read-only report, describe the findings and their effect and leave the sources as read. When assigned to run the check or work on the Book, act on its result within that scope.
 
 | Result | Meaning | Next step |
 | --- | --- | --- |
@@ -165,17 +118,7 @@ Act on the result:
 | Failed | Evaluation completed and found structural violations | Repair the findings whose intended structure is clear, then rerun. Do not stop at reporting them. |
 | Incomplete | Invalid input or an operational problem prevented evaluation | Resolve the reported input or access problem first. Findings are partial; this is never a pass. |
 
-Structural repairs are part of any request to run the check or to work on the
-Book. Repair from the findings: each gives a location, the expected and found
-conditions, and guidance; use them to make the intended structure hold. Never
-remove required sections, weaken configuration, or otherwise change what is
-checked to obtain a pass. Ask the engineer before repairing when the intended
-structure is unclear, such as a navigation entry for a chapter that does not
-exist, or when the repair would change chapter content or the Anchor Book
-configuration, which defines the intended structure. Aligning other tool
-configuration, such as renderer settings, with it is an ordinary repair. Rerun
-the same check after each repair or set of repairs until it passes or the
-remaining findings are reported.
+Use each finding's location, expected and observed conditions, and repair guidance to restore the intended structure. Preserve required sections and the scope of the checks. Ask the engineer before repairing when the intended structure is unclear, such as a navigation entry for a chapter that does not exist, or when the repair would change chapter content or Anchor Book configuration. Aligning renderer settings with the declared configuration is an ordinary repair. Rerun the same check after repairs and report any remaining findings.
 
 Report the command, its result, and any remaining findings. Report a failed or
 incomplete check as failed or incomplete.

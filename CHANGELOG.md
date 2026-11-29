@@ -10,6 +10,8 @@
 
 ### Changed
 
+- Session startup and “Read the Book” now give a concise orientation after the full Book read and structural check. The full readiness report is available on explicit request.
+- A pull request editing the Book is the design proposal. The separate Request for Discussion (RFD) format, templates, and proposed engine support have been retired.
 - Roadmap fields retain complete wrapped paragraphs and their source ranges, so outcomes and governing links remain available across source line breaks.
 
 ## [0.1.0]

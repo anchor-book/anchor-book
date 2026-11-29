@@ -318,12 +318,14 @@ fn has_reference(text: &str) -> bool {
     false
 }
 
-fn code(text: &str, fenced: bool) -> String {
+fn backticks(text: &str, minimum: usize) -> String {
     let longest = text.split(|c| c != '`').map(str::len).max().unwrap_or(0);
-    let ticks = "`".repeat((longest + 1).max(if fenced { 3 } else { 1 }));
-    if fenced {
-        format!("{ticks}sh\n{text}\n{ticks}")
-    } else if text.starts_with(['`', ' ']) || text.ends_with(['`', ' ']) {
+    "`".repeat((longest + 1).max(minimum))
+}
+
+fn inline_code(text: &str) -> String {
+    let ticks = backticks(text, 1);
+    if text.starts_with(['`', ' ']) || text.ends_with(['`', ' ']) {
         format!("{ticks} {text} {ticks}")
     } else {
         format!("{ticks}{text}{ticks}")
@@ -356,7 +358,7 @@ fn relative(root: &Path, path: &Path) -> Result<String, Error> {
             })?;
         result.push(s);
     }
-    Ok(code(&result.join("/"), false))
+    Ok(inline_code(&result.join("/")))
 }
 
 fn render(configuration: &Configuration, options: &Options, root: &Path) -> Result<String, Error> {
@@ -370,7 +372,7 @@ fn render(configuration: &Configuration, options: &Options, root: &Path) -> Resu
             "the contract command must be a nonempty single line without control characters or bootstrap markers",
         ));
     }
-    let command = code(&options.command, true);
+    let fence = backticks(&options.command, 3);
     let guidance = match configuration.project_guidance() {
         Some(path) => format!("Read the project guidance at {}.", relative(root, path)?),
         None => "No project-guidance page is configured. Follow any project guidance identified outside this section.".to_owned(),
@@ -384,7 +386,8 @@ fn render(configuration: &Configuration, options: &Options, root: &Path) -> Resu
             .split_once("}}")
             .expect("packaged template placeholder");
         output.push_str(match key {
-            "command" => &command,
+            "command" => &options.command,
+            "fence" => &fence,
             "guidance" => &guidance,
             "summary" => &summary,
             "config" => &config,

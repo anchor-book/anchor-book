@@ -227,14 +227,6 @@ Roadmap membership follows the configured chapter or part scope. With a part map
 
 Roadmaps are written in plain Markdown in the [roadmap format](roadmap-definitions.md#defining-the-work), so agents read only content. The preprocessor recognizes milestone and criterion headings by their fragments, validates identifiers and anchor-coverage references against the record inventory, and renders each milestone as a card: a header with its status and identifier, its fields as a labeled grid, and its tasks (with progress), criteria, and evidence as open, collapsible sections. As with records, the source is never rewritten, and an invalid roadmap fails preprocessing with located diagnostics.
 
-## RFD presentation
-
-When the Book enables RFDs, present the [proposal and its relationships](rfds.md#agent-and-rendered-views)
-as one navigable change: scope, disposition, affected entities, related proposals,
-and progress derived from linked work. Use the shared Book index; do not scrape
-RFD prose or treat it as authority. Authored review status and current verification
-results remain distinct. Rendering preserves sources and performs no verification.
-
 ## Acceptance and boundaries
 
 Use the current Book's complete record inventory as the main presentation case,

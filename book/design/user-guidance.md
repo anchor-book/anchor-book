@@ -6,25 +6,24 @@ syntax, choose a phase, or name a milestone before asking for help. For example:
 > I'm new to Anchor Book. Explain how we should use it in this project and
 > recommend the next step.
 
-The agent reads your project's guidance and Book, checks its structure, and
-briefly explains where the project stands. If your intended outcome is not yet
-clear, that is a useful point to ask what you want to accomplish; it can suggest
-examples when you are unsure. It then offers relevant paths from the current
-state and recommends one with a reason. You can ask for the full readiness report
-when you want the complete inventory of work and evidence.
+The agent can explain where the project stands, help you choose what to do next, or pick up work you have already assigned.
 
 This chapter defines the conversational user flow, grounded in
 [R-guided-workflow](../authority/requirements.md#R-guided-workflow). The engine
 supplies the reusable guidance through its working contract; your project's Book
 supplies the actual design, decisions, work, commands, and results.
 
+## Opening a project session
+
+An ordinary opening and “Read the Book” both give you a concise orientation. The [repository bootstrap](project-integration.md#agent-bootstrap) lets the agent discover the contract on its own. If your agent missed the repository instructions, point it to `AGENTS.md` when you ask it to read the Book. It reads the configured contract, your project guidance, the Book's `SUMMARY.md` and every listed chapter in full, then runs the structural check.
+
+The reply opens with the development phase and what the system can do today. One compact table links each unfinished roadmap to its detailed inventory, with the next milestone, its recorded status, and its blocker. If the Book leaves the next milestone undecided, the reply says so. If the Book has no unfinished milestones, a sentence suffices. The agent calls out decisions and evidence gaps that affect progress and links to the underlying records. It identifies what the current structural check established and what earlier tests or proofs covered. Implementation and recorded milestone completion each need their own support.
+
+If you only ask to read, the conversation can stop there. If you also assign a milestone, the agent gives the orientation briefly and starts that work using the scope and decisions you already agreed on. It raises a prerequisite if one actually blocks the assignment. Ask for a **full readiness report** when you want the status, tasks, criteria, and evidence for every unfinished milestone.
+
 ## Move between design and building
 
-You can work on design or iterate on building at any point. Building has a
-dependency: enough governing design must exist for the scope being planned and
-implemented. Designing a capability does not commit you to build it next. A
-finding during implementation can lead back to design, while an implementation
-defect can be corrected against the existing design.
+You can move between design and building as the work calls for it. Building requires enough governing design for the scope you intend to implement. You choose when to build a designed capability. A finding during implementation can take you back to design, or you can correct an implementation defect against the existing design. When you ask for help choosing work, the conversation can follow the paths below.
 
 ```mermaid
 %%{init: {"flowchart": {"curve": "basis", "padding": 18}, "themeVariables": {"fontFamily": "system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif", "fontSize": "16px"}}}%%
@@ -87,7 +86,7 @@ same approvals. A question about the process does not reset that assignment.
 | Agree on work | “Propose the next milestone from this design.” | A bounded outcome, dependencies, tasks, and observable completion criteria. Missing design is identified before implementation planning. |
 | Assign implementation | “Implement milestone [identifier] using the agreed design.” | Changes and relevant tests within that assignment, with progress and evidence recorded in the Book. Actual unmet prerequisites are explained. |
 | Assess the result | “What works now, what is verified, and what remains uncertain?” | Separate accounts of implemented behavior, executed checks, uncovered criteria, and remaining work, with supporting references. |
-| Change direction | “We now need offline operation. Show the effect on the design and existing work.” | A proposed design change, affected guarantees and evidence, and reconciled work. Use an RFD if this project enables that process. |
+| Change direction | “We now need offline operation. Show the effect on the design and existing work.” | Book edits ready for review together in a pull request, showing which guarantees, evidence, and roadmap work the change affects. |
 | Resume | “Continue the assigned work and tell me if anything material has changed.” | The existing assignment and agreements carried forward, with current progress and any new obstacle. Clarification only if the intended assignment cannot be recovered. |
 
 An anchor names a key guarantee that makes the system correct, such as preserving
@@ -194,18 +193,9 @@ projects maintain neither a copied guide nor a forked contract. The design links
 from the introduction, while the contract links internally to the applicable
 collaboration, phase, roadmap, and verification guidance.
 
-A guidance request gets a concise conversational answer. General explanation
-needs no project-readiness report. Project-specific recommendations still require
-reading and checking the current Book; unavailable context is named rather than
-invented. An explicit request for a readiness report, or to read the Book, uses
-the existing full report. Presentation changes do not waive the prerequisites
-for assigned implementation.
+The contract's “Start a session” section owns the [orientation and full report](#opening-a-project-session). General process questions can be answered directly. For project-specific recommendations, agents read and check the current Book, identify any unavailable context, and apply the phase's prerequisites to the selected work.
 
-Only capabilities supported by the selected engine and project are offered as
-available actions. The guide cannot make planned initialization, RFD automation,
-or an unsupported verification runner available. Bootstrap still owns retrieval;
-if it fails, the agent reports that failure and the supported recovery path.
-There is no new CLI subcommand, configuration role, or prompt parser in this design.
+Offer actions the selected engine and project support. Project guidance identifies the available setup commands and verification runners. Bootstrap owns contract retrieval. If retrieval fails, the agent reports the failure and the supported recovery path.
 
 [Project Integration milestone 6](../implementation-roadmaps/project-integration.md#project-integration-6)
 owns delivery and conversational trials. Existing contract-retrieval guarantees

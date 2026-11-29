@@ -82,7 +82,7 @@ The mapping's `path` follows the existing section-path rules. `scope` is explici
 
 All operations use the same section membership. In particular, roadmap validation, rendering, and verification include every roadmap in the selected group; moving from an index subtree to a part must not hide sibling milestones or their completion claims. For part mappings, the renderer receives the selected source paths and rejects a request that omits one, rather than silently rendering a smaller scope. Chapter paths, record and milestone identifiers, acceptance, status, and evidence keep their meaning through navigation changes.
 
-This is an additive schema-1 form. Existing string mappings retain their subtree scope, including within parts; adopting a part is explicit. Older engines reject the table form, so update the selected engine before adopting it. Project guidance remains a single mapped page, and the separate draft RFD extension is not enabled by using parts. The `section` library accessor continues to return the mapped chapter path; its scope is exposed separately. Checking reports issues without migrating configuration, creating pages, or rewriting navigation.
+This is an additive schema-1 form. Existing string mappings retain their subtree scope, including within parts. Older engines reject the table form, so update the selected engine before adopting it. Project guidance remains a single mapped page. The `section` library accessor returns the mapped chapter path and `section_scope` returns its scope. Checking reports issues without migrating configuration, creating pages, or rewriting navigation.
 
 ## Project guidance section
 
@@ -104,23 +104,6 @@ role. The field is optional for compatibility with existing schema-1 Books;
 new setup and assigned reconciliation establish it. Omission never guesses a
 page from navigation. Older engines reject the new field, so upgrade all entry
 points before adding it. No operation silently migrates configuration or content.
-
-## Optional RFD section
-
-The [RFD structural extension](rfds.md#optional-book-structure) in schema 2 adds optional
-`book.sections.rfds`, mapping a proposal index under the ordinary path rules.
-The three initial roles remain required. The optional mapping both enables RFD
-support and locates its index; no separate boolean or plugin package is needed.
-Omitting it leaves RFD support off, even if an `rfds/` folder exists. Explicitly
-mapped alternative locations support existing project layouts. Ordinary Book
-checks continue to apply when this optional capability is disabled.
-
-RFD roots and supporting chapters belong beneath that top-level index in
-`SUMMARY.md`. [RFD compatibility](rfd-format.md#configuration-and-compatibility)
-defines the upgrade: schema 1 remains supported without RFDs, schema 2 adds the
-optional mapping, and old engines reject schema 2. Unknown fields remain errors
-in versions that do not support them. Check every project entry point before
-adopting the new configuration; checking performs no migration.
 
 ## Project phase
 
