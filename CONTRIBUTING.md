@@ -393,6 +393,8 @@ verification rejects them and tests can only time out; see the local authority
 proof section. No engine files are excluded, and mutations that remove flags
 remain in scope.
 
+CI sets `CARGO_MUTANTS_MINIMUM_TEST_TIMEOUT=60` because four mutation workers share each runner. This gives the complete test suite for each mutant at least 60 seconds to finish. Set the same variable to reproduce that budget locally.
+
 For a bounded local run, select the affected file or capability. For example:
 
 ```sh

@@ -51,6 +51,9 @@ jobs:
     if: needs.scope.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    env:
+      # Four workers share the runner while each runs the full test suite.
+      CARGO_MUTANTS_MINIMUM_TEST_TIMEOUT: "60"
     strategy:
       fail-fast: false
       matrix:
