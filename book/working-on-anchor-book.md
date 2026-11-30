@@ -135,7 +135,8 @@ Mutation testing uses pinned cargo-mutants with local commands and a pull-reques
 workflow; read `CONTRIBUTING.md` for scope, runtime budgets, results, and the
 agent correction loop. The **Protect main** ruleset requires the engine, Book,
 installed-engine, proof, and mutation checks to pass, for a revision current with
-`main`, before a pull request merges; CONTRIBUTING lists the check names, and the
+`main`, before a pull request merges; repository administrators may bypass it when
+merging a pull request. CONTRIBUTING lists the check names, and the
 [Mutation Testing roadmap](implementation-roadmaps/mutation-testing.md#mutation-testing-2-enforcement-evidence)
 records the demonstration.
 

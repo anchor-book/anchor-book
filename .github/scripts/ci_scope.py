@@ -8,6 +8,7 @@ import sys
 from mutation_scope import changed_paths, git, select_scope
 
 
+DIFF_TREES = ("src/", "contract/", "tests/")
 PROSE_FILES = {"README.md", "CHANGELOG.md", "CONTRIBUTING.md", "AGENTS.md", "LICENSE"}
 
 
@@ -51,8 +52,13 @@ def campaign_scope(repo, kind, event, before, head="HEAD"):
         return "full"  # Manual dispatch or an unknown caller.
     if kind == "proof":
         return "full" if proof_required(repo, base, head) else "none"
-    selected = select_scope(repo, base, head)
-    return "full" if event == "push" and selected != "none" else selected
+    if event == "pull_request":
+        # A PR mutates only the source, contract, and test lines it changes, even
+        # when build or mutation settings also change. The full campaign after merge
+        # on main covers effects outside those lines and of settings changes.
+        changed = changed_paths(repo, base, head)
+        return "diff" if any(path.startswith(DIFF_TREES) for path in changed) else "none"
+    return "full" if select_scope(repo, base, head) != "none" else "none"
 
 
 if __name__ == "__main__":

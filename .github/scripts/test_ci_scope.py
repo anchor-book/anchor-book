@@ -106,8 +106,24 @@ class CampaignScopeTests(GitFixture):
         base = self.commit({"Cargo.toml": MANIFEST})
         self.commit({"Cargo.toml": MANIFEST.replace('serde = "1"', 'serde = "2"'),
                      "README.md": "new docs"})
-        for kind in ("mutation", "proof"):
-            self.assertEqual(self.scope(kind, "pull_request", base), "full")
+        self.assertEqual(self.scope("proof", "pull_request", base), "full")
+        self.assertEqual(self.scope("mutation", "push", base), "full")
+        # A PR mutates only changed source lines; main's full campaign follows merge.
+        self.assertEqual(self.scope("mutation", "pull_request", base), "none")
+
+    def test_pr_mutates_only_changed_lines_when_settings_change(self):
+        for settings in ["Cargo.lock", ".cargo/mutants.toml", ".github/workflows/mutation.yml",
+                         ".github/scripts/ci_scope.py", "rust-toolchain.toml", "build.rs",
+                         "verification/helper.rs", "examples/example.rs"]:
+            with self.subTest(settings=settings):
+                base = self.commit({settings: "before", "src/lib.rs": "before"})
+                self.commit({settings: "after"})
+                self.assertEqual(self.scope("mutation", "pull_request", base), "none")
+                self.assertEqual(self.scope("mutation", "push", base), "full")
+                base = self.commit({settings: "again"})
+                self.commit({settings: "changed", "src/lib.rs": "changed"})
+                self.assertEqual(self.scope("mutation", "pull_request", base), "diff")
+                self.assertEqual(self.scope("mutation", "push", base), "full")
 
     def test_actual_workflow_entrypoint_and_failed_comparisons(self):
         base = self.commit({"README.md": "before"})
