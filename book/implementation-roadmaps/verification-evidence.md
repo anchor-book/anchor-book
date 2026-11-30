@@ -97,6 +97,8 @@ Recording runners and native nextest runs select exactly the linked tests in sco
 - **Anchor coverage:** [A-verify-runs-linked-checks](../design/verification-evidence.md#A-verify-runs-linked-checks) · `selected-run`, `source-preservation` — Partial: native test selection, current inputs, and preservation; proof execution is in milestone 2.
 - **Evidence:** Passed. The recording runner shows one `cargo nextest run` per package with the exact filter, ignored tests included, and the tool configuration under the output directory, and that only that directory changes. Native runs on this repository select exactly the linked tests; with a passing report from an earlier run planted in the store and a test file that fails to build, the method is inconclusive (exit 101, no report), and a source edited during a whole-Book run makes the evidence inconclusive and the claims fail. Reports include the code identity over sources, manifests, and lockfiles; a lockfile change at the root of a member package changes it.
 
+At `14ff694`, the CLI also accepted a truncated JUnit report or a passing report left by a runner that exited `101`. On branch `fix/nextest-junit-evidence`, `cargo test --locked --test verification completed_claim` reproduces both inputs and checks that the claimed criterion is inconclusive and the CLI exits `1`. A genuine failed testcase reports failed.
+
 #### Build loop {#verification-evidence-1-build-loop}
 
 In this repository, `anchorbook verify --anchor` for a linked anchor reports its criteria after a passing change, a deliberately failing change, and the restored code, and a whole-Book run reports the remaining unlinked criteria and exits 0 with every test claim satisfied; record the commands and output.
