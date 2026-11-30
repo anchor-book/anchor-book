@@ -2,23 +2,17 @@
 
 This repository develops the Anchor Book engine and its own Book.
 
-Before project work, run this from the repository root and read its output in full:
+<!-- anchorbook:bootstrap:start v1 -->
+<!-- anchorbook:bootstrap:generated engine=0.1.0 fnv1a64=ec26222ec08edf5a -->
+## Anchor Book session startup
+
+At the start of a project session, run this command from the directory containing `AGENTS.md` to retrieve the working contract for `anchorbook.toml`.
 
 ```sh
 cargo run --quiet --locked --bin anchorbook -- contract --config anchorbook.toml
 ```
 
-It prints the AI Working Contract built from this checkout, including guidance
-for the configured phase. Use this command, not
-an installed `anchorbook`, so you read the contract for the revision you are
-working on. Then read [Working on Anchor Book](book/working-on-anchor-book.md) for
-project guidance. The Book index is [book/SUMMARY.md](book/SUMMARY.md); read every
-chapter it lists before taking up the engineer's task. Paths here are relative
-to this repository root, regardless of your current working directory.
+Read the output in full. If retrieval fails, report the error before proceeding with work that depends on the contract.
 
-If configuration prevents retrieval, the same command without `--config
-anchorbook.toml` prints the common contract for diagnosis; correct the configuration
-and retrieve the configured contract before phase-specific work.
-If the contract cannot be retrieved, report the problem before proceeding with
-work that depends on it. Retrieve it again in a new session, after losing its
-context, or when it changes.
+Read the project guidance at `book/working-on-anchor-book.md`. The Book index is `book/SUMMARY.md`.
+<!-- anchorbook:bootstrap:end -->

@@ -26,3 +26,14 @@ anchor-book = "=0.1.0"
 Upgrade the CLI and library together; automatic version alignment and project creation are not implemented. Version `0.1.0` is a prototype release. Native proof-target success alone does not satisfy proof criteria; the remaining proof guards and other limitations are listed in the [changelog](CHANGELOG.md).
 
 For development from a selected checkout, install with `cargo install --path . --locked`.
+
+In this checkout, `anchorbook check --config anchorbook.toml` also shows the Book’s recorded project status, including the phase, open milestones, and links to their source chapters. It runs no tests or proofs. The status view and bootstrap installer are unreleased.
+
+To install or update the engine-owned section of an existing project’s `AGENTS.md`, run
+
+```sh
+anchorbook bootstrap --config anchorbook.toml --agents AGENTS.md \
+  --command 'anchorbook contract --config anchorbook.toml'
+```
+
+Supply the command your project uses to print its configured contract. Add `--check` to see whether the section needs updating. The installer preserves text outside its markers and adds an `@AGENTS.md` reference to an existing `CLAUDE.md` when needed. See the [contributor setup](CONTRIBUTING.md#working-on-the-engine) for legacy migration and checkout commands.

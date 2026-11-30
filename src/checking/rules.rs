@@ -2,6 +2,7 @@
 use super::{
     CheckReport, Finding, Group, Kind, Location,
     inspect::{Chapter, Input, Setting, Target},
+    navigation,
 };
 use crate::configuration::Configuration;
 use std::{io, path::Path};
@@ -109,9 +110,10 @@ pub(super) fn navigation(
     };
     report.pass(Group::Chapters);
     report.pass(Group::Roles);
+    let positions: Vec<_> = entries.iter().map(|entry| entry.position).collect();
     let mut local = Vec::new();
     let mut unknown_targets = false;
-    for entry in entries {
+    for (index, entry) in entries.into_iter().enumerate() {
         match entry.target {
             Target::Draft | Target::External => {}
             Target::Unresolved { path, error } => {
@@ -142,7 +144,7 @@ pub(super) fn navigation(
                     finding.related.push(entry.location.clone());
                     report.push(finding);
                 }
-                local.push((path, entry.depth, entry.location));
+                local.push((path, index, entry.location));
             }
         }
     }
@@ -151,18 +153,85 @@ pub(super) fn navigation(
         && config.mapped_sections().any(|(_, chapter)| {
             !local
                 .iter()
-                .any(|(path, depth, _)| path == chapter && *depth == 0)
+                .any(|(path, index, _)| path == chapter && positions[*index].depth == 0)
         })
     {
         report.block(Group::Roles, "operation.read-failed");
         return;
     }
-    for (role, chapter) in config.mapped_sections() {
+    let mut selected: Vec<(&str, std::ops::Range<usize>)> = Vec::new();
+    for (role, chapter, scope) in config.mapped_scopes() {
         let matches: Vec<_> = local
             .iter()
             .filter(|(target, _, _)| target == chapter)
             .collect();
-        if matches.iter().any(|(_, depth, _)| *depth == 0) {
+        if scope == crate::configuration::SectionScope::Part && matches.len() > 1 {
+            let mut finding = Finding::new(
+                Group::Roles,
+                Kind::Structure,
+                "structure.role-ambiguous",
+                "Configured part entry has multiple navigation locations",
+                matches[0].2.clone(),
+            )
+            .details(
+                "one navigation location for the mapped part entry",
+                format!("{role} resolves to {} chapter entries", matches.len()),
+                "Remove duplicate aliases of the mapped entry or choose a distinct first chapter.",
+            );
+            finding.related.push(Location::key(
+                config.path(),
+                &format!("book.sections.{role}"),
+            ));
+            report.push(finding);
+            continue;
+        }
+        if let Some((_, root, location)) = matches
+            .iter()
+            .find(|(_, index, _)| positions[*index].depth == 0)
+        {
+            match navigation::members(&positions, *root, scope) {
+                Ok(range) => {
+                    for (other, previous) in &selected {
+                        if range.start < previous.end && previous.start < range.end {
+                            let mut finding = Finding::new(
+                                Group::Roles,
+                                Kind::Structure,
+                                "structure.role-overlap",
+                                "Configured section scopes overlap",
+                                location.clone(),
+                            )
+                            .details(
+                                "distinct navigation scopes for each mapped role",
+                                format!("{role} and {other} include the same chapter"),
+                                "Use separate parts or chapter subtrees for the mapped roles.",
+                            );
+                            for name in [role, *other] {
+                                finding.related.push(Location::key(
+                                    config.path(),
+                                    &format!("book.sections.{name}"),
+                                ));
+                            }
+                            report.push(finding);
+                        }
+                    }
+                    selected.push((role, range));
+                }
+                Err(message) => {
+                    let mut finding = Finding::new(
+                        Group::Roles, Kind::Structure, "structure.role-not-part-start",
+                        "Configured section does not begin its navigation part", location.clone(),
+                    ).details(
+                        "the first top-level numbered chapter after a part heading",
+                        message,
+                        "Restore the part heading and first chapter, or update the explicit mapping to the intended first chapter.",
+                    );
+                    finding.related.push(Location::key(
+                        config.path(),
+                        &format!("book.sections.{role}"),
+                    ));
+                    report.push(finding);
+                }
+            }
             continue;
         }
         let (code, location, found) = if let Some((_, _, location)) = matches.first() {
@@ -201,8 +270,7 @@ fn display_path(path: &Path, base: &Path) -> String {
 }
 
 #[cfg(test)]
-#[path = "../../tests/support/checking.rs"]
-mod fixture;
+use super::fixture;
 
 #[cfg(test)]
 mod tests {
@@ -218,8 +286,14 @@ mod tests {
         ]
         .into_iter()
         .map(|role| Chapter {
+            title: role.as_str().to_owned(),
+            declared_target: Some(config.section(role).to_owned()),
             location: Location::file(config.source().join("SUMMARY.md")),
-            depth: 0,
+            position: navigation::Position {
+                depth: 0,
+                part: None,
+                part_start: false,
+            },
             target: Target::Local {
                 path: config.section(role).to_owned(),
                 metadata: std::fs::metadata(config.section(role)),
@@ -238,6 +312,7 @@ mod tests {
             Input {
                 path: config.source().join("SUMMARY.md"),
                 value: Ok(Some(chapters)),
+                source: None,
             },
             &mut report,
         );
@@ -329,11 +404,17 @@ mod tests {
             if missing_authority {
                 chapters.remove(1);
             } else if nested_authority {
-                chapters[1].depth = 1;
+                chapters[1].position.depth = 1;
             }
             chapters.push(Chapter {
+                title: "Unknown".to_owned(),
+                declared_target: Some("unknown.md".into()),
                 location: Location::file(config.source().join("SUMMARY.md")),
-                depth: 0,
+                position: navigation::Position {
+                    depth: 0,
+                    part: None,
+                    part_start: false,
+                },
                 target: Target::Unresolved {
                     path: config.source().join("unknown.md"),
                     error: io::Error::new(

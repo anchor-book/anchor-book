@@ -124,6 +124,8 @@ None — test readiness and repository integration; no automatic claim of anchor
 
 ### Evidence {#mutation-testing-2-evidence}
 
+On PR #60 at `1f75baa`, the [changed-line campaign](https://github.com/anchor-book/anchor-book/actions/runs/46214654006) tested 400 mutations. It caught 283, missed 39, and found 78 unviable, with no timeouts. Regression fixtures now cover exact Book status counts and display limits, section ordering and error causes, and bootstrap marker validation, whole-line migration, staging failures, and file preservation. Two redundant conditions were removed. mdBook emits part titles only in the numbered group, and a complete end marker occupies its own line. The [pull request](https://github.com/anchor-book/anchor-book/pull/60) tracks the repeat campaign on the corrected revision.
+
 *Initial campaign and remote assessment*
 
 **Baseline:** The full campaign at `46f47c8` attempted 226 mutations: 154 caught, 28 missed, 44 unviable, no timeouts. Local Rust 1.90.0 and the [GitHub run](https://github.com/anchor-book/anchor-book/actions/runs/39662175193) on Rust 1.99.1 produced the same survivors with cargo-mutants 27.1.0.

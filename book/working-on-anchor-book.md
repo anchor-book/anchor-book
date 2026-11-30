@@ -16,8 +16,9 @@ sections for this engine's verification and development needs. The
 
 ## Book sources and authoring references
 
-Read `book/SUMMARY.md` and every chapter it lists from the current checkout.
-Edit sources under `book/`; generated output belongs in `target/anchorbook/`.
+`book/SUMMARY.md` is the chapter map for this checkout. Edit the Markdown sources under `book/`. Rendered output belongs in `target/anchorbook/`.
+
+Design, Authority, and Implementation Roadmaps use plain part headings with actual chapters directly underneath. `anchorbook.toml` maps each role to its first chapter with `scope = "part"`; keep the mapping aligned when changing that first chapter. [Configuration](design/configuration.md#navigation-groups-without-index-pages) defines the boundaries. No section index pages or separate chapter lists are needed.
 
 Use these definitions and conventions while authoring this Book:
 
@@ -25,11 +26,6 @@ Use these definitions and conventions while authoring this Book:
   and anchor fields.
 - [Authority Definitions](design/authority-definitions.md) defines requirements,
   decisions, and authority-reference rules.
-- [Requests for Discussion](design/rfds.md) defines optional proposal structure,
-  review disposition, and relationships across design and implementation work.
-- [RFD Source Format](design/rfd-format.md) specifies the proposed schema-2
-  extension, format-1 blocks, templates, and compatibility. These are design
-  targets; use the implementation state below to determine supported commands.
 - [Terminology](glossary.md) separates standard Anchor Book terms from this
   project's vocabulary. Maintain project terms from agreed design, surface new
   meanings or conflicts, and preserve the ownership of both tables. This engine's
@@ -38,7 +34,7 @@ Use these definitions and conventions while authoring this Book:
   changes to its owning design, distinguishing record acceptance, milestone
   progress, and computed verification. The glossary does not supply runtime
   capability: use the available-tool descriptions below.
-- [Implementation Roadmaps](implementation-roadmaps/index.md) defines milestone
+- [Roadmap Definitions](design/roadmap-definitions.md) defines milestone
   structure, identifiers, planned coverage, statuses, and evidence records.
 
 Write records in the [record syntax](design/anchor-definitions.md#record-syntax),
@@ -87,9 +83,8 @@ design acceptance, implementation progress, or completion.
 
 ## Available tools and checks
 
-The record library, configuration loader, structural checker, and `anchorbook md`
-preprocessor are implemented. Run `anchorbook check --config anchorbook.toml` to
-inspect this Book's format; the checker reports findings without repairing files.
+The record library, configuration loader, structural checker, and `anchorbook md` preprocessor are implemented. From the repository root, run `cargo run --quiet --locked --bin anchorbook -- check --config anchorbook.toml` to check this Book with the engine in this checkout. The command reports findings without changing the Book. The Unreleased section of the repository's `CHANGELOG.md` describes the changes available to try.
+
 The binary also supports `anchorbook md supports html`, `anchorbook contract`,
 `anchorbook verify --config anchorbook.toml`, help, and version. `verify --format json` emits structured current results on standard output; text
 remains the default, and neither format creates report history. `verify` reports
@@ -101,6 +96,8 @@ criterion guards outstanding. This Book's tests are linked to its anchors' crite
 with `/// anchorbook:` doc comments. Materialization remains planned. Loading configuration
 alone does not check Book format.
 
+The CLI check also shows the [current Book state](design/book-state.md), including recorded milestone statuses and links to the chapters that define them. [Project Integration milestone 8](implementation-roadmaps/project-integration.md#project-integration-8) covers the library and CLI behavior.
+
 `book.sections.project-guidance` maps this page. Structural checking enforces its
 file, top-level navigation, and separation from other roles. The engine prints a
 portable starter with `anchorbook template project-guidance`; agents adapt it or
@@ -110,20 +107,6 @@ template project-guidance`. The common contract explains the role and ownership.
 Standard terminology delivery and automatic content synchronization remain
 [contributor setup and materialization work](implementation-roadmaps/project-integration.md#project-integration-4);
 the engine does not enforce or synchronize the terminology page.
-
-The contract includes conditional RFD guidance. The optional RFD role, source
-format reader, broader Book relationship index, template commands, and RFD views are planned in the
-[RFD roadmap](implementation-roadmaps/rfds.md); the current engine does not check
-those relationships. This Book does not enable RFD support; the planned optional
-book.sections.rfds setting must be implemented before adding it to configuration.
-Its RFD design chapter defines the capability, not an active proposal collection.
-
-The RFD design specifies proposal-scoped definitions and the repository contains
-template sources under templates/rfds. Template commands and proposal validation
-are not implemented. For now, illustrative definitions belong in fenced Markdown
-examples and have no typed proposal validation. Do not place ordinary anchor
-blocks in an RFD and assume that marking them draft keeps them out of the current
-record inventory.
 
 The test runner trusts project test outcomes as described in
 [Trusting project test results](design/verification-evidence.md#trusting-project-test-results).
@@ -209,12 +192,9 @@ runner supplies no guard results until milestone 6 implements the actual checks.
 
 ## Development priority
 
-The [current sequence](implementation-roadmaps/index.md#first-major-milestone-symposium-adopts-anchor-book)
+The [current sequence](implementation-roadmaps/symposium-integration.md#first-major-milestone-symposium-adopts-anchor-book)
 centers on agents building Symposium from its Book's system definition. Direct
 structured verification results and conversational contract guidance are available.
-The [RFD design](design/rfds.md) remains an unselected draft; its preparation
-has merged, but the [decision to implement it](open-questions.md#rfd-support) is
-open. It is not a prerequisite for the current development sequence.
 The coding experience remains the priority: understanding a proposed change, then using
 the Book and feedback to implement, correct, and reassess it. Shared rendering,
 reproducible commands, and CI remain work; durable retention is optional.
@@ -226,6 +206,9 @@ workflow has been demonstrated.
 ## Review and project logistics {#public-content}
 
 `CONTRIBUTING.md` at the repository root owns exact development and validation commands.
+
+Propose design changes in a pull request against the owning Book chapters. Include affected guarantees and roadmap work in the same diff so reviewers can follow the consequences of the change.
+
 Review consequential design choices and key correctness anchors with the engineer;
 use code and executable verification evidence to assess implementation. Human
 review does not satisfy an anchor. Record scoped audit findings and results with
@@ -243,17 +226,13 @@ publication permission outside the repository.
 
 ## Registry release planning
 
-[Project Integration milestone 7](implementation-roadmaps/project-integration.md#project-integration-7)
-tracks crates.io distribution and release-plz automation, informed by the
-[Sparkle assessment](research.md#registry-release-automation). The package and
-workflows are being prepared; automatic publication remains disabled until
-bootstrap finishes. Existing consumers continue to use their pinned Git installation
-until an authorized release supplies a tested registry command. CONTRIBUTING owns
-Rust package tests, the private proof workspace, account setup, the automation
-switch, reusable validation jobs, and recovery. First publication, ownership, trusted-publisher registration, and
-consumer adoption remain outstanding.
+`anchor-book` 0.1.0 was published to crates.io on November 26, 2026. [Project Integration milestone 7](implementation-roadmaps/project-integration.md#project-integration-7-release-flow) records the registry checksum and source commit. Symposium committed a pin to that release, then used the local engine in its [November 28 trial](implementation-roadmaps/project-integration.md#project-integration-7-adoption) to try the unreleased changes. A fresh session using the registry-installed CLI, owner confirmation, trusted publishing, and release automation and recovery trials are still open.
+
+`CONTRIBUTING.md` covers package tests, the private proof workspace, account setup, the automation switch, reusable validation jobs, and recovery. The [Sparkle assessment](research.md#registry-release-automation) records the background for the release workflow.
 
 ## Contract source
+
+Use `anchorbook bootstrap` to install or update the engine-owned section of `AGENTS.md`. `CONTRIBUTING.md` gives the command for this checkout and its `--check` form. Project instructions belong outside the markers. Our `CLAUDE.md` imports `AGENTS.md`.
 
 The engine owns the contract, as the [contract delivery design](design/system-overview.md#contract-delivery)
 describes. Its source is the section files in `contract/` at the repository root,

@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Added
+
+- `anchorbook check` includes a bounded Book state view derived from current configuration, navigation, records, and roadmaps. The library exposes the same observations through `checking::check_with_state`. Component availability, recorded status, and structural outcomes remain separate; no saved state file or verification run is required.
+- Explicit part mappings let Books list chapters under plain navigation headings without section index pages. Checking, rendering, and verification preserve the complete selected roadmap group, while existing string mappings retain their chapter-subtree scope.
+- `anchorbook bootstrap` installs or updates an engine-owned section in `AGENTS.md`, preserving project instructions. It supports read-only checking and explicit migration, rejects conflicting edits and unsafe paths, and adds a missing reference to an existing `CLAUDE.md` without creating one. The library exposes a read-only plan and explicit application.
+
+### Changed
+
+- Session startup and “Read the Book” now give a concise orientation after the full Book read and structural check. The full readiness report is available on explicit request.
+- A pull request editing the Book is the design proposal. The separate Request for Discussion (RFD) format, templates, and proposed engine support have been retired.
+- Roadmap fields retain complete wrapped paragraphs and their source ranges, so outcomes and governing links remain available across source line breaks.
+
 ## [0.1.0]
 
 ### Added

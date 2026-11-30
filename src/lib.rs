@@ -4,8 +4,8 @@
 //! Record and rendering operations use supplied Markdown without filesystem access.
 //! Configuration and structural checking inspect explicit files without writes.
 //! [`verification`] reads sources, asks `git` for the revision, and runs linked
-//! tests with cargo-nextest, writing only under its configured output directory;
-//! no other operation writes files or runs the project's tools.
+//! tests with cargo-nextest, writing only under its configured output directory.
+//! [`bootstrap`] plans and applies explicit updates to instruction files.
 //! A successful inventory establishes schema and authority-reference consistency.
 //!
 //! ```
@@ -21,8 +21,10 @@
 #![cfg_attr(anchorbook_verification, feature(proc_macro_hygiene))]
 
 pub mod adapters;
+pub mod bootstrap;
 pub mod checking;
 pub mod configuration;
+mod content_identity;
 pub mod contract;
 pub mod records;
 pub mod rendering;

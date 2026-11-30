@@ -47,10 +47,42 @@ unsupported schema versions so a typo cannot silently change behavior. The loade
 accepts `[verification]` without interpreting it; `verify` validates it.
 The library rejects invalid input without creating or repairing configuration.
 
-The three section roles are the initial required set. Each maps to a distinct
-chapter at the top level of `SUMMARY.md`. The display title can differ.
-Later schemas can add more detailed roles and policies; the initial mapping
-does not establish semantic validity of requirements, decisions, or anchors.
+The three section roles are the initial required set. Each identifies a distinct local chapter at the top level of `SUMMARY.md`. A string mapping selects that chapter and its nested chapters. An explicit part mapping selects a navigation group through its first real chapter, as described below. Display titles can differ, and no role requires an index page. Later schemas can add more detailed roles and policies; the initial mapping does not establish semantic validity of requirements, decisions, or anchors.
+
+## Navigation groups without index pages
+
+A Book can present Design, Authority, and Implementation Roadmaps as plain mdBook part headings, with their chapters listed directly beneath them. `SUMMARY.md` owns both that presentation and the group boundaries. Configuration identifies each role by its first chapter's path, independently of the heading's wording or the directory name:
+
+```toml
+[book.sections]
+design = { path = "design/system-overview.md", scope = "part" }
+authority = { path = "authority/requirements.md", scope = "part" }
+implementation-roadmaps = { path = "implementation-roadmaps/verification-evidence.md", scope = "part" }
+project-guidance = "working-on-anchor-book.md"
+```
+
+```markdown
+# Design
+
+- [System Overview](design/system-overview.md)
+- [Configuration](design/configuration.md)
+
+# Authority
+
+- [Requirements](authority/requirements.md)
+- [Decisions](authority/decisions.md)
+
+# Implementation Roadmaps
+
+- [Verification Evidence](implementation-roadmaps/verification-evidence.md)
+- [Project Integration](implementation-roadmaps/project-integration.md)
+```
+
+The mapping's `path` follows the existing section-path rules. `scope` is explicitly `chapter` or `part`; a string retains the original `chapter` meaning. A part mapping requires its path to be the first top-level numbered chapter after an mdBook part heading. Its scope includes every numbered chapter in that part, including nested chapters, and ends at the next part heading or the end of the numbered chapters. Separators do not end a part; unnumbered prefix and suffix chapters are outside it. Drafts and external links retain their ordinary navigation meaning and cannot serve as the mapped first chapter. A missing heading, a later, nested, or multiply aliased entry point, or overlapping roles produces a located structural finding rather than a guessed boundary.
+
+All operations use the same section membership. In particular, roadmap validation, rendering, and verification include every roadmap in the selected group; moving from an index subtree to a part must not hide sibling milestones or their completion claims. For part mappings, the renderer receives the selected source paths and rejects a request that omits one, rather than silently rendering a smaller scope. Chapter paths, record and milestone identifiers, acceptance, status, and evidence keep their meaning through navigation changes.
+
+This is an additive schema-1 form. Existing string mappings retain their subtree scope, including within parts. Older engines reject the table form, so update the selected engine before adopting it. Project guidance remains a single mapped page. The `section` library accessor returns the mapped chapter path and `section_scope` returns its scope. Checking reports issues without migrating configuration, creating pages, or rewriting navigation.
 
 ## Project guidance section
 
@@ -72,23 +104,6 @@ role. The field is optional for compatibility with existing schema-1 Books;
 new setup and assigned reconciliation establish it. Omission never guesses a
 page from navigation. Older engines reject the new field, so upgrade all entry
 points before adding it. No operation silently migrates configuration or content.
-
-## Optional RFD section
-
-The [RFD structural extension](rfds.md#optional-book-structure) in schema 2 adds optional
-`book.sections.rfds`, mapping a proposal index under the ordinary path rules.
-The three initial roles remain required. The optional mapping both enables RFD
-support and locates its index; no separate boolean or plugin package is needed.
-Omitting it leaves RFD support off, even if an `rfds/` folder exists. Explicitly
-mapped alternative locations support existing project layouts. Ordinary Book
-checks continue to apply when this optional capability is disabled.
-
-RFD roots and supporting chapters belong beneath that top-level index in
-`SUMMARY.md`. [RFD compatibility](rfd-format.md#configuration-and-compatibility)
-defines the upgrade: schema 1 remains supported without RFDs, schema 2 adds the
-optional mapping, and old engines reject schema 2. Unknown fields remain errors
-in versions that do not support them. Check every project entry point before
-adopting the new configuration; checking performs no migration.
 
 ## Project phase
 
@@ -162,12 +177,7 @@ returns `Result<Configuration, Error>`. It reuses `toml_edit` and Serde; no new
 dependency or CLI command is introduced. Private schema, path-resolution, and
 error modules keep this capability separate from record parsing and rendering.
 
-The validated configuration exposes its canonical file path, phase, resolved
-source/output, and section paths selected by `SectionRole`. Private fields prevent
-callers constructing unchecked values. Existing symlinks are resolved before
-comparing paths; missing suffixes are retained without creating directories.
-Dangling links, loops, inaccessible ancestors, and traversal through a file are
-resolution errors. Distinct section mappings are checked after resolution.
+The validated configuration exposes its canonical file path, phase, resolved source/output, and section paths selected by `SectionRole`. `section_scope` distinguishes chapter subtrees from parts. After a passing check, `checking::section_chapters` selects the role's local source-relative paths in navigation order; a typed `SectionError` retains the affected path, explanation, and underlying cause when selection fails. Private fields prevent callers constructing unchecked values. Existing symlinks are resolved before comparing paths; missing suffixes are retained without creating directories. Dangling links, loops, inaccessible ancestors, and traversal through a file are resolution errors. Distinct section mappings are checked after resolution.
 
 `SourceState` distinguishes a directory, a missing source, and an existing
 non-directory source. The latter two are known structural defects for the future

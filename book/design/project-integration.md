@@ -39,11 +39,13 @@ situations other projects bring.
 > - Criterion `renderer-versions` [test]: The preprocessor accepts each declared supported mdBook version and rejects an unsupported one with a diagnostic naming the supported versions.
 
 > **`A-project-agent-bootstrap`** (draft): **A project's agents start from the contract and the project's Book**
-> Property: A project's agent bootstrap directs agents to read the working contract for the project's engine version, including guidance selected by its configured phase, then the project's guidance and Book. The contract is retrieved from the engine and contains no project-specific content; project state, paths, commands, and policies stay in the project's Book.
-> Authority: `R-project-adoption`
+> Property: A project's agent bootstrap directs agents to read the working contract for the project's engine version, including guidance selected by its configured phase, then the project's guidance and Book. The engine maintains a delimited section of AGENTS.md and preserves project instructions outside it. The contract is retrieved from the engine and contains no project-specific content; project state, paths, commands, and policies stay in the project's Book.
+> Authority: `R-project-adoption`; `R-managed-content-boundary`; `D-engine-managed-bootstrap`
 > - Criterion `contract-retrieval` [test]: anchorbook contract prints the contract packaged with the running engine version, without reading project files, and the output is identical for different projects.
 > - Criterion `phase-guidance` [test]: Through the library and actual CLI, configured Port returns the common contract plus port guidance exactly once; other phases return the common text. Different invocation directories select the same explicit configuration. Missing or malformed configuration and unsupported phases produce exit 2, diagnostics, and no partial contract; no project files change. Retrieval needs no valid Book, and Port preserves ordinary structural checks.
 > - Criterion `fresh-session` [test]: A fixture harness records a fresh agent session using the documented bootstrap, asserts retrieval of the checkout contract and access to project guidance and Book chapters, and compares the reported phase and supported commands with independently specified expectations. Record agent versions and assistance.
+> - Criterion `managed-section` [test]: Independent fixtures install the packaged bootstrap into missing and existing AGENTS.md files, with explicit configuration paths and supported engine entry points. Assert the exact generated instructions require full current-contract reading and preserve failure handling. Repeated installation is unchanged; an engine upgrade or changed integration inputs updates the one managed section without duplication. An absent CLAUDE.md remains absent; an existing one receives a reference to AGENTS.md only when missing, without a second bootstrap or duplicate reference.
+> - Criterion `managed-section-preservation` [test]: Mixed-content fixtures preserve all bytes outside the managed section through insertion and upgrade, including existing CLAUDE.md content when adding its reference. Locally edited managed text, duplicate or malformed boundaries, changed text at an explicitly selected migration range, and unsafe destination aliases yield located conflicts without writes. Missing-file creation claims only the new section; headings or similar unmarked prose never establish engine ownership.
 
 > **`A-project-verus-evidence`** (draft): **A project's Verus proofs are evidence for its own criteria**
 > Property: For a project whose criteria require proof, verify runs the project's own Verus installation and verification toolchain over the project's code and reports a proof method satisfied only when every function linked to the criterion verified in a complete run under the configured no-trusted-assumption policy. The engine's own proofs never count as evidence for a project's criteria, and a Verus version whose report the engine does not support leaves the method inconclusive.
@@ -95,11 +97,7 @@ at its workspace root, mapping its existing Book source, output, and section
 roles as defined in [Configuration](configuration.md). Directory names, titles,
 and the rest of the mdBook configuration remain the project's choices.
 
-The required roles keep the [configured structure](structural-checking.md#A-check-navigation-conformance)
-in every project: each maps to a distinct top-level chapter. An existing Book
-whose design or decision material sits deeper in its navigation adds top-level
-role chapters rather than mapping a role to a nested chapter, so every Anchor
-Book has the same shape for agents and checks.
+The required roles keep the [configured structure](structural-checking.md#A-check-navigation-conformance) in every project: each maps to a distinct top-level chapter, selecting either its subtree or the part that starts with it. [Part mappings](configuration.md#navigation-groups-without-index-pages) let projects list their designs, authority chapters, and roadmaps directly beneath plain headings without adding index pages. A nested chapter cannot identify a role; adopt an appropriate top-level entry and explicit scope while preserving the intended content.
 
 A new project can initialize the required structure. An existing project adopts:
 the engine maps its Book into roles, reports what is missing, and applies agreed
@@ -248,15 +246,14 @@ dependencies are constraints on that build:
 
 ## Agent bootstrap
 
-A project's `AGENTS.md` contains a short bootstrap section. It directs agents to:
+The engine maintains a [marked section of `AGENTS.md`](#managed-bootstrap-section). It identifies the command and project paths needed to follow the working contract:
 
-1. Run `anchorbook contract --config PATH`, using the project's explicit
-   configuration path, and read the output in full before project work.
+1. At the start of a project session, run the project's configured `anchorbook contract --config PATH` command and read its output in full. The command prints the contract embedded in the engine build, including any guidance selected by the project's phase.
 2. Read the page mapped by `book.sections.project-guidance`, following the
    [standard guidance structure](project-guidance.md#project-guidance). It
    identifies the phase setting, commands, authoring references, and terminology
    page with its separately owned standard and project tables.
-3. Read the Book's `SUMMARY.md` and every chapter it lists.
+3. Read the Book's `SUMMARY.md` and every chapter it lists in full, then run the project's structural check.
 
 The contract comes from the engine version the project declares; no generated
 copy is checked in. Project-specific instructions belong in the guidance chapter,
@@ -277,24 +274,33 @@ retry configured retrieval. Projects without configuration can still retrieve th
 common contract. Use an engine supporting Port and configured retrieval before
 changing bootstrap instructions to that form.
 
-After reading, agents use the contract's required readiness-report template to
-show the Book's state, every open milestone, its completion criteria and evidence
-gaps, and what can be assigned. The contract owns the report's format and detail;
-projects do not maintain a separate template in their bootstrap instructions.
+After reading and checking, agents give the [session orientation](user-guidance.md#opening-a-project-session). A request to read the Book ends with that orientation. A request that also names assigned work continues directly into it. An explicit request for a full readiness report selects the contract's exhaustive template.
 
-The common contract also delivers [conversational user guidance](user-guidance.md).
-An agent uses it to explain the workflow and recommend a next step from the
-project's current Book. An explicit request for guidance or next-step advice gets
-a concise answer; a request to read the Book or report readiness retains the full
-template. Projects do not copy the user guide or maintain their own prompt catalog.
+The common contract also delivers [conversational guidance](user-guidance.md#get-useful-guidance-in-the-conversation) for workflow and next-step questions. The contract owns the response formats. Projects supply the facts, source links, and commands through their own Books.
 
 The engine supplies `anchorbook template project-guidance` to print the guidance
 starter. The agent reconciles it with project practices, adds the dedicated
-mapping and top-level navigation, and preserves existing instructions. Bootstrap
-instructions are still authored by the project; automatic initialization and
-materialization remain separate work. Older configurations can omit the mapping
+mapping and top-level navigation, and preserves existing instructions. The bootstrap installer maintains its section of `AGENTS.md`. The project owns its guidance page. Older configurations can omit the mapping
 during migration; [setup and compatibility](project-guidance.md#setup-and-compatibility)
 defines that transition.
+
+### Managed bootstrap section
+
+The engine packages the canonical bootstrap text and owns its update rules. Setup and adoption inject one clearly delimited section near the start of `AGENTS.md`, creating the file when absent. They add a missing reference in an existing `CLAUDE.md` without creating that optional file or changing its other content. Project integration supplies the intended destination, explicit configuration path, and supported engine invocation; the engine renders those inputs into its template without inventing project policy. The section supplies the contract command, directs the agent to read its output in full, and identifies the project guidance and Book index.
+
+Engine upgrades reconcile this section against the selected engine version and current integration inputs. Recognizable boundaries and generation identity establish ownership; a heading or similar prose does not. Preserve all content outside the section, including other tools' instructions. Already-current content produces no changes. Duplicate or malformed boundaries, local edits to managed text, unsafe paths, or ambiguous ownership produce conflicts instead of an overwrite. Hand-written startup instructions require explicit migration into the managed section; do not silently adopt or remove them.
+
+The managed section is checked into the project so a new agent can discover the first command. The contract command prints the engine's packaged instructions. Installation and update are explicit bootstrap operations. These boundaries apply [the managed-content guarantee](system-overview.md#A-materialize-owned-content).
+
+`anchorbook bootstrap --config PATH --agents PATH --command COMMAND` installs or updates the section. All three inputs are explicit: the configuration to load, the destination named `AGENTS.md` in an existing directory, and the complete configured contract-retrieval command the project supports. That command is a single line, interpreted by the agent from the directory containing `AGENTS.md`; installation records it without executing it or inferring wrapper behavior. The engine derives portable paths to configuration, project guidance, and the Book index from these inputs. No Book build is required. Missing guidance remains a reported context gap rather than invented instructions.
+
+Add `--check` for a read-only comparison: exit 0 means current, 1 means installation or update is needed, and 2 means a conflict or invalid input. Installation returns 0 after applying the planned changes and 2 on failure. The library exposes a read-only plan with original and proposed bytes, followed by explicit application. An unmarked legacy bootstrap can be migrated with `--replace FILE`, where FILE contains exactly the reviewed passage to replace. It must occur once, on whole-line boundaries, in the destination; missing, changed, or ambiguous passages conflict. This option cannot replace a managed section or infer ownership from a heading. Without it, insertion preserves all unmarked text.
+
+The owned range begins with `<!-- anchorbook:bootstrap:start v1 -->` and ends with `<!-- anchorbook:bootstrap:end -->`, including the terminating line break when present. A generated metadata line records the engine package version and a stable FNV-1a 64-bit identity of the generated body. This identity detects accidental local edits; it is not an authentication mechanism. Normalize CRLF to LF for this comparison so ordinary checkout line-ending conversion remains supported. Validate the recorded body before updating it, then compare the complete proposed block; changes to template or integration inputs refresh the block even at the same package version. Unsupported marker versions or malformed metadata require reconciliation rather than an overwrite. Put local additions outside this range.
+
+Resolve destination parents before planning, reject symlinks and nonregular destination files, and keep both instruction files separate from configured inputs, Book sources, and generated Book output. On Unix, reject multiply linked destination files as aliases. Preserve all bytes outside the owned range and preserve existing file permissions. An existing adjacent `CLAUDE.md` needs no change when it has an active `@AGENTS.md` or `@./AGENTS.md` import or a Markdown link to that file; quoted code examples do not establish a reference. Otherwise append `@AGENTS.md`, retaining all original bytes. A missing `CLAUDE.md` stays absent.
+
+Validate both instruction files and the migration selection before writing. Immediately before application, recheck configuration, destination resolution, and original file contents; a changed baseline invalidates the plan. Stage complete replacements beside their destinations, recheck the plan, then rename each file. Conflicts cause no destination writes. Each replacement is atomic; this is not a transaction across files, so an I/O failure reports any already updated file and a retry reconciles the remaining change. Concurrent writers must coordinate; validation does not promise protection against a filesystem change between the final check and rename. General Book materialization and other agent entry points remain separate work.
 
 ## Formal verification in a project
 

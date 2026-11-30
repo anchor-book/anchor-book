@@ -16,10 +16,6 @@ finished first. Apply [constraint and anchor coverage](#surface-design-constrain
 before treating the design basis as ready, including when existing design is
 reorganized without implementation changes.
 
-When RFDs are enabled, proposed work may reference the design in its RFD. Follow
-[the adoption procedure](#adopt-an-rfd-into-the-system-definition) to incorporate
-agreed definitions before that work is ready for implementation.
-
 Keep source inventories and exploratory notes in the research location named by
 project guidance. If none is defined, propose a suitable location and record it
 in that guidance; ask the engineer when the choice affects agreed structure or
@@ -50,11 +46,6 @@ anchors merely to organize work.
 Make the next milestone assignable; leave unsettled later work explicitly
 proposed. Review changes with the engineer before treating them as agreed.
 Ownership belongs with the assignment; owner fields and issue tracking are optional.
-
-When work implements an RFD, link the proposal and the affected milestones.
-One proposal can coordinate several roadmaps, and a milestone can address more
-than one proposal. Keep tasks and completion evidence here; the RFD links to
-their current state and preserves the change's rationale and review context.
 
 Update Book progress, remaining work, and evidence alongside code and tests.
 Record evidence against the milestone's completion criteria, including tested

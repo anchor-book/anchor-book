@@ -70,6 +70,7 @@ boundaries. `cargo doc --no-deps` builds the public API documentation.
 
 The binary supports `anchorbook check --config PATH`, `anchorbook md`,
 `anchorbook md supports html`, `anchorbook contract [--config PATH]`,
+`anchorbook bootstrap --config PATH --agents PATH --command COMMAND`,
 `anchorbook verify --config PATH [--anchor ID]... [--method test|proof]...`,
 `anchorbook proof --config PATH [--anchor ID]...`,
 help, and version. The
@@ -78,6 +79,21 @@ prints the common AI Working Contract; `--config PATH` adds guidance for the
 configured phase, currently the Port section for `port`. Source files live in
 `contract/`; see `contract/README.md`. Invalid configuration fails without printing
 a partial contract; the command without arguments remains available for diagnosis.
+
+`check` also reports the configured phase, record counts, and recorded milestone statuses. Its bounded list of open milestones links to their roadmap and governing sources. The structural result and state availability are reported separately. See [Book state](book/design/book-state.md) for the output limits and the `checking::check_with_state` library API.
+
+Install or update this checkout's engine-owned startup section with:
+
+```sh
+cargo run --quiet --locked --bin anchorbook -- bootstrap \
+  --config anchorbook.toml --agents AGENTS.md \
+  --command 'cargo run --quiet --locked --bin anchorbook -- contract --config anchorbook.toml'
+```
+
+Add `--check` to compare without writing (0 current, 1 update needed, 2 invalid or conflicting). Run it after upgrading the engine or changing integration paths or commands. The selected command is recorded, never executed by installation; consumers supply their actual configured contract command, interpreted from the directory containing `AGENTS.md`. The engine creates that file when absent and updates only its marked section. It preserves project instructions and an existing `CLAUDE.md`, adding a missing `@AGENTS.md` reference there; it never creates `CLAUDE.md`. General Book materialization remains separate work.
+
+For an unmarked legacy bootstrap, first save exactly the reviewed whole-line passage in a temporary file and add `--replace /path/to/passage.md`; use `--check` to validate the selection, then inspect the resulting diff after installation. The passage must occur once. Omit `--replace` on later updates. Local edits within an already managed section cause a conflict: move local additions outside the markers and restore the generated section before updating. The library's `bootstrap::plan` exposes original and proposed bytes for integrations that need a preview before applying. Neither installation nor contract retrieval edits other Book sources.
+
 The configured `book.sections.project-guidance` page is
 `book/working-on-anchor-book.md`. It owns local workflow and review instructions.
 For a consumer starter, run `cargo run --quiet --locked --bin anchorbook --

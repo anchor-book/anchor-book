@@ -1,4 +1,4 @@
-use super::{Error, ErrorKind, Phase};
+use super::{Error, ErrorKind, Phase, SectionScope};
 use serde::Deserialize;
 use std::{collections::BTreeMap, ops::Range, path::Path};
 use toml_edit::{Document, TableLike};
@@ -29,11 +29,25 @@ struct Book {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 struct Sections {
-    design: String,
-    authority: String,
-    implementation_roadmaps: String,
+    design: Mapping,
+    authority: Mapping,
+    implementation_roadmaps: Mapping,
     #[serde(default)]
     project_guidance: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum Mapping {
+    Chapter(String),
+    Scoped(ScopedMapping),
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ScopedMapping {
+    path: String,
+    scope: String,
 }
 
 pub(super) struct Settings {
@@ -42,6 +56,7 @@ pub(super) struct Settings {
     pub output: String,
     pub mdbook: String,
     pub sections: [String; 3],
+    pub section_scopes: [SectionScope; 3],
     pub project_guidance: Option<String>,
     spans: BTreeMap<String, Range<usize>>,
 }
@@ -100,6 +115,21 @@ pub(super) fn parse(path: &Path, text: &str) -> Result<Settings, Error> {
         }
         item.span()
     };
+    for role in ["design", "authority", "implementation-roadmaps"] {
+        if let Some(table) = document
+            .get("book")
+            .and_then(|item| item.get("sections"))
+            .and_then(|item| item.get(role))
+            .and_then(|item| item.as_table_like())
+        {
+            check_fields(
+                path,
+                table,
+                &format!("book.sections.{role}"),
+                &["path", "scope"],
+            )?;
+        }
+    }
     let raw =
         Raw::deserialize(toml_edit::de::Deserializer::from(document.clone())).map_err(|e| {
             Error::new(
@@ -135,6 +165,39 @@ pub(super) fn parse(path: &Path, text: &str) -> Result<Settings, Error> {
             ));
         }
     };
+    let mut sections = [String::new(), String::new(), String::new()];
+    let mut section_scopes = [SectionScope::Chapter; 3];
+    for (index, (name, mapping)) in [
+        ("design", raw.book.sections.design),
+        ("authority", raw.book.sections.authority),
+        (
+            "implementation-roadmaps",
+            raw.book.sections.implementation_roadmaps,
+        ),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        match mapping {
+            Mapping::Chapter(value) => sections[index] = value,
+            Mapping::Scoped(value) => {
+                let field = format!("book.sections.{name}.scope");
+                section_scopes[index] = match value.scope.as_str() {
+                    "chapter" => SectionScope::Chapter,
+                    "part" => SectionScope::Part,
+                    _ => {
+                        return Err(Error::invalid(
+                            path,
+                            Some(&field),
+                            field_span(&field),
+                            "section scope must be chapter or part",
+                        ));
+                    }
+                };
+                sections[index] = value.path;
+            }
+        }
+    }
     let spans = [
         "book.source",
         "book.output",
@@ -152,11 +215,8 @@ pub(super) fn parse(path: &Path, text: &str) -> Result<Settings, Error> {
         source: raw.book.source,
         output: raw.book.output,
         mdbook: raw.book.mdbook,
-        sections: [
-            raw.book.sections.design,
-            raw.book.sections.authority,
-            raw.book.sections.implementation_roadmaps,
-        ],
+        sections,
+        section_scopes,
         project_guidance: raw.book.sections.project_guidance,
         spans,
     })

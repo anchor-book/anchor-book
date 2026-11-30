@@ -23,12 +23,10 @@ working contract and applies it to the current Book.
 [Working on Anchor Book](working-on-anchor-book.md) identifies this repository's
 phase, source locations, authoring references, and development instructions.
 
-- [Design](design/index.md) defines the intended system and its behavior.
-- [Authority](authority/index.md) records governing requirements and decisions.
-- [Implementation Roadmaps](implementation-roadmaps/index.md) organize the work
-  agreed between engineers and AI agents, with completion criteria and evidence.
+- [Design](design/system-overview.md) defines the intended system and its behavior.
+- Authority contains the governing [requirements](authority/requirements.md) and [decisions](authority/decisions.md).
+- Implementation Roadmaps lists the work agreed between engineers and AI agents, with completion criteria and evidence. [Roadmap Definitions](design/roadmap-definitions.md) explains the format.
 
 ## Current state
 
-The [roadmaps](implementation-roadmaps/index.md#current-roadmaps) record what is
-implemented, remaining work, and evidence.
+The [roadmaps](implementation-roadmaps/symposium-integration.md#first-major-milestone-symposium-adopts-anchor-book) record what is implemented, remaining work, and evidence.

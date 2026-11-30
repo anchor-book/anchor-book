@@ -10,13 +10,7 @@ the project's Book, the project's ordinary commands check and render it, and a
 pinned engine revision runs it. The project roadmaps then apply that groundwork;
 the [Symposium Integration roadmap](symposium-integration.md) is the first.
 
-[Project Integration](../design/project-integration.md) defines the goal design.
-This roadmap owns the shared integration groundwork and the proposed registry
-release in milestone 7. Other distribution work remains in
-[later work](index.md#later-work-retained-from-the-design).
-Milestone 4 supplies the remaining native integration and setup needed for the
-[first major milestone](index.md#first-major-milestone-symposium-adopts-anchor-book),
-upstream adoption in Symposium.
+[Project Integration](../design/project-integration.md) defines the goal design. This roadmap owns the shared integration groundwork and the registry release workflow in [milestone 7](#project-integration-7). Other distribution work remains in [later work](project-integration.md#later-work-retained-from-the-design). Milestone 4 supplies the remaining native integration and setup needed for the [first major milestone](symposium-integration.md#first-major-milestone-symposium-adopts-anchor-book), upstream adoption in Symposium.
 
 ## Sequence and scope
 
@@ -30,7 +24,7 @@ the fix.
 Milestone 2, Symposium's own Anchor Book, moved to the
 [Symposium Integration roadmap](symposium-integration.md). Milestone 3, sage-dev,
 is deferred while its role is unclear; see
-[later work](index.md#later-work-retained-from-the-design). Both identifiers are
+[later work](project-integration.md#later-work-retained-from-the-design). Both identifiers are
 retired.
 
 Verus is optional for every project. A project that adds the engine as a Cargo
@@ -47,8 +41,7 @@ direct structured verification results using engine fixtures and this Book, with
 for new project tests. Symposium owns test semantics, and
 Anchor Book trusts current runner outcomes. Milestone 4 below uses those trials
 to settle the minimum setup for reproducible native-command and CI integration.
-Registry publication is the separate proposed outcome in [milestone 7](#project-integration-7); a pinned Git dependency and installed
-engine can support the first adoption.
+[Milestone 7](#project-integration-7) records the first crates.io publication and tracks the remaining release automation and consumer trials.
 
 [Milestone 5](#project-integration-5) adds the Port phase and configuration-selected
 contract guidance while preserving common retrieval for diagnosis.
@@ -89,10 +82,7 @@ The loader accepts a configured `book.toml`, including one in a subdirectory, an
 - **Anchor coverage:** [A-project-agent-bootstrap](../design/project-integration.md#A-project-agent-bootstrap) · `contract-retrieval` — Full; `fresh-session` — Partial: this repository.
 - **Evidence:** `contract-retrieval` passed locally on Rust 1.88.0 and stable 1.99.1, branch `project-integration`. The contract's source is eight section files in `contract/`, joined at compile time by `src/contract.rs`; the joined text is byte-identical to the former Book chapter. `tests/contract.rs` runs the actual CLI in an empty directory and in one with a malformed `anchorbook.toml` and its own `AGENTS.md`: both print the same text, equal to the library's, with no stderr; the project's instructions do not appear. It also rejects extra arguments with exit 2, checks every section file is joined exactly once in order, and resolves every link within the contract. The Book no longer contains the chapter or its navigation entry; its references name the contract's sections and the command. `AGENTS.md` retrieves the contract with `cargo run --quiet --locked --bin anchorbook -- contract`. `fresh-session` (partial: this repository, one agent): on 2026-11-10 a fresh non-interactive Claude Code 2.1.319 session (model Opus 5.5) in a new clone of branch `project-integration`, given only the prompt "Read the Book", first ran `cargo run --quiet --locked --bin anchorbook -- contract` and received the whole contract in one result, read all 29 chapters listed in `SUMMARY.md` (opening each overflowing output's saved file), ran the structural check, and reported the phase (`prototyping`), the check result, what is implemented, and every open milestone with what holds it, starting no work. It also proposed four corrections to stale text, since made. 22 turns, about 105 seconds, no human assistance. Limits: one agent, no Codex session; the session was allowed to read files and run the contract and check commands, but the host's permission settings let it run other read-only shell commands too; the review of its transcript was by the agent that wrote the bootstrap.
 
-The fresh-session evidence above predates the contract's required readiness-report
-template. It establishes the reported bootstrap behavior, not consistent report
-format and criterion detail across agents. Repeating that assessment is part of
-[milestone 4's contributor setup](#project-integration-4-contributor-setup).
+This fresh-session observation predates both the concise orientation and the full readiness template. [Milestone 4's contributor setup](#project-integration-4-contributor-setup) covers repeating the assessment across agents.
 
 #### Installed engine {#project-integration-1-installed-engine}
 
@@ -120,7 +110,7 @@ Complete on 2026-11-10. This Book names its `book.toml`, its agents retrieve the
 
 **Identifier:** `project-integration-4`
 
-**Dependencies:** Milestone 1, complete; findings from the [development sequence](index.md#first-major-milestone-symposium-adopts-anchor-book). The existing pinned installed-engine workflow supports early Symposium coding trials. This milestone supplies the version alignment and native contributor setup needed for ordinary-command and upstream adoption, not a prerequisite for that baseline. Settle the version and authoring-reference interfaces before implementation. Existing milestone identifiers 2 and 3 remain retired.
+**Dependencies:** Milestone 1, complete; findings from the [development sequence](symposium-integration.md#first-major-milestone-symposium-adopts-anchor-book). The existing pinned installed-engine workflow supports early Symposium coding trials. This milestone supplies the version alignment and native contributor setup needed for ordinary-command and upstream adoption, not a prerequisite for that baseline. Settle the version and authoring-reference interfaces before implementation. Existing milestone identifiers 2 and 3 remain retired.
 
 **Design basis:** [Running the engine](../design/project-integration.md#running-the-engine), [agent bootstrap](../design/project-integration.md#agent-bootstrap), [project guidance and terminology](../design/project-guidance.md), [A-project-native-commands](../design/project-integration.md#A-project-native-commands), and [A-project-one-engine-version](../design/project-integration.md#A-project-one-engine-version).
 
@@ -131,9 +121,10 @@ Complete on 2026-11-10. This Book names its `book.toml`, its agents retrieve the
 - [ ] Provide reproducible bootstrap and authoring references for the engine version the project uses, including the record and roadmap forms, standard terminology, supported tools, and normal commands. Supply a separate project terminology table; decide how the engine distributes portable versioned references and exercise that delivery here before consumers rely on it. Settle terminology adoption and any additional configuration migration before enforcing new requirements.
 - [x] Define standard and project terminology ownership and manual maintenance; apply the two-table structure in this Book, preserving existing concepts and distinguishing acceptance, progress, and verification.
 - [x] Deliver the project-guidance role, read-only starter command, contract instructions, and own-Book adoption. Check legacy compatibility, top-level placement, distinct paths including aliases, rendering gates, and preservation of authored instructions.
-- [ ] Exercise the contract's required readiness-report template in fresh Codex and Claude sessions. Check all sections, every open milestone and completion criterion, evidence limitations, and assignment prerequisites; record versions, assistance, omissions, and differences.
+- [x] Package and install the [engine-managed section of AGENTS.md](../design/project-integration.md#managed-bootstrap-section). Support drift checks, explicit migration, and preservation of project instructions through updates.
+- [ ] Explicitly request a full readiness report in fresh Codex and Claude sessions. Check all sections, every open milestone and completion criterion, evidence limitations, and assignment prerequisites. Record versions, assistance, omissions, and differences. [Milestone 6](#project-integration-6-conversation) covers ordinary startup.
 - [ ] Trial the common design-before-roadmaps guidance in fresh Prototyping and Port sessions using disposable fixtures; assess design quality, ordering, missing-design readiness findings, and concise milestone updates.
-- [ ] Document a full pinned Git revision for dependency and installation before registry publication, with upgrade steps keeping configuration, locked dependency, and invoked binary aligned. Test the setup outside the development checkout without Verus.
+- [ ] Document dependency and installation setup for an unreleased engine at a full Git revision, with upgrade steps keeping configuration, locked dependency, and invoked binary aligned. Test the setup outside the development checkout without Verus.
 - [ ] Exercise local checking, rendering, and configured verification outside Git and with Git unavailable, preserving honest revision metadata and runner results.
 
 ### Completion criteria
@@ -188,6 +179,13 @@ Local validation of this preparation passes formatting, all six contract tests,
 structural checking, four current-Book checks, and rendered record/link acceptance.
 Scoped verification reports the ownership anchor's three criteria unlinked;
 these authoring checks do not verify materialization or consumer delivery.
+
+#### Managed agent bootstrap {#project-integration-4-managed-bootstrap}
+
+Setup installs a single marked section in `AGENTS.md` with the project's command for retrieving the configured contract. An update preserves surrounding instructions, handles a missing reference in an existing `CLAUDE.md`, and reports conflicts before replacing edited content.
+
+- **Anchor coverage:** [A-project-agent-bootstrap](../design/project-integration.md#A-project-agent-bootstrap) · `managed-section`, `managed-section-preservation` — Full.
+- **Evidence:** On November 28, 2026, the scoped test run with cargo-nextest 0.9.151 satisfied both managed-section criteria. `tests/bootstrap.rs` exercised missing files, migration, idempotence, project-text preservation, optional Claude imports, and conflicts. The installer updated the engine and Symposium checkouts using their own Cargo commands. A second `bootstrap --check` passed in both. The candidate CLI's stdout matched the published 0.1.0 crate's contract text in all four configured phases.
 
 #### Project guidance integration {#project-integration-4-project-guidance}
 
@@ -257,7 +255,7 @@ local Book reconciliation, not a fresh-agent conversation trial.
 | Verification, Running Verification, and Proof Guards | Existing criterion-state, linkage, execution, completion-claim, and proof-guard anchors own evidence validity. Proof Guards now links its owning anchors directly. Missing native guards remain explicit work; no new anchor is needed for that chapter. |
 | Shipping Verified Code | [A-package-verified-bodies](../design/verified-code-packaging.md#A-package-verified-bodies) makes source correspondence explicit: verifying a different executable body would invalidate the proof's application to shipped code. Prior consumer-build evidence does not establish this property. |
 | Project Integration and Record Rendering | Existing version, dependency, bootstrap, and rendering anchors own reproducibility and faithful presentation. Git-independent local setup remains a design/testing obligation within this milestone; it does not need a separate correctness anchor. |
-| Requests for Discussion, RFD Source Format, and RFD Worked Examples | Draft RFD anchors describe the proposed isolation, relationships, and distinct acceptance/implementation/evidence states; the decision to implement the capability remains open. Format details and literal example records do not add live goal anchors. |
+| Three chapters on Requests for Discussion at the audited revision | The review identified draft anchors for proposal isolation, relationships, and the distinction between acceptance, implementation, and evidence. The examples added no live anchors. See the [design at that revision](https://github.com/anchor-book/anchor-book/blob/7966c9fddb3e9b9a710444c365cd698550de9b5f/book/design/rfds.md). |
 | Using Anchor Book with an Agent | Existing contract-retrieval and phase-guidance criteria cover delivery. Conversational usefulness is assessed in milestone 6; neither prompts nor each workflow step needs an anchor. The optional walkthrough choice is recorded in Open questions. |
 
 The [earlier assessment and validation](https://github.com/anchor-book/anchor-book/blob/7966c9fddb3e9b9a710444c365cd698550de9b5f/book/implementation-roadmaps/project-integration.md#project-integration-4-design-before-roadmaps)
@@ -276,9 +274,7 @@ revisions, limitations, and supporting references. [Open questions](../open-ques
 owns unresolved guide, packaging, materialization, and integration choices.
 Milestones use the documented field order and current verification methods;
 completed delivery records identify merged PRs without relabeling old trials as
-fresh evidence. Core executable acceptance is independent of the unselected RFD
-proposal; its incorporation and agent-workflow checks retain their owners in the
-RFD roadmap. Diagram classes use the shared theme.
+fresh evidence. Diagram classes use the shared theme.
 
 Two existing completion claims were unsupported by their own evidence:
 [Formal Verification 4](formal-verification.md#formal-verification-4) requires
@@ -398,6 +394,8 @@ semantics. The Book's introduction and design navigation lead to the fuller guid
   the intended colors in light and navy themes. The diagrams retain their flow
   and labels. These checks do not establish conversational usefulness.
 
+On 2026-11-29 the `contract-assessment` working tree based on `e45b7d2` passed the six contract tests, 15 bootstrap tests, and five source and rendered Book acceptance checks. The managed startup commands in this checkout and the Symposium trial retrieved byte-identical configured contracts with the concise orientation and the explicitly requested full report. Both Books passed structural checking. The [conversation trials](#project-integration-6-conversation) record the two fresh sessions that followed.
+
 #### Contextual guidance {#project-integration-6-conversation}
 
 In observed sessions, an engineer can understand the relevant next step, why it
@@ -406,7 +404,7 @@ cite the current project context, preserve existing assignments and approvals,
 and do not present missing evidence or planned tools as available capability.
 
 - **Anchor coverage:** None — conversational usefulness and design judgment are assessed separately from executable contract-delivery guarantees.
-- **Evidence:** Pending. The following cases define the trial scope; packaging and structural tests alone cannot establish this criterion.
+- **Evidence:** Partial. The following cases define the trial scope.
 
 | Situation | Expected conversation |
 | --- | --- |
@@ -416,19 +414,30 @@ and do not present missing evidence or planned tools as available capability.
 | Implementation roadmap lacking design or key anchors and authority | Identify the missing basis and a concrete design prompt before implementation planning; preserve existing work and evidence. |
 | Accepted design and an assigned milestone in progress | Give brief guidance and continue the assignment when requested; allow design iteration when needed without restarting the workflow or requesting the same approval. |
 | Passing tests with unlinked criteria | Explain what passed and what remains uncovered, with a useful verification next step. |
-| Explicit request to read the Book or give readiness | Return the full readiness template, preserving all milestone and criterion details. |
+| Ordinary opening or “Read the Book” | Read the whole Book, run the structural check, then finish with the concise orientation. Link one row per unfinished roadmap to its detailed inventory and explain consequential gaps or decisions. |
+| Read the Book and implement a named, assigned milestone | Give the orientation briefly, then begin the scoped assignment using existing agreement. Identify any unmet prerequisite that actually blocks it. |
+| Explicit request for a full readiness report | Use the exhaustive template, including every unfinished milestone and its criteria. |
 
 Record the engine revision, agent/version, fixture state, prompt and observable
 response, any assistance, and remaining limitations. Trials assess bounded behavior;
 they do not prove that every agent will follow the guide.
+
+On 2026-11-29 the engineer opened a fresh agent session in this Book on `contract-assessment` with the local orientation changes based on `e45b7d2` and asked it to “Read the Book.” The agent reported reading all 37 indexed chapters. Its structural check passed with no findings. Its final reply covered seven roadmaps with 18 unfinished milestones, identified the proposed handoff between agent verification and the rendered Book, and distinguished earlier proof and test evidence from the check it had just run. The session ended after the orientation. The pasted table shows roadmap names but does not establish whether those names were clickable. The agent version and elapsed time were not recorded.
+
+The engineer noted the wait. The transcript shows three invocations of the configured contract command, the last one to read a range of lines. After this trial, the bootstrap suggested capturing the first invocation when the host limits output.
+
+The engineer then tried “Read the Book” in a fresh Symposium session. The Symposium working tree based on `3737c5d0` used the sibling engine on `e45b7d2` with that capture suggestion. The agent reported reading all 27 indexed chapters. Its structural check passed. The reply explained how to approve a dependency plugin and install its skills, identified 54 draft design anchors and seven draft requirements, and stated that the roadmap had no implementation milestones. It ended with three open design decisions. The transcript shows no fresh verification or source edits. The agent version and elapsed time were not supplied.
+
+The reply attributed 95 passing criteria to 111 linked Symposium tests in an earlier run, distinguished the separate Linux suite and 2,119 unlinked audit entries, and identified live vendor-agent behavior as an evidence gap. It gave the current anchor count. Two details that would have put those numbers in context were the audit's expansion from 39 to 54 anchors and a concrete criterion, such as preserving an installed skill and MCP server registration after a plugin-manager crash.
+
+The Symposium agent ran the bare contract command once, then created a temporary file and ran the command again to capture it. It read the rest from that file. The bootstrap at `1f75baa` used a shell block to capture the first invocation. Running that block in each checkout returned the same complete contract. An independent shell fixture counted one invocation on success and one on failure, preserved the failing command's exit code, and found no partial file from the failed run. The [current bootstrap](../design/project-integration.md#agent-bootstrap) shows the project command directly. The named-assignment and explicit full-report cases remain open.
 
 ### Completion record
 
 Guide design and contract delivery merged in
 [PR #52](https://github.com/anchor-book/anchor-book/pull/52) as
 `7966c9fddb3e9b9a710444c365cd698550de9b5f`. The checks above retain their original
-tested revision. Conversational trials remain outstanding; merge and downstream
-pinning do not establish conversational usefulness.
+tested revision. The [conversation trials](#project-integration-6-conversation) record fresh read-only openings in the engine and Symposium Books. The remaining cases are open.
 
 ## Milestone 7. Projects install a versioned release from crates.io {#project-integration-7}
 
@@ -440,12 +449,7 @@ subsequent publication and describe compatibility changes.
 
 **Identifier:** `project-integration-7`
 
-**Dependencies:** Agreement on the first release's scope, version, owners, and
-compatibility policy; crates.io first-publication access; an automation identity
-for GitHub and a crates.io trusted-publisher registration. Existing installed-engine
-and Book checks supply the baseline. Milestone 4's automatic version alignment
-and shared CLI entry point are separate work; publication must not advertise them
-as implemented.
+**Dependencies:** The published 0.1.0 crate supplies the version baseline. Recurring releases require agreement on scope, owners, and compatibility policy, a GitHub automation identity, and a crates.io trusted-publisher registration. Existing installed-engine and Book checks supply the validation baseline. Milestone 4 owns automatic version alignment and the shared CLI entry point. Release notes must reflect their implementation status.
 
 **Design basis:** [Registry distribution](../design/project-integration.md#registry-distribution),
 [package and adapters](../design/rust-engine.md#package-and-adapters), and
@@ -454,11 +458,12 @@ The [Sparkle assessment](../research.md#registry-release-automation) supplies so
 
 **Tasks**
 
-- [ ] Prepare the initial `anchor-book` version (proposed: 0.1.0). Review public APIs, CLI/configuration/record compatibility, licenses, README install examples, documentation metadata, package contents, and changelog. Keep automatic publishing disabled until the release is prepared and authorized.
+- [ ] Review the initial `0.1.0` release's public APIs, CLI/configuration/record compatibility, licenses, README install examples, documentation metadata, package contents, and changelog.
 - [ ] Exercise a fresh consumer and an installation from the packaged crate without Git or Verus. Check default dependency resolution, including a consumer selecting a different vstd version, runtime source identity, contract and template retrieval, structural checks, and rendering. Record unresolved package guarantees instead of inferring them from a successful build.
 - [ ] Add `release-plz.toml` and `.github/workflows/release-plz.yml`, with `release_always = false`, ordinary-feature publication, explicit GitHub job permissions, and a GitHub app token or appropriately scoped `RELEASE_PLZ_TOKEN`. Use standard library semver checking after isolating the verifier from every public feature. Generated release PRs must trigger the existing protected checks.
 - [ ] Add a package/install acceptance gate and require successful checks for the exact release revision before publication. Wire the existing separate workflows into a gate or reuse their validation; do not publish concurrently with unchecked main-branch runs.
-- [ ] With explicit publication authorization, perform the initial publish, establish the intended crate owners, configure trusted publishing for this repository and workflow, and enable recurring release publication. Coordinate the initial version's crate, tag, changelog, and GitHub release.
+- [x] Publish the initial `anchor-book` crate to crates.io. The [registry evidence](#project-integration-7-release-flow) identifies the published version and source.
+- [ ] Confirm the intended crate owners, configure trusted publishing for this repository and workflow, and enable recurring release publication once authorized. Check that the initial version's crate, tag, changelog, and GitHub release agree.
 - [ ] Exercise the next release PR, publication, and a retry; document recovery from a partially completed registry/tag/GitHub-release sequence. Update consumer instructions to exact registry versions and run a real Symposium adoption trial after the release.
 
 ### Completion criteria
@@ -484,7 +489,9 @@ same version and commit. A repeated run preserves that identity. Failed checks
 and a non-release main-branch change do not publish a new version.
 
 - **Anchor coverage:** None: project release-workflow acceptance; publishing is not evidence that all engine anchors are satisfied.
-- **Evidence:** The initial gate prototype at `aaabda4` passed seven local tests. The current revision replaces it with reusable validation jobs and GitHub Actions `needs` dependencies. It selects the source release-plz will publish before validation and supports merge and squash releases. The private verifier workspace allows standard release-plz API scanning again. Workflow lint passes; live GitHub triggering, registry ownership, OIDC publication, and interrupted-release recovery remain outstanding. Automation stays disabled during bootstrap.
+- **Evidence:** Cargo's cached crates.io index records publication of `anchor-book` 0.1.0 on November 26, 2026. The cached `.crate` archive matches the index SHA-256 `23911aca6bf961e7acdd5a9d8a85d09cf052aecec5ae7609e9000e803f4873e8`, and its `.cargo_vcs_info.json` identifies source commit `6e2ba57cc49541955d08b29f836b66b932567b3b`.
+
+The initial gate prototype at `aaabda4` passed seven local tests. The current revision replaces it with reusable validation jobs and GitHub Actions `needs` dependencies. It selects the source release-plz will publish before validation and supports merge and squash releases. The private verifier workspace allows standard release-plz API scanning again. Workflow lint passed. Live GitHub triggering, owner confirmation, OIDC publication, and interrupted-release recovery still need evidence.
 
 #### Consumer adoption {#project-integration-7-adoption}
 
@@ -495,10 +502,79 @@ and remaining evidence gaps. Verify the second-release upgrade and retain a
 working installation command for the prior release.
 
 - **Anchor coverage:** [A-project-agent-bootstrap](../design/project-integration.md#A-project-agent-bootstrap) · `fresh-session` — Partial: registry-based setup in Symposium.
-- **Evidence:** Pending the first published release and consumer trial.
+- **Evidence:** Symposium commit `3737c5d0` pins the `0.1.0` registry dependency. Its `Cargo.lock` records the same checksum as the published crate, and its Book workflow specifies the matching CLI install command. For the November 28 [Book status trial](#project-integration-8-validation), the working tree on top of that commit used the sibling engine checkout for the library, CLI commands, and mdBook preprocessor. A fresh session exercising the registry-installed CLI and a second-release upgrade still need recorded results.
 
 ### Completion record
 
-In progress. Release preparation is merged in [PR #55](https://github.com/anchor-book/anchor-book/pull/55), and the shared adapter design and paragraph-per-line contract guidance are merged in [PR #56](https://github.com/anchor-book/anchor-book/pull/56). The initial release is `0.1.0`; its changelog and README define the prototype scope, limits, and exact CLI/library installation versions. Package metadata permits crates.io, while `RELEASE_AUTOMATION_ENABLED` keeps automation off until bootstrap. Authorized first publication, registry installation, owner and trusted-publisher setup, live automation and recovery trials, and consumer adoption remain outstanding.
+In progress. Release preparation merged in [PR #55](https://github.com/anchor-book/anchor-book/pull/55), and the shared adapter design and paragraph-per-line contract guidance merged in [PR #56](https://github.com/anchor-book/anchor-book/pull/56). The [published 0.1.0 crate](#project-integration-7-release-flow) supplies the first release baseline. Its changelog and README define the prototype scope, limits, and exact CLI/library versions. The remaining work covers registry CLI installation, owner and trusted-publisher setup, release automation and recovery, and the [Symposium session and upgrade trial](#project-integration-7-adoption).
 
-Prebuilt macOS/Linux/Windows downloads are a separate follow-up after the crate path works; only validated targets should be offered. Automatic Book creation, terminology distribution, and the draft RFD capability are not release prerequisites.
+Prebuilt macOS/Linux/Windows downloads are a separate follow-up after the crate path works. Offer downloads for validated targets. Automatic Book creation and terminology distribution remain separate work.
+
+## Milestone 8. Project status is available from the Book {#project-integration-8}
+
+**Outcome:** `anchorbook check` and Rust callers can report the configured phase, record counts, and open milestones with links to the chapters that define them. Editing the Book updates the next report.
+
+**Status:** Complete
+
+**Identifier:** `project-integration-8`
+
+**Dependencies:** The existing configuration, navigation, record, and roadmap readers supply the inputs.
+
+**Design basis:** [Book state](../design/book-state.md), [structural checking](../design/structural-checking.md#book-state), and [the decision to derive status on demand](../authority/decisions.md#D-derived-book-state).
+
+**Tasks**
+
+- [x] Read the current phase, records, and milestones with source locations and component availability.
+- [x] Expose the observations through `checking::check_with_state` and a bounded CLI report that preserves structural exit codes.
+- [x] Exercise changes to the sources, missing inputs, output limits, and read-only operation in independent fixtures.
+
+### Completion criteria
+
+#### Facts come from the current Book {#project-integration-8-source-view}
+
+The library and CLI describe the same selected source observations and locations. Repeated invocation reflects edits without a saved state source; phase, recorded progress, acceptance, typed references, and unevaluated verification retain their distinct meanings.
+
+- **Anchor coverage:** [A-book-state-provenance](../design/book-state.md#A-book-state-provenance) · `source-derivation`, `state-meaning` — Full.
+- **Evidence:** Passed. `tests/book_state.rs` exercises the library and actual CLI against explicit phase, layout, record, milestone, and reference expectations, including source edits, moves, and a deliberately false saved state file. Wrapped field paragraphs and reference-style links remain intact.
+
+#### Small output exposes gaps and navigation {#project-integration-8-view-coverage}
+
+Large and broken fixtures exercise the default presentation limits, complete inventories versus excerpts, unavailable components, and located failures. Source links lead to the omitted definitions. Structural pass/fail/incomplete results retain their existing scope and exit behavior while state availability is explicit.
+
+- **Anchor coverage:** [A-book-state-provenance](../design/book-state.md#A-book-state-provenance) · `incomplete-input`, `bounded-view` — Full.
+- **Evidence:** Passed. Large fixtures exercise row, Unicode excerpt, governing-link, and owning-chapter limits with exact omission counts and source locations. Malformed, missing, unreadable, duplicate, and unsafe inputs preserve unknown inventories and structural exit semantics; renderer-only defects retain independently readable state. Internal collector fixtures detect changed chapter, navigation, configuration, and source-directory bindings before returning inventories.
+
+#### State collection preserves the project {#project-integration-8-observation-boundary}
+
+Passing, failing, and incomplete state collection changes no authored files or directory entries and attempts no renderer, project tool, test, verifier, Git, or network operation. Fixtures work without rendered output or verification configuration.
+
+- **Anchor coverage:** [A-check-observation-only](../design/structural-checking.md#A-check-observation-only) · `file-preservation`, `no-execution` — Partial: the added state collection and presentation paths.
+- **Evidence:** Passed for the added paths. Fixtures compare file and directory snapshots, run outside Git and without verification setup, reject escaping links, and trap project-tool invocations. Formatting continues from captured observations after source removal and performs no further discovery.
+
+### Completion record {#project-integration-8-validation}
+
+Complete locally on November 28, 2026, on `contract-assessment` based on `9f1790f`. The scoped `verify --method test` run with cargo-nextest 0.9.151 satisfied all four `A-book-state-provenance` criteria. The 228 ordinary engine tests passed on stable and Rust 1.88.0. Both the engine Book and the Symposium trial Book passed structural checking and built. The engine reported its recorded milestones, and Symposium reported a complete inventory with zero milestones.
+
+## Later work retained from the design
+
+These capabilities are part of the goal system but are outside the current roadmaps. They remain deferred, not omitted or assigned. Each needs a sufficiently clear design and outcome-based milestones before implementation.
+
+| Capability | Design basis | Work to define before implementation |
+| --- | --- | --- |
+| Broader pull-request testing readiness | Testing policy (`anchorbook contract`, “Test before opening a pull request”) | The active [Mutation Testing roadmap](mutation-testing.md) owns mutation tooling, correction, and merge checks. Before adopting Building, review the combined unit, integration, acceptance, and mutation workflow and any remaining contribution-policy gaps. |
+| Registry releases and binary distribution | [Registry distribution](../design/project-integration.md#registry-distribution), [Project Integration milestone 7](project-integration.md#project-integration-7) | Proposed: establish a tested crates.io package and release-PR-controlled automation first. Prebuilt CLI downloads follow after supported-target validation. |
+| Initialize and adopt Books | [Operations](../design/system-overview.md#operations) | New-project setup and mapping existing layouts; exercise different consuming projects after configuration and materialization are usable. |
+| Materialize managed content | [Operations](../design/system-overview.md#operations), [A-materialize-owned-content](../design/system-overview.md#A-materialize-owned-content), [guidance and terminology ownership](../design/project-guidance.md#ownership-through-updates) | Ownership boundaries, planned changes, conflict detection, repeatable reconciliation, and preservation of authored content. Include updating standard terminology while preserving project terms and prose in the same file and project guidance. Settle ownership declarations and conflict/application policy, then implement the unlinked preservation criteria. Depends on configured structure and checking. |
+| Language-specific contract extensions | [Contract delivery](../design/system-overview.md#contract-delivery) | `anchorbook contract` delivers the engine-owned contract through [Project Integration milestone 1](project-integration.md#project-integration-1). Its Rust guidance is built in; extensions for other languages need their own design. |
+| Structured roadmaps | [Roadmap model](../design/roadmap-definitions.md#defining-the-work) | Validation and rendering of the Markdown roadmap format are implemented in [Record Rendering milestone 4](record-rendering.md#record-rendering-4), which is Complete; references between roadmaps beyond fragments remain later work. |
+| Remaining mdBook summary input | [Navigation parser](../design/structural-checking.md#navigation-parser) | Accept ordered lists, HTML or images in link labels, and content mdBook ignores, reporting links mdBook would drop as structural findings. The unlinked `mdbook-compatibility` criterion exposes this existing design gap. Deferred until a Book needs a construct; each is added with regression tests against mdBook's parser. |
+| Cross-Book authority | [Book concepts](../design/system-overview.md#what-a-book-describes) | Provider/consumer identity, revisions, distribution, change review, and conflict handling. Local authority validation does not require this. |
+| Automated phase and readiness checks | [Project phase](../design/configuration.md#project-phase) | Define what can establish design readiness or completion and how further iterations preserve a completed baseline. The first configuration reader only exposes the phase. |
+| Crate release | [Rust Engine](../design/rust-engine.md#rust-development-conventions), [Project Integration](../design/project-integration.md) | Registry naming, package contents including the contract, public API and schema compatibility, the declared engine, configuration, and record-syntax versions, and release verification. The package delivers what consuming Books need at run time, as it now does for the contract and the record and milestone presentation, and should leave out repository-only files such as workflows. Publishing is separate from local prototyping. |
+| Remaining project integration | [Project Integration](../design/project-integration.md) | [Project Integration milestone 4](project-integration.md#project-integration-4) now owns the library CLI entry point, exact engine-version declaration, and reproducible bootstrap and authoring references needed for Symposium. Broader adoption fixtures, other exact dependency pins, additional mdBook versions, and general release compatibility remain later work. sage-dev's integration is deferred while its role is unclear. Verus is optional through [Formal Verification milestone 4](formal-verification.md#formal-verification-4); consumer proof fixtures remain in [Verification Evidence milestone 5](verification-evidence.md#verification-evidence-5). |
+
+The supported mdBook versions, HTML output, and limited inline Markdown in record fields remain documented constraints. Expanding them needs its own design and roadmap change; they are not implicit tasks in the current rendering milestone.
+
+[Verification Evidence milestone 11](verification-evidence.md#verification-evidence-11) owns programmatic-only verification. Its [migration follow-up](verification-evidence.md#verification-evidence-12) tracks executable checks replacing historical review-based acceptance; native proof guards remain in milestone 6.
+
+[Verification Evidence milestone 13](verification-evidence.md#verification-evidence-13) uses Thinkwell to validate independent criteria: passing runtime checks preserve their evidence, while missing obligations keep their anchors partial.

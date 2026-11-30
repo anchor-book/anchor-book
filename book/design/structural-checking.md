@@ -22,7 +22,8 @@ passes. The agent performs those edits; the checker remains read-only.
 > Property: The checker identifies where the Book's chapters and required sections differ from its configured structure, and reports the location and expected structure so an engineer or agent can correct the format and recheck. Navigation passes only when the source, chapter targets, and required sections satisfy all defined navigation rules. Unreadable, malformed, or unsupported navigation prevents a pass and is reported as incomplete evaluation, not as an empty valid Book.
 > Authority: `R-repair-feedback`; `R-configured-structure`; `D-mdbook-structure`
 > - Criterion `chapter-inventory` [test]: Use independently specified fixtures for missing source or SUMMARY.md and missing, non-file, or escaping chapter targets at numbered, unnumbered, and nested locations. Assert findings identify the affected location and expected structure, with dependent checks blocked when prerequisites are absent. Correct each seeded defect and recheck; valid navigation passes.
-> - Criterion `required-roles` [test]: Exercise each required role and configured project guidance as present, absent, nested, or replaced by a heading, separator, targetless draft, or external link. Only distinct configured top-level local chapters satisfy the roles. Assert failures identify the role, relevant declaration, and expected placement; restoring that structure makes the role check pass. Existing configurations without the optional guidance mapping retain their role checks.
+> - Criterion `required-roles` [test]: For chapter mappings, exercise each required role and configured project guidance as present, absent, nested, or replaced by a heading, separator, targetless draft, or external link. Only distinct configured top-level local chapters satisfy these mappings. Assert failures identify the role, relevant declaration, and expected placement; restoring that structure makes the role check pass. Existing configurations without the optional guidance mapping retain their role checks.
+> - Criterion `section-membership` [test]: Independent fixtures select parts through their first real chapter, with arbitrary titles, directories, sibling and nested chapters, separators, and prefix/suffix context. Assert that checking, roadmap rendering, and verification use the same complete membership and preserve milestone completion claims. A renamed part does not change its role; a new first chapter requires an updated mapping. Missing headings, later, nested, or ambiguous entry points, overlapping roles, and incomplete part-scoped renderer input fail explicitly. Existing string mappings retain their chapter-subtree scope even inside a part.
 > - Criterion `grammar-boundary` [test]: Against the documented supported mdBook grammar and version, test valid numbered, unnumbered, and nested navigation, part headings, separators, and targetless drafts outside required roles. Classify external links without fetching them. Malformed, unreadable, or unsupported navigation produces a located incomplete result identifying the input problem and blocked checks, never an empty successful inventory.
 > - Criterion `mdbook-compatibility` [test]: Against mdBook 0.5.4, assert ordered lists, HTML and images in link labels, and ignored prose or code receive the same parsed chapter hierarchy, with links mdBook drops reported as structural findings. Such parseable input must not become an unsupported-input failure; malformed input remains incomplete.
 
@@ -31,6 +32,10 @@ passes. The agent performs those edits; the checker remains read-only.
 > Authority: `R-repair-feedback`; `R-configured-structure`; `D-mdbook-structure`
 > - Criterion `resolved-comparison` [test]: Check matching, mismatching, defaulted, and equivalently spelled source/output paths against independent expected locations, including a book.toml in a subdirectory of the configuration directory. Drift findings identify the relevant settings and expected locations; aligning those settings makes the check pass without the checker editing either file.
 > - Criterion `renderer-input` [test]: A missing book.toml is a structural violation; malformed or unreadable renderer configuration prevents a pass. Verify neither configuration is changed.
+
+## Book state
+
+The check response also supplies the [Book state view](book-state.md), derived from the selected configuration, navigation, records, and roadmaps. The report links recorded milestones to their roadmap and governing material. State collection shares the observation-only boundary and introduces no maintained status file. Structural conformance and state availability are reported separately: these structural rules and exit statuses retain their meaning, and a partial view cannot be presented as complete Book knowledge. The structural library API and renderer gate remain usable independently of the state view.
 
 ## Invocation and flow
 
@@ -86,13 +91,10 @@ are separate from this operation.
 | Summary | `SUMMARY.md` exists and is a readable, supported navigation document |
 | Renderer configuration | The configured `book.toml` exists and its source/output settings agree with the resolved Anchor Book configuration |
 | Chapter targets | Local chapter targets referenced by navigation exist as files within the source directory |
-| Required roles | Design, Authority, and Implementation Roadmaps each map to a distinct top-level linked chapter |
+| Required roles | Design, Authority, and Implementation Roadmaps each map to a distinct top-level local chapter; explicit part mappings require the first chapter of a part, with no overlapping roles |
 | Project guidance | When mapped, Project Guidance is a distinct top-level local chapter under the same path and chapter rules; absence of the optional mapping preserves existing Book compatibility |
 
-Check all linked chapter targets, including unnumbered introductory chapters
-and nested chapters. Part headings and separators do not satisfy mapped roles.
-Draft entries without a target cannot satisfy a required role; other draft
-entries are allowed under mdBook's supported summary grammar.
+Check all linked chapter targets, including unnumbered introductory chapters and nested chapters. A heading or separator alone does not satisfy a mapped role; an explicit [part mapping](configuration.md#navigation-groups-without-index-pages) identifies its first real chapter and includes that group without requiring an index page. Draft entries without a target cannot satisfy a required role; other draft entries are allowed under mdBook's supported summary grammar.
 
 Use the supported [mdBook navigation semantics](https://rust-lang.github.io/mdBook/format/summary.html). Handle local destinations as
 paths; classify external destinations without fetching them. An external
@@ -103,17 +105,6 @@ this first scope.
 
 Document the parser's supported syntax and mdBook version. Unrecognized
 navigation cannot be interpreted as an empty, valid Book.
-
-## Optional RFD structure
-
-[RFD structure](rfds.md#optional-book-structure) extends the role checks only when
-the optional `book.sections.rfds` mapping enables it. Folder presence does not
-activate the capability. It checks explicit
-mapping, index placement, proposal-root inventory, supporting navigation, and
-ordinary path boundaries. Books without the section keep the initial rules.
-The RFD capability adds the [rfds/v1 scope](rfd-format.md#evaluation-boundary);
-a pass under the initial
-structural scope does not establish RFD conformance or proposal relationships.
 
 ## Navigation parser
 

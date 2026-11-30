@@ -9,9 +9,9 @@ output = "target/anchorbook"
 mdbook = "book.toml"
 
 [book.sections]
-design = "design/index.md"
-authority = "authority/index.md"
-implementation-roadmaps = "implementation-roadmaps/index.md"
+design = { path = "design/system-overview.md", scope = "part" }
+authority = { path = "authority/requirements.md", scope = "part" }
+implementation-roadmaps = { path = "implementation-roadmaps/verification-evidence.md", scope = "part" }
 project-guidance = "working-on-anchor-book.md"
 
 [verification]

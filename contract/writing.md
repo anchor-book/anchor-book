@@ -20,7 +20,7 @@ Schema and reference validation cannot establish whether an authority justifies 
 
 Use the current schema consistently. Propose changes to fields or relationships through the schema's compatibility and migration policy; reconcile the schema, affected records, and validation expectations together. An unpublished draft may evolve under its documented policy. Accepting a record does not freeze its schema.
 
-Change the goal design through the project's review workflow, updating affected design, requirements, decisions, anchors, and roadmaps together. When the Book enables RFDs, use [the RFD process](#use-rfds-when-enabled) to keep the change coherent across capabilities. Keep unresolved alternatives in its RFD or the experiment that resolves them, outside the goal design chapters. Without either, keep them outside the Book. Git history keeps superseded designs; an RFD retains the proposal and its review context. Agreeing on a design change and completing its implementation are separate steps.
+When [proposing a design change](#propose-a-design-change), write the owning chapters so readers can understand the resulting design directly. Keep unresolved alternatives in the review discussion, the project's open questions, or the experiment that will resolve them. Git history preserves superseded designs.
 
 Design chapters define the goal system, not progress toward it. Keep out status, gaps, milestones, evidence, dates, and history; roadmaps record those.
 

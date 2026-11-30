@@ -25,24 +25,23 @@ engine does not synchronize a consumer's copy.
 | AI Working Contract | Reusable agent guidance owned and versioned by Anchor Book, retrieved from the engine; see [contract delivery](design/system-overview.md#contract-delivery). |
 | Project guidance | An engine-managed Book role for developer workflow, review guidance, and project logistics, with project-owned instructions alongside the contract; see [Project Guidance](design/project-guidance.md#project-guidance). |
 | Goal system | The system the engineer and agents are building, as the Book describes it; see the AI Working Contract (`anchorbook contract`). |
-| Design | The Book's description of the goal system as a whole; see [Design](design/index.md). |
-| RFD (Request for Discussion) | A coherent proposal for a substantial design change, with review disposition and links across affected capabilities and work; see [Requests for Discussion](design/rfds.md). An optional capability; listing the term does not enable it. |
+| Design | The Book's description of the goal system as a whole; see [Design](design/system-overview.md). |
 | Anchor | A named property that must hold in the built system, grounded in authority and with verification criteria; see [Anchor Definitions](design/anchor-definitions.md). |
 | Anchor satisfaction | The computed verification result when every declared criterion and every required method has current passing evidence. It does not establish design acceptance or reveal omitted obligations; see [Evidence states](design/verification-evidence.md#evidence-states). |
 | Property | The statement of what an anchor guarantees, with its scope and limits; see [anchor fields](design/anchor-definitions.md#anchor-fields). |
 | Criterion | A statement of what verification must establish for an anchor, with its required methods; see [anchor fields](design/anchor-definitions.md#anchor-fields). |
 | Verification method | `test` or `proof`; every method a criterion lists is required. See [verification methods](design/anchor-definitions.md#verification-methods) and [Methods](design/verification.md#methods). |
 | Proof scope | A proof criterion's claim, domain, boundary, assumptions, and exclusions; see [required scope](design/anchor-definitions.md#required-scope-of-a-proof-criterion). |
-| Authority | The requirements and decisions that explain why a property must hold; see [Authority](authority/index.md). |
+| Authority | The requirements and decisions that explain why a property must hold; see [Authority](design/authority-definitions.md). |
 | Requirement | A required outcome or constraint, with its source; see [requirement fields](design/authority-definitions.md#requirement-fields). |
 | Decision | A choice that governs the system, with its rationale and alternatives; see [decision fields](design/authority-definitions.md#decision-fields). |
 | Record identifier | A record's stable name: a kind code and a name stating its meaning, never a number. Criteria have local identifiers within their anchors. See [Identifiers](design/anchor-definitions.md#identifiers). |
 | Record status | A record's design acceptance, `draft` or `accepted`; it does not mean implemented or verified. See [Heading](design/anchor-definitions.md#heading). |
 | Phase | The project's working expectations: port, prototyping, building, or complete; see [Project phase](design/configuration.md#project-phase). |
-| Implementation roadmap | Planned work toward the goal system, divided into milestones that distinguish proposals from agreed and completed work; see [Defining the work](implementation-roadmaps/index.md#defining-the-work). |
-| Milestone | A coherent outcome within a roadmap, with tasks and completion criteria; see [Defining the work](implementation-roadmaps/index.md#defining-the-work). |
-| Milestone status | Work progress: Proposed, Ready, In progress, Blocked, or Complete. It is separate from record acceptance and anchor verification; see [Recording progress](implementation-roadmaps/index.md#recording-progress). |
-| Completion criterion | An observable condition showing a milestone's outcome is reached, distinct from an anchor criterion; see [planned coverage](implementation-roadmaps/index.md#anchor-criteria-and-planned-coverage). |
+| Implementation roadmap | Planned work toward the goal system, divided into milestones that distinguish proposals from agreed and completed work; see [Defining the work](design/roadmap-definitions.md#defining-the-work). |
+| Milestone | A coherent outcome within a roadmap, with tasks and completion criteria; see [Defining the work](design/roadmap-definitions.md#defining-the-work). |
+| Milestone status | Work progress: Proposed, Ready, In progress, Blocked, or Complete. It is separate from record acceptance and anchor verification; see [Recording progress](design/roadmap-definitions.md#recording-progress). |
+| Completion criterion | An observable condition showing a milestone's outcome is reached, distinct from an anchor criterion; see [planned coverage](design/roadmap-definitions.md#anchor-criteria-and-planned-coverage). |
 | Structural check | The read-only check that a Book conforms to its configured layout and navigation; see [Structural Checking](design/structural-checking.md). |
 | Evidence | Recorded verification results and supporting artifacts for a stated scope and revision. Results can show failure or incomplete coverage; only applicable current passing results support satisfaction. See [Evidence and reassessment](design/verification.md#evidence-and-reassessment). |
 | Evidence link | An association between a test or proof function and a criterion, recorded in a source comment by the current engine. A link alone establishes no passing result; see [Evidence links](design/verification-evidence.md#evidence-links). |
@@ -56,7 +55,6 @@ agreed design; raise new meanings or conflicts for the engineer's judgment.
 Updates to the standard table preserve this table and project-authored prose.
 “Function contract” distinguishes that technical meaning from the AI Working
 Contract above.
-This Book's [RFD capability remains an unselected draft](open-questions.md#rfd-support).
 
 | Term | Meaning |
 | --- | --- |

@@ -154,9 +154,11 @@ fn library_cli_and_preprocessor_report_the_same_check() {
         } else {
             &cli.stdout
         };
+        assert!(String::from_utf8_lossy(cli_report).starts_with(&text));
+        let observation = anchor_book::checking::check_with_state(&book.config());
         assert_eq!(
             String::from_utf8_lossy(cli_report),
-            text,
+            anchor_book::adapters::check::format_observation(&observation),
             "{label}: CLI report"
         );
         if expected == Outcome::Passed {

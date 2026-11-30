@@ -34,11 +34,7 @@ schema or rule specification.
 
 ## Authority and anchors
 
-The [requirements](../authority/requirements.md#initial-checker-requirements),
-[decisions](../authority/decisions.md), and referenced anchors were accepted on
-2026-11-10 in [Engine Bootstrap milestone 1](bootstrap.md#engine-bootstrap-1).
-Milestone criteria link to specific anchor criteria with full or partial planned
-coverage, following the [roadmap convention](index.md#anchor-criteria-and-planned-coverage).
+The [requirements](../authority/requirements.md#initial-checker-requirements), [decisions](../authority/decisions.md), and referenced anchors were accepted on 2026-11-10 in [Engine Bootstrap milestone 1](bootstrap.md#engine-bootstrap-1). Milestone criteria link to specific anchor criteria with full or partial planned coverage, following the [roadmap convention](../design/roadmap-definitions.md#anchor-criteria-and-planned-coverage).
 
 Record parsing and authority resolution belong to rendering, including the
 [authority-coverage follow-up](record-rendering.md#record-rendering-3-authority-coverage).
@@ -361,6 +357,45 @@ separate review, both required by this milestone. Preserve their results at the
 original revisions. Repeat the bounded trials with recorded versions and
 independent assessment before completing this milestone; the executable anchor
 harness remains separate work in Verification Evidence milestone 12.
+
+## Milestone 5. Books group chapters without index pages {#structural-checking-5}
+
+**Outcome:** A Book uses plain Design, Authority, and Implementation Roadmaps headings while every operation retains the intended chapter and milestone scope.
+
+**Status:** Complete
+
+**Identifier:** `structural-checking-5`
+
+**Dependencies:** Existing configuration loading, mdBook navigation parsing, roadmap rendering, and verification planning. The engineer requested this organization for the engine's own Book.
+
+**Design basis:** [Part mappings](../design/configuration.md#navigation-groups-without-index-pages), [navigation conformance](../design/structural-checking.md#A-check-navigation-conformance), and [configured structure](../authority/requirements.md#R-configured-structure).
+
+**Tasks**
+
+- [x] Add explicit part scope while preserving existing chapter mappings and path safety.
+- [x] Share membership across structural checking, roadmap rendering, and verification; report missing boundaries, overlapping roles, and incomplete rendering input.
+- [x] Apply the layout to this Book. Move index-only authoring rules into design, retain adoption plans and deferred work in their owning roadmaps, and repair references without changing record or milestone identities.
+- [x] Validate independent fixtures, the complete Book, and the preview navigation.
+
+### Completion criteria
+
+#### Section boundaries preserve the selected work {#structural-checking-5-membership}
+
+Part and chapter fixtures establish consistent membership across checking, rendering, and verification, including sibling roadmap completion claims and explicit failure cases.
+
+- **Anchor coverage:** [A-check-navigation-conformance](../design/structural-checking.md#A-check-navigation-conformance) · `section-membership` — Full; [A-check-configuration-validity](../design/configuration.md#A-check-configuration-validity) · `schema-rejection`, `path-boundaries` — Partial: the added section mapping form.
+- **Evidence:** Passed locally on 2026-11-28, branch `contract-assessment`, base `9f1790f` plus the navigation changes. All eight `tests/section_parts.rs` fixtures pass, including sibling and nested roadmap completion claims, prefix/suffix boundaries, separators, renamed parts, changed entry points, overlap, aliases, invalid mappings, incomplete renderer input, and legacy subtree scope. `cargo test --locked` passes 228 tests on stable and Rust 1.88; Clippy passes for both. These are local branch results, not an upstream integration claim.
+
+#### The Book uses its supported layout {#structural-checking-5-own-book}
+
+The sidebar lists actual chapters directly below plain section headings. The Book builds and its records, milestones, and rendered links remain valid; moved prose retains its owning source and references.
+
+- **Anchor coverage:** None — application of the supported format to this Book.
+- **Evidence:** The structural check and all five current-Book/rendered-Book acceptance checks pass. Rendered acceptance uses an isolated build output while the live preview runs. Browser assertions confirm three unlinked section headings, 31 direct chapter links, and no index-page navigation in light, dark, and 390-pixel layouts; visual inspection confirms the layout. All 74 existing record identities and 46 existing milestone identities are retained; this milestone is the only added work identifier. Authoring rules moved to Roadmap Definitions, the adoption sequence to Symposium Integration, and deferred work to Project Integration.
+
+### Completion record
+
+Complete locally. The engine supports explicit part mappings, and this Book uses the requested navigation with its former index content relocated and references repaired. The separate [project status milestone](project-integration.md#project-integration-8) uses these section boundaries to find the Book’s roadmaps.
 
 ## Updating and completing the work
 

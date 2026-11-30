@@ -154,6 +154,7 @@ fn packaged_engine_is_usable_and_contains_no_verifier_dependency() {
     for asset in [
         "contract/guidance.md",
         "templates/project-guidance.md",
+        "templates/agent-bootstrap.md",
         "LICENSE-MIT",
         "LICENSE-APACHE",
         "build.rs",
@@ -217,14 +218,54 @@ fn packaged_engine_is_usable_and_contains_no_verifier_dependency() {
         anchor_book::contract::text()
     );
     assert_eq!(
+        run(
+            &trial.root,
+            binary,
+            &["contract", "--config", "anchorbook.toml"]
+        ),
+        anchor_book::contract::text()
+    );
+    assert_eq!(
         run(&trial.root, binary, &["template", "project-guidance"]).trim(),
         anchor_book::templates::PROJECT_GUIDANCE.trim()
     );
-    run(
+    let status = run(
         &trial.root,
         binary,
         &["check", "--config", "anchorbook.toml"],
     );
+    assert!(status.contains("book state: complete"));
+    let contract_command = "anchorbook contract --config anchorbook.toml";
+    let bootstrap = [
+        "bootstrap",
+        "--config",
+        "anchorbook.toml",
+        "--agents",
+        "AGENTS.md",
+        "--command",
+        contract_command,
+    ];
+    run(&trial.root, binary, &bootstrap);
+    let installed_section = fs::read_to_string(trial.path("AGENTS.md")).unwrap();
+    let (_, block) = installed_section.split_once("```sh\n").unwrap();
+    let (startup, _) = block.split_once("\n```").unwrap();
+    assert_eq!(startup, contract_command);
+    #[cfg(unix)]
+    {
+        let bin = installed.join("bin");
+        let path = std::env::var("PATH").unwrap();
+        let contract = run(
+            &trial.root,
+            "env",
+            &[
+                &format!("PATH={}:{path}", bin.display()),
+                "sh",
+                "-c",
+                startup,
+            ],
+        );
+        assert_eq!(contract, anchor_book::contract::text());
+    }
     let renderer = format!(
         "{}\n[preprocessor.anchorbook]\ncommand = {}\nconfig = \"anchorbook.toml\"\n",
         fixture::RENDERER,

@@ -50,6 +50,7 @@ struct Source {
 fn collect(
     items: &Value,
     roadmaps: Option<&Path>,
+    selected: Option<&[PathBuf]>,
     within: bool,
     sources: &mut Vec<Source>,
 ) -> Result<(), PreprocessError> {
@@ -86,7 +87,10 @@ fn collect(
             .get("path")
             .and_then(Value::as_str)
             .ok_or_else(|| input(format!("{source}: chapter needs an output path")))?;
-        let roadmap = within || roadmaps.is_some_and(|r| Path::new(source) == r);
+        let roadmap = selected.map_or_else(
+            || within || roadmaps.is_some_and(|r| Path::new(source) == r),
+            |paths| paths.iter().any(|path| path == Path::new(source)),
+        );
         sources.push(Source {
             path: source.into(),
             output: output.into(),
@@ -98,6 +102,7 @@ fn collect(
                 .get("sub_items")
                 .ok_or_else(|| input(format!("{source}: missing sub_items")))?,
             roadmaps,
+            selected,
             roadmap,
             sources,
         )?;
@@ -177,6 +182,29 @@ pub fn preprocess_with_roadmaps(
     request: &str,
     roadmaps: Option<&Path>,
 ) -> Result<String, PreprocessError> {
+    transform(request, roadmaps, None)
+}
+
+/// Render exactly the roadmap chapters selected from the configured navigation.
+///
+/// Paths are relative to the Book source. This supports chapter subtrees and
+/// heading-only parts without deriving a second membership from renderer titles.
+/// Every selected path must occur in the request; an omitted chapter is an error.
+///
+/// # Errors
+/// As [`preprocess`], plus located roadmap errors or incomplete selected input.
+pub fn preprocess_with_roadmap_chapters(
+    request: &str,
+    roadmaps: &[PathBuf],
+) -> Result<String, PreprocessError> {
+    transform(request, None, Some(roadmaps))
+}
+
+fn transform(
+    request: &str,
+    roadmaps: Option<&Path>,
+    selected: Option<&[PathBuf]>,
+) -> Result<String, PreprocessError> {
     let (context, mut book): (Value, Value) =
         serde_json::from_str(request).map_err(PreprocessError::Json)?;
     supported(&context)?;
@@ -184,7 +212,17 @@ pub fn preprocess_with_roadmaps(
         .get("items")
         .ok_or_else(|| input("Book must contain items"))?;
     let mut sources = Vec::new();
-    collect(items, roadmaps, false, &mut sources)?;
+    collect(items, roadmaps, selected, false, &mut sources)?;
+    if let Some(paths) = selected {
+        for path in paths {
+            if !sources.iter().any(|source| &source.path == path) {
+                return Err(input(format!(
+                    "selected roadmap chapter {} is missing from the renderer input; rerun check and rebuild",
+                    path.display()
+                )));
+            }
+        }
+    }
     let chapters: Vec<_> = sources
         .iter()
         .map(|s| RenderChapter {

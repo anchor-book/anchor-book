@@ -23,12 +23,7 @@ results and old review-method states are not current verification evidence;
 
 ## Sequence and scope
 
-The [development sequence](index.md#first-major-milestone-symposium-adopts-anchor-book)
-starts with engine reporting, using the existing model, test runner, and CLI from
-milestones 4 and 1. Independent fixtures and this Book supply the first acceptance
-cases; new Symposium tests or coding trials are not prerequisites. Milestone 2's
-native proof runner and engine CI remain in place for their recorded scope;
-Symposium's work uses tests and requires no Verus.
+The [development sequence](symposium-integration.md#first-major-milestone-symposium-adopts-anchor-book) starts with engine reporting, using the existing model, test runner, and CLI from milestones 4 and 1. Independent fixtures and this Book supply the first acceptance cases; new Symposium tests or coding trials are not prerequisites. Milestone 2's native proof runner and engine CI remain in place for their recorded scope; Symposium's work uses tests and requires no Verus.
 
 Milestone 3 exposes current results directly to agents through the library and
 CLI. Milestone 9 then exercises correction from those results and connects
@@ -675,10 +670,7 @@ original scope until these checks run.
 
 **Identifier:** `verification-evidence-12`
 
-**Dependencies:** Milestone 11; agree independent expected results for each fixture
-and scoped runtime budgets before agent or browser trials. Dependency audits
-depend on the declared packaging and compatibility policy. Optional RFD support
-is not a prerequisite.
+**Dependencies:** Milestone 11. Agree on independent expected results for each fixture and scoped runtime budgets before agent or browser trials. Dependency audits depend on the declared packaging and compatibility policy.
 
 **Design basis:** [Diagnostics](../design/check-diagnostics.md),
 [Project Integration](../design/project-integration.md),
@@ -714,12 +706,7 @@ their design criteria with independently specified results and seeded failures.
 
 ### Completion record
 
-Pending. Existing passing parser, adapter, integration, and rendering fixtures
-retain their original scope. They do not establish the new browser assertions or
-replace the earlier human assessment of an agent trial. RFD incorporation and
-agent-workflow checks remain in [RFD milestones 1 and 2](rfds.md); their draft
-obligations are preserved without making that optional capability a completion
-requirement here.
+Pending. Existing passing parser, adapter, integration, and rendering fixtures retain their original scope. The new browser assertions and automated agent checks still need executable evidence.
 
 ## Milestone 13. Known obligations remain visible until satisfied {#verification-evidence-13}
 

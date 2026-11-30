@@ -1,9 +1,15 @@
 # Authority Definitions
 
-Requirements and decisions are typed records written
-in the [record syntax](anchor-definitions.md#record-syntax). Their identities,
-kinds, and acceptance states support authority-link validation independently of
-layout/navigation checks.
+Authority establishes why an anchor's property must hold. An anchor can be based on a requirement, a decision, or both:
+
+- [Requirements](../authority/requirements.md) state required outcomes and constraints.
+- [Decisions](../authority/decisions.md) record choices that govern the system being built,
+  such as its scope, design, interfaces, verification, or supported environments,
+  including their rationale, alternatives, and conditions for reconsideration.
+
+Design explains the intended system; authority explains the obligations and choices that govern it. Anchors cite those records so readers can trace each property to its justification.
+
+Each record states its own status: `accepted` records are part of the agreed goal design, and `draft` records are still under review. Each uses the [structured authority format](authority-definitions.md); anchors cite its typed identity. The engine validates those references, while review establishes whether the authority justifies the property. Acceptance, implementation, and verification remain separate claims.
 
 ## Evolving the authority model
 
@@ -79,14 +85,6 @@ accurate or whether the requirement is appropriate.
 recorded requirement; its rationale must explain its independent basis. A
 decision can itself provide authority for an anchor. The syntax does not invent a
 requirement merely to fill a reference.
-
-## Relationship to RFDs
-
-[RFDs](rfds.md#shared-relationship-model) are change proposals in the broader Book
-index. Requirements and decisions can trace their provenance to an RFD, and an
-RFD can affect many authorities and anchors. Those edges do not make RFDs an
-allowed authority kind or confer acceptance on linked records. The authority
-validator continues to receive only its existing typed authority relationships.
 
 ## Validating authority relationships
 
