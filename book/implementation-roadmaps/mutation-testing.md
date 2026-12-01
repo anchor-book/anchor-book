@@ -114,7 +114,7 @@ None — test readiness and repository integration; no automatic claim of anchor
 
 ### Merge enforcement and correction evidence {#mutation-testing-2-enforcement-evidence}
 
-**Rule:** On 2026-11-10 the **Protect main** repository ruleset (`26919808`) became active on the default branch. It requires a pull request with no approving review, and these checks from GitHub Actions for a revision up to date with `main`: **Engine checks / Rust 1.88.0**, **Engine checks / Rust stable**, **Build mdBook**, **Authority proof**, and **Mutation tests**, with **Installed engine** added after #28 merged. It blocks force-pushes and deletion and has no bypass list.
+**Rule:** On 2026-11-10 the **Protect main** repository ruleset (`26919808`) became active on the default branch. It requires a pull request with no approving review, and these checks from GitHub Actions for a revision up to date with `main`: **Engine checks / Rust 1.88.0**, **Engine checks / Rust stable**, **Build mdBook**, **Authority proof**, and **Mutation tests**, with **Installed engine** added after #28 merged. It blocks force-pushes and deletion and had no bypass list. On 2026-11-30 the engineer added the repository Admin role as a bypass actor in pull-request mode only: administrators can merge a pull request despite failing required checks, while direct pushes, force-pushes, and deletion stay blocked. The enforcement evidence below predates that change.
 
 **Stale results:** GitHub reported #28 `BEHIND` after #29 merged, and #30 `BEHIND` after #28 merged, until each branch was updated onto `main`.
 
@@ -171,16 +171,17 @@ does not complete milestone 2 or authorize merging.
 - [x] Exercise scope selection with independent Git fixtures, including metadata alongside source or dependency changes, nested manifests, malformed input, and scope-script changes.
 - [x] Demonstrate that the release PR's description-only manifest change skips shards and passes the required check after adopting the fixed workflow; a cancelled earlier campaign is not a pass.
 - [x] Apply event-aware comparisons to main pushes and proof selection, including multi-commit pushes, selected release heads, absent baselines, record-bearing chapters, and invalid comparisons.
+- [x] Limit PR mutation to changed source, contract, and test lines, leaving full campaigns to main pushes and manual runs.
 - [ ] Confirm the revised required checks on GitHub; demonstrate a subsequent documentation-only main push skipping campaigns.
 
 ### Completion criteria
 
 #### Accurate scope {#mutation-testing-3-scope}
 
-Fixture comparisons skip documentation and descriptive metadata only, select changed-line mutation scope for accompanying source or test changes on PRs and full scope on main, and select full scope for build inputs and mutation machinery. A multi-commit push includes earlier code edits. Invalid Git comparisons fail detection. Metadata-looking keys outside the package table cannot hide a build change.
+Fixture comparisons skip documentation and descriptive metadata only, select changed-line mutation scope for source, contract, or test changes on PRs, even alongside build inputs or mutation machinery, and select full scope on main for any of those inputs. A multi-commit push includes earlier code edits. Invalid Git comparisons fail detection. Metadata-looking keys outside the package table cannot hide a build change.
 
 - **Anchor coverage:** None — repository CI selection, with engine obligations unchanged.
-- **Evidence:** The original candidate based on `7f16ec0` passed nine Git-fixture tests on Python 3.12.16 and workflow lint. The follow-up based on `6e2ba57` passes 19 Git-fixture tests and workflow lint, including actual CLI output, multi-commit pushes, selected release-head comparisons, and symlinked chapters. Applied directly to PR #57's merged `6e2ba57` against previous main `2bbeebc`, both classifiers return `code=false` and `scope=none`.
+- **Evidence:** The original candidate based on `7f16ec0` passed nine Git-fixture tests on Python 3.12.16 and workflow lint. The follow-up based on `6e2ba57` passes 19 Git-fixture tests and workflow lint, including actual CLI output, multi-commit pushes, selected release-head comparisons, and symlinked chapters. Applied directly to PR #57's merged `6e2ba57` against previous main `2bbeebc`, both classifiers return `code=false` and `scope=none`. Based on `99ec1cf`, 20 Git-fixture tests pass with changed-line-only PR scope, using Python 3.9 with pip's vendored TOML reader standing in for `tomllib`; the new settings-change cases fail against the previous selection.
 
 #### Required check {#mutation-testing-3-required-check}
 
