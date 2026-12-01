@@ -1166,6 +1166,7 @@ fn comment_like_text_inside_string_literals_is_not_a_link() {
 const RECORDING_CARGO: &str = r#"#!/bin/sh
 printf '%s\n' "$*" >> "$RECORD"
 if [ "$1 $2" = "nextest --version" ]; then
+    if [ "$EDIT_AT" = before ]; then cp "$REPLACEMENT" "$EDIT_FILE" || exit 1; fi
     echo "cargo-nextest 9.9.9 (recording)"
     exit 0
 fi
@@ -1178,6 +1179,8 @@ if [ -n "$TOUCH" ]; then echo "// changed" >> "$TOUCH"; fi
 if [ "$MODE" = unbuildable ]; then exit 101; fi
 if [ "$MODE" = no-report ]; then exit 0; fi
 cp "$JUNIT" "$store/anchorbook-verify/junit.xml" || exit 1
+if [ "$EDIT_AT" = during ]; then cp "$REPLACEMENT" "$EDIT_FILE" || exit 1; fi
+if [ "$MODE" = unreadable-input ]; then ln -s "$EDIT_FILE" "$EDIT_FILE" || exit 1; fi
 if [ "$RUN_EXIT" = TERM ]; then kill -TERM "$$"; fi
 exit "$RUN_EXIT"
 "#;
@@ -1350,7 +1353,7 @@ fn stale_reports_changed_inputs_and_failed_builds_are_never_evidence() {
     env.push(("TOUCH", book.path("src/lib.rs").into()));
     let line = state_of_one(&env);
     assert!(
-        line.contains("inconclusive — sources, manifests, or lockfiles changed during the run"),
+        line.contains("inconclusive — `src/lib.rs` changed during the nextest run"),
         "{line}"
     );
 
@@ -1650,18 +1653,202 @@ mod structured {
     fn assert_claimed_test(book: &fixture::Book, xml: &str, exit: &str, state: &str) {
         let runner = recording_report(book, xml, exit);
         let (code, result) = run(book, &[], &runner.env);
-        assert_eq!(code, 1, "nextest exit {exit}, report {xml}");
+        assert_unsatisfied_claim(code, &result, state);
+    }
+
+    fn assert_unsatisfied_claim(code: i32, result: &Value, state: &str) {
+        assert_eq!(code, 1, "{result}");
         assert_eq!(result["complete"], true);
         assert_eq!(result["outcome"], "claims-unsatisfied");
-        let criterion = criterion(&result, "A-test", "works");
-        assert_eq!(
-            criterion["state"], state,
-            "nextest exit {exit}, report {xml}"
-        );
+        let criterion = criterion(result, "A-test", "works");
+        assert_eq!(criterion["state"], state);
         assert_eq!(criterion["methods"][0]["state"], state);
         assert_eq!(result["claims"][0]["milestone"], "work-1");
         assert_eq!(result["claims"][0]["outcome"], "unsatisfied");
         assert_eq!(result["claims"][0]["state"], state);
+    }
+
+    /// anchorbook: A-verify-runs-linked-checks#selected-run
+    /// anchorbook: A-verify-claims-evidenced#claim-failures
+    #[test]
+    fn nextest_checks_planned_inputs_before_execution_and_before_accepting_a_pass() {
+        for when in ["before", "during"] {
+            for (path, original, replacement) in [
+                (
+                    "docs/design.md",
+                    "Criterion works.",
+                    "A different obligation.",
+                ),
+                ("anchorbook.toml", "target/verify", "target/new-output"),
+                ("src/lib.rs", "/// anchorbook: A-test#works", "// unlinked"),
+                ("Cargo.toml", "0.1.0", "0.2.0"),
+                ("Cargo.lock", "version = 3", "version = 4"),
+                ("build.rs", "", "fn main() {}\n"),
+            ] {
+                let book = claimed_test();
+                book.write("Cargo.lock", "version = 3\n");
+                let contents = if path == "build.rs" {
+                    assert!(!book.path(path).exists());
+                    String::new()
+                } else {
+                    std::fs::read_to_string(book.path(path)).unwrap()
+                };
+                assert!(contents.contains(original));
+                book.write(
+                    "runner/replacement",
+                    &contents.replace(original, replacement),
+                );
+                let mut runner = recording(&book, &[("fixture", "behavior", "pass")]);
+                runner.env.extend([
+                    ("EDIT_AT", when.into()),
+                    ("EDIT_FILE", book.path(path).into()),
+                    ("REPLACEMENT", book.path("runner/replacement").into()),
+                ]);
+                let (code, result) = run(&book, &[], &runner.env);
+                assert_unsatisfied_claim(code, &result, "inconclusive");
+                let reason = criterion(&result, "A-test", "works")["methods"][0]["reason"]
+                    .as_str()
+                    .unwrap();
+                assert!(reason.contains(path) && reason.contains(when), "{reason}");
+                let record = std::fs::read_to_string(runner.record).unwrap();
+                assert_eq!(record.contains("nextest run"), when == "during", "{record}");
+            }
+        }
+    }
+
+    /// anchorbook: A-verify-runs-linked-checks#selected-run
+    /// anchorbook: A-verify-claims-evidenced#claim-failures
+    #[test]
+    fn nextest_pass_with_unchanged_planned_inputs_satisfies_a_completed_claim() {
+        let book = claimed_test();
+        let runner = recording(&book, &[("fixture", "behavior", "pass")]);
+        let (code, result) = run(&book, &[], &runner.env);
+        assert_eq!(code, 0, "{result}");
+        assert_eq!(criterion(&result, "A-test", "works")["state"], "satisfied");
+        assert_eq!(result["claims"][0]["milestone"], "work-1");
+        assert_eq!(result["claims"][0]["outcome"], "satisfied");
+    }
+
+    /// anchorbook: A-verify-runs-linked-checks#selected-run
+    /// anchorbook: A-verify-claims-evidenced#claim-failures
+    #[test]
+    fn nextest_names_an_unreadable_input_and_rejects_the_pass() {
+        let book = claimed_test();
+        let mut runner = recording(&book, &[("fixture", "behavior", "pass")]);
+        // A self-referential link reliably makes metadata fail, even when run as root.
+        runner.env.extend([
+            ("MODE", "unreadable-input".into()),
+            ("EDIT_FILE", book.path("src/unreadable.rs").into()),
+        ]);
+        let (code, result) = run(&book, &[], &runner.env);
+        assert_unsatisfied_claim(code, &result, "inconclusive");
+        let reason = criterion(&result, "A-test", "works")["methods"][0]["reason"]
+            .as_str()
+            .unwrap();
+        assert!(
+            reason.contains("cannot read verification input `src/unreadable.rs`"),
+            "{reason}"
+        );
+    }
+
+    /// anchorbook: A-verify-runs-linked-checks#selected-run
+    #[test]
+    fn nextest_tracks_the_entry_point_that_resolves_a_nested_test_link() {
+        let book = claimed_test();
+        book.write(
+            "anchorbook.toml",
+            &format!(
+                "{}{}",
+                fixture::CONFIG,
+                VERIFICATION.replace(
+                    "[\"src\", \"tests\", \"other\"]",
+                    "[\"tests/suite/nested\"]"
+                )
+            ),
+        );
+        book.write("tests/suite/main.rs", "mod nested;\n");
+        book.write(
+            "tests/suite/nested/mod.rs",
+            "/// anchorbook: A-test#works\n#[test]\nfn behavior() {}\n",
+        );
+        let mut runner = recording(&book, &[("fixture::suite", "nested::behavior", "pass")]);
+        let (code, control) = run(&book, &[], &runner.env);
+        assert_eq!(code, 0, "{control}");
+        assert_eq!(control["claims"][0]["outcome"], "satisfied");
+        book.write("runner/replacement", "fn main() {}\n");
+        runner.env.extend([
+            ("EDIT_AT", "during".into()),
+            ("EDIT_FILE", book.path("tests/suite/main.rs").into()),
+            ("REPLACEMENT", book.path("runner/replacement").into()),
+        ]);
+        let (code, result) = run(&book, &[], &runner.env);
+        assert_unsatisfied_claim(code, &result, "inconclusive");
+        let reason = criterion(&result, "A-test", "works")["methods"][0]["reason"]
+            .as_str()
+            .unwrap();
+        assert!(reason.contains("tests/suite/main.rs"), "{reason}");
+    }
+
+    /// anchorbook: A-verify-runs-linked-checks#selected-run
+    /// anchorbook: A-verify-claims-evidenced#claim-failures
+    #[test]
+    #[ignore = "runs the installed cargo-nextest; run with --ignored when it is on PATH"]
+    fn native_nextest_pass_is_inconclusive_when_the_book_criterion_changes() {
+        native_edit(
+            "docs/design.md",
+            "Criterion works.",
+            "A different obligation.",
+        );
+    }
+
+    /// anchorbook: A-verify-runs-linked-checks#selected-run
+    /// anchorbook: A-verify-claims-evidenced#claim-failures
+    #[test]
+    #[ignore = "runs the installed cargo-nextest; run with --ignored when it is on PATH"]
+    fn native_nextest_pass_is_inconclusive_when_the_configuration_changes() {
+        native_edit("anchorbook.toml", "target/verify", "target/new-output");
+    }
+
+    fn native_edit(path: &str, original: &str, replacement: &str) {
+        let book = claimed_test();
+        book.write(
+            "src/lib.rs",
+            r#"
+/// anchorbook: A-test#works
+#[test]
+fn behavior() {
+    if let Some(path) = std::env::var_os("FIXTURE_EDIT_FILE") {
+        std::fs::copy("runner/replacement", path).unwrap();
+    }
+}
+"#,
+        );
+        let cargo = env!("CARGO");
+        let lock = Command::new(cargo)
+            .current_dir(&book.root)
+            .args(["generate-lockfile", "--offline"])
+            .status()
+            .unwrap();
+        assert!(lock.success());
+        let env = [("CARGO", cargo.into())];
+        let contents = std::fs::read_to_string(book.path(path)).unwrap();
+        assert!(contents.contains(original));
+        let edited = contents.replace(original, replacement);
+        book.write("runner/replacement", &edited);
+        let mut editing = env.to_vec();
+        editing.push(("FIXTURE_EDIT_FILE", book.path(path).into()));
+        let (code, result) = run(&book, &[], &editing);
+        assert_eq!(std::fs::read_to_string(book.path(path)).unwrap(), edited);
+        assert_unsatisfied_claim(code, &result, "inconclusive");
+        let reason = criterion(&result, "A-test", "works")["methods"][0]["reason"]
+            .as_str()
+            .unwrap();
+        assert!(reason.contains(path), "{reason}");
+        book.write(path, &contents);
+        let (code, result) = run(&book, &[], &env);
+        assert_eq!(code, 0);
+        assert_eq!(criterion(&result, "A-test", "works")["state"], "satisfied");
+        assert_eq!(result["claims"][0]["outcome"], "satisfied");
     }
 
     /// anchorbook: A-verify-runs-linked-checks#selected-run

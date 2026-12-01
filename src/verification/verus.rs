@@ -1,7 +1,7 @@
 //! Native Verus execution shared by criterion progress and the strict CI gate.
 use super::{
     FunctionId, Inputs, Mode, Plan, ProofOutcome, ProofResult, ProofRun, Scope, Target,
-    VerifyError, identity, nextest, verus_report,
+    VerifyError, verus_report,
 };
 use crate::VerificationMethod;
 use serde::Serialize;
@@ -265,16 +265,8 @@ fn execute(plan: &Plan, report: &mut ProofReport) -> ProofResult {
             return ProofResult::Unusable("cannot create fresh proof output directory".into());
         }
     };
-    let mut inputs = nextest::input_paths(plan);
-    // The complete authored Book matters, including criteria and completion claims.
-    // plan() retains the actual config and Book paths, not assumed project names.
-    inputs.extend(plan.proof_inputs.iter().cloned());
-    let before = identity::snapshot(&inputs);
-    if identity::snapshot(&plan.proof_inputs) != plan.proof_snapshot {
-        return ProofResult::Unusable("Book or configuration changed after planning".into());
-    }
-    if identity::snapshot(&nextest::input_paths(plan)) != plan.inputs.code {
-        return ProofResult::Unusable("code inputs changed after planning".into());
+    if let Err(reason) = plan.check_inputs("before running Verus") {
+        return ProofResult::Unusable(reason);
     }
     let mut functions = BTreeMap::<FunctionId, ProofOutcome>::new();
     let mut failures = Vec::new();
@@ -466,10 +458,8 @@ fn execute(plan: &Plan, report: &mut ProofReport) -> ProofResult {
         all_targets_verified &= target_verified;
         report.targets.push(target_report);
     }
-    if identity::snapshot(&inputs) != before {
-        return ProofResult::Unusable(
-            "Book, configuration, code, manifests, or lockfiles changed during verification".into(),
-        );
+    if let Err(reason) = plan.check_inputs("during proof verification") {
+        return ProofResult::Unusable(reason);
     }
     ProofResult::Ran(ProofRun {
         complete: all_targets_verified,

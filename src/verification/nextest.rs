@@ -8,12 +8,12 @@
 //! variable is used, as Cargo itself does for subcommands, or else `cargo`.
 mod junit;
 
-use super::{FunctionId, Plan, RunnerResult, Target, TestOutcome, identity};
+use super::{FunctionId, Plan, RunnerResult, Target, TestOutcome};
 use std::{
     collections::BTreeMap,
     ffi::OsString,
     fs, io,
-    path::{Path, PathBuf},
+    path::Path,
     process::{Command, ExitStatus},
 };
 
@@ -54,47 +54,6 @@ fn read_report(path: &Path, status: ExitStatus) -> Result<junit::Cases, String> 
     })?;
     junit::parse(&xml, code == TEST_RUN_FAILED)
         .map_err(|error| format!("produced unusable JUnit (exit {code}): {error}"))
-}
-
-/// Files whose contents define the run's inputs: the configured sources and the
-/// manifests and lockfiles of the packages with linked tests.
-pub(super) fn input_paths(plan: &Plan) -> Vec<PathBuf> {
-    let mut paths = plan.settings.sources.clone();
-    let verification_manifests = plan
-        .settings
-        .verus
-        .iter()
-        .flat_map(|settings| &settings.targets)
-        .map(|target| &target.manifest);
-    for manifest in plan.manifests.values().chain(verification_manifests) {
-        paths.push(manifest.clone());
-        // Build scripts select proof configuration and are evidence inputs too.
-        if let Some(parent) = manifest.parent() {
-            let text = fs::read_to_string(manifest).unwrap_or_default();
-            if let Ok(document) = toml_edit::Document::parse(text.as_str()) {
-                let build = document.get("package").and_then(|p| p.get("build"));
-                if build.and_then(|b| b.as_bool()) != Some(false) {
-                    let script = parent.join(build.and_then(|b| b.as_str()).unwrap_or("build.rs"));
-                    if script.is_file() {
-                        paths.push(script);
-                    }
-                }
-            }
-        }
-        let mut directory = manifest.parent();
-        while let Some(dir) = directory {
-            let lock = dir.join("Cargo.lock");
-            if lock.is_file() {
-                paths.push(lock);
-                break;
-            }
-            if dir == plan.base {
-                break;
-            }
-            directory = dir.parent();
-        }
-    }
-    paths
 }
 
 fn cargo() -> OsString {
@@ -158,8 +117,6 @@ fn run_packages(plan: &Plan) -> RunnerResult<TestOutcome> {
             directory.display()
         ));
     }
-    let inputs = input_paths(plan);
-    let before = identity::snapshot(&inputs);
     let mut by_package: BTreeMap<&str, Vec<&FunctionId>> = BTreeMap::new();
     for test in &plan.tests {
         by_package.entry(&test.package).or_default().push(test);
@@ -181,6 +138,9 @@ fn run_packages(plan: &Plan) -> RunnerResult<TestOutcome> {
         let log = directory.join(format!("{package}.log"));
         let mut tool_option = OsString::from("anchorbook:");
         tool_option.push(&tool);
+        if let Err(reason) = plan.check_inputs("before running nextest") {
+            return RunnerResult::Unusable(reason);
+        }
         let output = Command::new(cargo())
             .current_dir(&plan.base)
             .args(["nextest", "run", "--manifest-path"])
@@ -208,7 +168,11 @@ fn run_packages(plan: &Plan) -> RunnerResult<TestOutcome> {
         let mut text = output.stdout.clone();
         text.extend(&output.stderr);
         let _ = fs::write(&log, &text);
-        let cases = match read_report(&report, output.status) {
+        let cases = read_report(&report, output.status);
+        if let Err(reason) = plan.check_inputs("during the nextest run") {
+            return RunnerResult::Unusable(reason);
+        }
+        let cases = match cases {
             Ok(cases) => cases,
             Err(reason) => {
                 return RunnerResult::Unusable(format!(
@@ -222,11 +186,6 @@ fn run_packages(plan: &Plan) -> RunnerResult<TestOutcome> {
                 outcomes.insert(test.clone(), *outcome);
             }
         }
-    }
-    if identity::snapshot(&inputs) != before {
-        return RunnerResult::Unusable(
-            "sources, manifests, or lockfiles changed during the run, so its results may not describe the current files".into(),
-        );
     }
     RunnerResult::Ran(outcomes)
 }

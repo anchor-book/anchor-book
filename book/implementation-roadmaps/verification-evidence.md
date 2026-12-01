@@ -99,6 +99,8 @@ Recording runners and native nextest runs select exactly the linked tests in sco
 
 At `14ff694`, the CLI also accepted a truncated JUnit report or a passing report left by a runner that exited `101`. On branch `fix/nextest-junit-evidence`, `cargo test --locked --test verification completed_claim` reproduces both inputs and checks that the claimed criterion is inconclusive and the CLI exits `1`. A genuine failed testcase reports failed.
 
+At `a3faf4c6`, a passing nextest test could edit its Book criterion or verification configuration and still satisfy a completed milestone's claim. On `fix/nextest-planning-inputs`, `cargo test --locked --test verification native_nextest_pass_is_inconclusive -- --ignored` with nextest 0.9.151 checks both edits through the CLI. For either edit, `verify` names the file, reports the criterion `inconclusive` and the claim `unsatisfied`, and exits `1`. With the original inputs restored, the same passing test satisfies the claim and exits `0`.
+
 #### Build loop {#verification-evidence-1-build-loop}
 
 In this repository, `anchorbook verify --anchor` for a linked anchor reports its criteria after a passing change, a deliberately failing change, and the restored code, and a whole-Book run reports the remaining unlinked criteria and exits 0 with every test claim satisfied; record the commands and output.

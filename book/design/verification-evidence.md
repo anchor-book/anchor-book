@@ -234,11 +234,9 @@ store is cleared before each run, so an earlier report is never read. It uses th
 `cargo` that the `CARGO` environment variable names, as Cargo does for its
 subcommands, or else `cargo`. nextest's binary names are the package for the
 library, `<package>::<test>` for integration tests, and `<package>::bin/<name>` for
-binaries. The sources, manifests, and lockfiles are snapshotted before and after
-the run; a change, a missing report, or a failed build leaves the test method
-inconclusive, and a missing nextest, or nextest not listed in `runners`, leaves it
-not evaluated. The report names the nextest version that ran. Builds still go to
-the project's ordinary Cargo target directory.
+binaries. The report names the nextest version that ran. Builds go to the project's ordinary Cargo target directory.
+
+Before running each package and before accepting its JUnit results, the runner compares the current files with the verification plan. The comparison covers the authored Book (including criteria and milestone claims), the configuration file, the sources and Cargo target files that resolve criterion-to-test links, and the selected packages' manifests, build scripts, and lockfiles. If an input changes or cannot be read, the runner names the affected path and reports the linked test evidence as `inconclusive`. A failed build or missing report also leaves the evidence `inconclusive`. A missing or unconfigured nextest leaves its method `not-evaluated`.
 
 A linked test must establish its criterion from the inputs of the current run. An
 ignored test that reads only current sources, such as an acceptance test of the

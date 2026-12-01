@@ -253,9 +253,7 @@ nextest, linked tests show as not evaluated; ordinary `cargo test` and CI do not
 need it. Configured Verus library targets run through the native proof runner;
 criterion guards remain outstanding after target success. Runner
 output, including each package's log, is under `target/anchorbook-verify/`.
-`tests/verification.rs` holds the fixture tests, which use a recording stand-in
-for `cargo`; `native_nextest_follows_a_change_through_the_build_loop` is ignored
-and runs the installed nextest.
+`tests/verification.rs` uses a recording stand-in for `cargo` to exercise runner behavior. With the pinned nextest on `PATH`, run `cargo test --locked --test verification native_nextest -- --ignored` for the native build loop and the Book and configuration change regressions.
 
 ## Local authority proof
 

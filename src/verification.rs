@@ -247,8 +247,17 @@ pub struct Plan {
     pub settings: Settings,
     /// The manifest of each package with links in scope.
     pub manifests: BTreeMap<String, PathBuf>,
-    proof_inputs: Vec<PathBuf>,
-    proof_snapshot: String,
+    book_inputs: [PathBuf; 2],
+    files: identity::FileHashes,
+}
+
+impl Plan {
+    fn check_inputs(&self, when: &str) -> Result<(), String> {
+        let mut paths = identity::code_paths(&self.settings, &self.manifests, &self.base);
+        paths.extend_from_slice(&self.book_inputs);
+        let current = identity::snapshot(&paths, &self.base)?;
+        identity::check_files(&self.files, &current, &self.base, when)
+    }
 }
 
 /// One required method's state, with what it rests on.
@@ -428,18 +437,24 @@ pub fn plan(config_path: &Path, scope: Scope) -> Result<Plan, VerifyError> {
     if report.outcome() != Outcome::Passed {
         return Err(VerifyError::Check(Box::new(report)));
     }
-    let configuration =
-        configuration::load(config_path).map_err(|e| VerifyError::Configuration(e.to_string()))?;
+    let (configuration, config_text) = configuration::load_with_source(config_path)
+        .map_err(|e| VerifyError::Configuration(e.to_string()))?;
     let base = configuration
         .path()
         .parent()
         .map_or_else(PathBuf::new, Path::to_owned);
-    let settings = config::load(&configuration)?;
-    let proof_inputs = vec![
+    let settings = config::load(&configuration, &config_text)?;
+    let book_inputs = [
         configuration.path().to_owned(),
         configuration.source().to_owned(),
     ];
-    let proof_snapshot = identity::snapshot(&proof_inputs);
+    let mut planning_paths = identity::link_paths(&settings, &base);
+    planning_paths.push(configuration.source().to_owned());
+    let mut planning_files =
+        identity::snapshot(&planning_paths, &base).map_err(VerifyError::Read)?;
+    let config_hash = crate::content_identity::fnv1a(config_text.as_bytes());
+    planning_paths.push(configuration.path().to_owned());
+    planning_files.insert(configuration.path().to_owned(), config_hash.clone());
 
     // The shared navigation selection includes either a chapter subtree or a part.
     let listed =
@@ -502,7 +517,19 @@ pub fn plan(config_path: &Path, scope: Scope) -> Result<Plan, VerifyError> {
         .iter()
         .map(|l| (l.function.package.clone(), l.manifest.clone()))
         .collect();
-    let mut plan = Plan {
+    let code_paths = identity::code_paths(&settings, &manifests, &base);
+    let (code, mut files) =
+        identity::code_snapshot(&code_paths, &base).map_err(VerifyError::Read)?;
+    files.extend(identity::snapshot(&book_inputs, &base).map_err(VerifyError::Read)?);
+    check_planning_inputs(
+        configuration.path(),
+        initial_config.as_deref(),
+        &planning_paths,
+        &planning_files,
+        &files,
+    )?;
+    let inputs = identity::inputs(&configuration, &criteria, config_hash, code);
+    Ok(Plan {
         scope,
         chapters: chapter_titles,
         anchors,
@@ -512,13 +539,7 @@ pub fn plan(config_path: &Path, scope: Scope) -> Result<Plan, VerifyError> {
         tests: tests.into_iter().collect(),
         proof_targets: proof_targets.into_iter().collect(),
         claims,
-        inputs: Inputs {
-            criteria: String::new(),
-            configuration: String::new(),
-            code: String::new(),
-            revision: None,
-            dirty: None,
-        },
+        inputs,
         base,
         book_source: configuration
             .source()
@@ -527,38 +548,32 @@ pub fn plan(config_path: &Path, scope: Scope) -> Result<Plan, VerifyError> {
             .to_owned(),
         settings,
         manifests,
-        proof_inputs,
-        proof_snapshot,
-    };
-    check_planning_inputs(
-        configuration.path(),
-        &initial_config,
-        &plan.proof_inputs,
-        &plan.proof_snapshot,
-    )?;
-    plan.inputs = identity::inputs(
-        &configuration,
-        &plan.criteria,
-        &inventory,
-        &nextest::input_paths(&plan),
-    );
-    Ok(plan)
+        book_inputs,
+        files,
+    })
 }
 
-// Configuration is first read before structural checking; the Book snapshot is
-// captured later, before reading records. Both intervals must stay unchanged.
+// The configuration precedes the structural check. Book and link inputs precede
+// parsing; the linked packages' build scripts and lockfiles are known only afterward.
 fn check_planning_inputs(
     config: &Path,
-    initial_config: &Option<Vec<u8>>,
+    initial_config: Option<&[u8]>,
     paths: &[PathBuf],
-    snapshot: &str,
+    planned: &identity::FileHashes,
+    current: &identity::FileHashes,
 ) -> Result<(), VerifyError> {
-    if identity::snapshot(paths) != snapshot || &fs::read(config).ok() != initial_config {
-        return Err(VerifyError::Read(
-            "Book or configuration changed while planning; rerun on stable inputs".into(),
-        ));
+    let base = config.parent().unwrap_or(Path::new("."));
+    if initial_config
+        .is_none_or(|bytes| planned.get(config) != Some(&crate::content_identity::fnv1a(bytes)))
+    {
+        return Err(VerifyError::Read(format!(
+            "configuration `{}` changed while planning",
+            config.strip_prefix(base).unwrap_or(config).display()
+        )));
     }
-    Ok(())
+    let mut compared = current.clone();
+    compared.retain(|file, _| paths.iter().any(|root| file.starts_with(root)));
+    identity::check_files(planned, &compared, base, "while planning").map_err(VerifyError::Read)
 }
 
 type Planned = (
@@ -886,7 +901,7 @@ mod tests {
     use super::{State, combine};
 
     #[test]
-    fn planning_rejects_book_edits_and_configuration_edits_before_the_book_snapshot() {
+    fn planning_rejects_edits_to_the_book_configuration_and_link_sources() {
         use super::{check_planning_inputs, identity};
         use std::fs;
         let directory =
@@ -901,20 +916,50 @@ mod tests {
         let _cleanup = Cleanup(directory.clone());
         let config = directory.join("anchorbook.toml");
         let book = directory.join("chapter.md");
+        let sources = directory.join("src");
+        fs::create_dir(&sources).unwrap();
+        let link = sources.join("lib.rs");
+        fs::write(
+            &link,
+            "/// anchorbook: A-test#one\n#[test]\nfn behavior() {}",
+        )
+        .unwrap();
         fs::write(&config, "configuration before structural checking").unwrap();
         fs::write(&book, "original criterion").unwrap();
         let initial_config = fs::read(&config).ok();
-        let paths = vec![config.clone(), book.clone()];
-        let snapshot = identity::snapshot(&paths);
-        assert!(check_planning_inputs(&config, &initial_config, &paths, &snapshot).is_ok());
+        let paths = vec![config.clone(), book.clone(), sources.clone()];
+        let snapshot = || identity::snapshot(&paths, &directory).unwrap();
+        let check = |planned: &identity::FileHashes| {
+            check_planning_inputs(
+                &config,
+                initial_config.as_deref(),
+                &paths,
+                planned,
+                &snapshot(),
+            )
+        };
+        let original = snapshot();
+        assert!(check(&original).is_ok());
+        fs::write(&link, "#[test]\nfn behavior() {}").unwrap();
+        fs::write(sources.join("new.rs"), "// new source").unwrap();
+        let error = check(&original).unwrap_err().to_string();
+        assert!(
+            error.contains("src/lib.rs") && error.contains("src/new.rs"),
+            "{error}"
+        );
+        let before_book_edit = snapshot();
         fs::write(&book, "changed criterion").unwrap();
-        assert!(check_planning_inputs(&config, &initial_config, &paths, &snapshot).is_err());
+        assert!(
+            check(&before_book_edit)
+                .unwrap_err()
+                .to_string()
+                .contains("chapter.md")
+        );
         fs::write(&config, "configuration changed before records are read").unwrap();
-        let later_snapshot = identity::snapshot(&paths);
-        assert!(check_planning_inputs(&config, &initial_config, &paths, &later_snapshot).is_err());
-        assert!(check_planning_inputs(&config, &initial_config, &paths, &snapshot).is_err());
+        assert!(check(&snapshot()).is_err());
+        assert!(check(&original).is_err());
         fs::remove_file(&config).unwrap();
-        assert!(check_planning_inputs(&config, &initial_config, &paths, &snapshot).is_err());
+        assert!(check(&original).is_err());
     }
 
     #[test]
