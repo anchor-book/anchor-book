@@ -2,6 +2,25 @@
 
 ## [Unreleased]
 
+## [0.1.1](https://github.com/anchor-book/anchor-book/compare/v0.1.0...v0.1.1) - 2026-12-01
+
+### Added
+
+- simplify Book startup and review design changes in pull requests
+- report project status, fix Book navigation, and manage AGENTS.md
+
+### Fixed
+
+- simplify contract startup and close mutation test gaps
+
+### Other
+
+- accept JUnit properties in suites and testcases
+- mutate only changed lines on pull requests
+- give concurrent mutation tests more time to finish
+- Validate nextest JUnit evidence against the runner outcome
+- Skip expensive CI campaigns when verification inputs are unchanged
+
 ### Added
 
 - `anchorbook check` includes a bounded Book state view derived from current configuration, navigation, records, and roadmaps. The library exposes the same observations through `checking::check_with_state`. Component availability, recorded status, and structural outcomes remain separate; no saved state file or verification run is required.
