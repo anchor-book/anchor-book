@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 
-from mutation_scope import select_scope
+from mutation_scope import proof_input_scope
 
 
 SCRIPT = Path(__file__).with_name("mutation_scope.py").resolve()
@@ -40,10 +40,10 @@ class GitFixture(unittest.TestCase):
     def compare(self, before, after, expected):
         base = self.commit(before)
         head = self.commit(after)
-        self.assertEqual(select_scope(self.repo, base, head), expected)
+        self.assertEqual(proof_input_scope(self.repo, base, head), expected)
 
 
-class MutationScopeTests(GitFixture):
+class ProofInputScopeTests(GitFixture):
     def test_descriptive_fields_and_formatting(self):
         fields = {
             "description": '"new"', "documentation": '"https://example.invalid/docs"',
@@ -119,6 +119,8 @@ class MutationScopeTests(GitFixture):
                 self.compare({"Cargo.toml": MANIFEST}, {"Cargo.toml": contents}, "full")
                 self.compare({"Cargo.toml": contents, "README.md": "fixture"}, {"Cargo.toml": MANIFEST}, "full")
 
+
+class MutationPatchTests(GitFixture):
     def test_cli_reports_skipped_campaign_and_invalid_comparison_fails(self):
         base = self.commit({"Cargo.toml": MANIFEST, "README.md": "before"})
         head = self.commit({"Cargo.toml": MANIFEST.replace('"old"', '"new"'), "README.md": "after"})
@@ -128,6 +130,18 @@ class MutationScopeTests(GitFixture):
         invalid = subprocess.run([sys.executable, "-B", str(SCRIPT), "missing-revision", head], cwd=self.repo, capture_output=True, text=True)
         self.assertNotEqual(invalid.returncode, 0)
         self.assertEqual(invalid.stdout, "")
+
+    def test_rename_and_deletion_without_surviving_changed_lines_skip(self):
+        base = self.commit({"src/old.rs": "fn example() {}\n", "src/deleted.rs": "fn gone() {}\n"})
+        self.git("mv", "src/old.rs", "src/new.rs")
+        head = self.commit({"src/deleted.rs": None})
+        result = subprocess.run([sys.executable, "-B", str(SCRIPT), base, head],
+                                cwd=self.repo, capture_output=True, text=True, check=True)
+        self.assertEqual(result.stdout, "code=false\nscope=none\n")
+        empty = subprocess.run([sys.executable, "-B", str(SCRIPT), base, head, "--patch"],
+                               cwd=self.repo, capture_output=True, text=True)
+        self.assertNotEqual(empty.returncode, 0)
+        self.assertEqual(empty.stdout, "")
 
 
 if __name__ == "__main__":

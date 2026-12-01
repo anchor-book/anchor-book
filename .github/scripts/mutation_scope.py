@@ -1,4 +1,4 @@
-"""Classify mutation inputs from Git changes; requires Python 3.11+."""
+"""Read Git inputs for mutation and proof selection. Requires Python 3.11+."""
 
 from pathlib import Path
 import subprocess
@@ -55,7 +55,17 @@ def changed_paths(repo, base, head):
     return [path.decode("utf-8") for path in changed.split(b"\0") if path]
 
 
-def select_scope(repo, base, head):
+def mutation_patch(repo, base, head):
+    return git(repo, "diff", "--no-ext-diff", "--no-textconv", "--no-color",
+               "--find-renames", "--diff-filter=d", base, head, "--", "*.rs")
+
+
+def mutation_scope(patch):
+    # Mode changes and pure renames have headers but no changed lines.
+    return "diff" if b"\n@@ " in patch else "none"
+
+
+def proof_input_scope(repo, base, head):
     paths = changed_paths(repo, base, head)
     for path in paths:
         name = Path(path).name
@@ -82,9 +92,16 @@ def select_scope(repo, base, head):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        sys.exit("usage: mutation_scope.py BASE HEAD")
-    scope = select_scope(Path.cwd(), *sys.argv[1:])
-    print(f"code={'false' if scope == 'none' else 'true'}")
-    print(f"scope={scope}")
-    print(f"::notice::Mutation scope: {scope}; {'campaign skipped' if scope == 'none' else 'campaign required'}.", file=sys.stderr)
+    if len(sys.argv) not in (3, 4) or (len(sys.argv) == 4 and sys.argv[3] != "--patch"):
+        sys.exit("usage: mutation_scope.py BASE HEAD [--patch]")
+    patch = mutation_patch(Path.cwd(), sys.argv[1], sys.argv[2])
+    scope = mutation_scope(patch)
+    if len(sys.argv) == 4:
+        if scope != "diff":
+            sys.exit("No changed Rust lines in the selected mutation range")
+        sys.stdout.buffer.write(patch)
+    else:
+        print(f"code={'false' if scope == 'none' else 'true'}")
+        print(f"scope={scope}")
+        result = "campaign required" if scope == "diff" else "campaign skipped"
+        print(f"::notice::Mutation scope: {scope}; {result}.", file=sys.stderr)
