@@ -14,6 +14,10 @@
 - A pull request editing the Book is the design proposal. The separate Request for Discussion (RFD) format, templates, and proposed engine support have been retired.
 - Roadmap fields retain complete wrapped paragraphs and their source ranges, so outcomes and governing links remain available across source line breaks.
 
+### Fixed
+
+- `anchorbook verify` reports inconclusive test evidence when nextest writes malformed or inconsistent JUnit output or exits with a runner error. The command exits `1` when a completed milestone claims the affected criterion in full.
+
 ## [0.1.0]
 
 ### Added

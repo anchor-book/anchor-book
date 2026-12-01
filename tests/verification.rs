@@ -1176,12 +1176,14 @@ store=$(sed -n 's/^dir = "\(.*\)"$/\1/p' "$tool")
 mkdir -p "$store/anchorbook-verify"
 if [ -n "$TOUCH" ]; then echo "// changed" >> "$TOUCH"; fi
 if [ "$MODE" = unbuildable ]; then exit 101; fi
-cp "$JUNIT" "$store/anchorbook-verify/junit.xml"
-exit 100
+if [ "$MODE" = no-report ]; then exit 0; fi
+cp "$JUNIT" "$store/anchorbook-verify/junit.xml" || exit 1
+if [ "$RUN_EXIT" = TERM ]; then kill -TERM "$$"; fi
+exit "$RUN_EXIT"
 "#;
 
 fn junit(cases: &[(&str, &str, &str)]) -> String {
-    let mut xml = String::from("<testsuites>\n");
+    let mut xml = String::from("<testsuites><testsuite name=\"fixture\">\n");
     for (class, name, outcome) in cases {
         match *outcome {
             "pass" => xml.push_str(&format!(
@@ -1195,7 +1197,7 @@ fn junit(cases: &[(&str, &str, &str)]) -> String {
             )),
         }
     }
-    xml.push_str("</testsuites>\n");
+    xml.push_str("</testsuite></testsuites>\n");
     xml
 }
 
@@ -1204,17 +1206,27 @@ struct Recording {
     env: Vec<(&'static str, std::ffi::OsString)>,
 }
 fn recording(book: &fixture::Book, cases: &[(&str, &str, &str)]) -> Recording {
+    let exit = if cases.iter().any(|(_, _, outcome)| *outcome == "fail") {
+        "100"
+    } else {
+        "0"
+    };
+    recording_report(book, &junit(cases), exit)
+}
+
+fn recording_report(book: &fixture::Book, xml: &str, exit: &str) -> Recording {
     use std::os::unix::fs::PermissionsExt;
     book.write("runner/cargo", RECORDING_CARGO);
     let cargo = book.path("runner/cargo");
     std::fs::set_permissions(&cargo, std::fs::Permissions::from_mode(0o755)).unwrap();
-    book.write("runner/junit.xml", &junit(cases));
+    book.write("runner/junit.xml", xml);
     let record = book.path("runner/record.txt");
     Recording {
         env: vec![
             ("CARGO", cargo.into()),
             ("RECORD", record.clone().into()),
             ("JUNIT", book.path("runner/junit.xml").into()),
+            ("RUN_EXIT", exit.into()),
         ],
         record,
     }
@@ -1325,11 +1337,11 @@ fn stale_reports_changed_inputs_and_failed_builds_are_never_evidence() {
         ]),
     );
     let mut env = runner.env.clone();
-    env.push(("MODE", "unbuildable".into()));
+    env.push(("MODE", "no-report".into()));
     let line = state_of_one(&env);
     assert!(
         line.ends_with(
-            "inconclusive — cargo nextest for package `fixture` produced no report (exit 101); see target/verify/nextest/fixture.log"
+            "inconclusive — cargo nextest for package `fixture` produced no report (exit 0); see target/verify/nextest/fixture.log"
         ),
         "{line}"
     );
@@ -1340,6 +1352,23 @@ fn stale_reports_changed_inputs_and_failed_builds_are_never_evidence() {
     assert!(
         line.contains("inconclusive — sources, manifests, or lockfiles changed during the run"),
         "{line}"
+    );
+
+    // If the old path cannot be cleared, even a runner that would pass must
+    // not start. A directory at the report path works regardless of file permissions.
+    let report = book.path("target/verify/nextest/store/anchorbook-verify/junit.xml");
+    std::fs::remove_file(&report).unwrap();
+    std::fs::create_dir(&report).unwrap();
+    let prior_runs = std::fs::read_to_string(&runner.record).unwrap();
+    let line = state_of_one(&runner.env);
+    assert!(
+        line.contains("inconclusive — cannot clear the previous nextest report"),
+        "{line}"
+    );
+    let record = std::fs::read_to_string(&runner.record).unwrap();
+    assert_eq!(
+        record.strip_prefix(&prior_runs),
+        Some("nextest --version\n")
     );
 }
 
@@ -1373,8 +1402,8 @@ fn the_runner_runs_only_when_configured_and_needed() {
 }
 
 /// anchorbook: A-verify-runs-linked-checks#selected-run
-/// The build loop against cargo-nextest itself: a passing, a deliberately
-/// failing, and a restored test change the linked criterion's state.
+/// The build loop against cargo-nextest itself: a completed claim follows a
+/// passing test, a failed assertion, a build error, and the restored test.
 #[test]
 #[ignore = "runs the installed cargo-nextest; run with --ignored when it is on PATH"]
 fn native_nextest_follows_a_change_through_the_build_loop() {
@@ -1388,6 +1417,13 @@ fn native_nextest_follows_a_change_through_the_build_loop() {
         &format!("# Design\n\n{}", anchor("A-loop", &[("works", "test")])),
     );
     book.write("docs/authority.md", AUTHORITY);
+    book.write(
+        "docs/roadmap.md",
+        &format!(
+            "# Work\n\n{}",
+            milestone(1, "Complete", "`A-loop` · `works` — Full")
+        ),
+    );
     book.write("Cargo.toml", "[package]\nname = \"loop-fixture\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[workspace]\n");
     book.write("src/lib.rs", "pub fn value() -> u32 { 2 }\n");
     // The runner passes --locked, so the project must have its lockfile.
@@ -1403,9 +1439,9 @@ fn native_nextest_follows_a_change_through_the_build_loop() {
         )
     };
     let env = [("CARGO", std::ffi::OsString::from(env!("CARGO")))];
-    let state = |book: &fixture::Book| {
+    let state = |book: &fixture::Book, expected_code| {
         let (code, stdout, stderr) = cli_with(book, &[], &env);
-        assert_eq!(code, Some(0), "{stdout}{stderr}");
+        assert_eq!(code, Some(expected_code), "{stdout}{stderr}");
         assert!(stdout.contains("runners: cargo-nextest"), "{stdout}");
         stdout
             .lines()
@@ -1415,18 +1451,28 @@ fn native_nextest_follows_a_change_through_the_build_loop() {
     };
     book.write("tests/loop.rs", &test(2));
     assert_eq!(
-        state(&book),
+        state(&book, 0),
         "    works [test]: satisfied — 1 linked test passed"
     );
     book.write("tests/loop.rs", &test(3));
     assert!(
-        state(&book).starts_with(
+        state(&book, 1).starts_with(
             "    works [test]: failed — value_is_right (loop-fixture test loop) failed"
         )
     );
+    book.write(
+        "tests/loop.rs",
+        &test(2).replace("loop_fixture::value()", "loop_fixture::missing()"),
+    );
+    let build_error = state(&book, 1);
+    assert!(
+        build_error.starts_with("    works [test]: inconclusive — cargo nextest")
+            && build_error.contains("101"),
+        "{build_error}"
+    );
     book.write("tests/loop.rs", &test(2));
     assert_eq!(
-        state(&book),
+        state(&book, 0),
         "    works [test]: satisfied — 1 linked test passed"
     );
 }
@@ -1589,6 +1635,94 @@ mod structured {
         book
     }
 
+    fn claimed_test() -> fixture::Book {
+        let book = one_test();
+        book.write(
+            "docs/roadmap.md",
+            &format!(
+                "# Work\n\n{}",
+                milestone(1, "Complete", "`A-test` · `works` — Full")
+            ),
+        );
+        book
+    }
+
+    fn assert_claimed_test(book: &fixture::Book, xml: &str, exit: &str, state: &str) {
+        let runner = recording_report(book, xml, exit);
+        let (code, result) = run(book, &[], &runner.env);
+        assert_eq!(code, 1, "nextest exit {exit}, report {xml}");
+        assert_eq!(result["complete"], true);
+        assert_eq!(result["outcome"], "claims-unsatisfied");
+        let criterion = criterion(&result, "A-test", "works");
+        assert_eq!(
+            criterion["state"], state,
+            "nextest exit {exit}, report {xml}"
+        );
+        assert_eq!(criterion["methods"][0]["state"], state);
+        assert_eq!(result["claims"][0]["milestone"], "work-1");
+        assert_eq!(result["claims"][0]["outcome"], "unsatisfied");
+        assert_eq!(result["claims"][0]["state"], state);
+    }
+
+    /// anchorbook: A-verify-runs-linked-checks#selected-run
+    /// anchorbook: A-verify-claims-evidenced#claim-failures
+    #[test]
+    fn malformed_junit_cannot_satisfy_a_completed_claim() {
+        let book = claimed_test();
+        let passed = junit(&[("fixture", "behavior", "pass")]);
+        for xml in [
+            passed.replace("</testsuite></testsuites>", ""),
+            format!("{passed}<unexpected/>"),
+            passed.replace("</testsuite>", "<testcase></wrong></testsuite>"),
+            passed.replace("testsuites", "log"),
+            passed.replace("<testcase ", "<testcase classname='second' "),
+            passed.replace(
+                "</testsuites>",
+                "<testsuite name='other'><testcase name='missing-class'/></testsuite></testsuites>",
+            ),
+            passed.replace("<testsuites>", "<testsuites tests='2'>"),
+            passed.replace("<testsuite name=", "<testsuite failures='1' name="),
+        ] {
+            assert_claimed_test(&book, &xml, "0", "inconclusive");
+        }
+        let failed = junit(&[("fixture", "behavior", "fail")]);
+        assert_claimed_test(
+            &book,
+            &failed.replace("</testsuites>", ""),
+            "100",
+            "inconclusive",
+        );
+    }
+
+    /// anchorbook: A-verify-progress-report#incomplete-runs
+    /// anchorbook: A-verify-claims-evidenced#claim-failures
+    #[test]
+    fn runner_errors_with_junit_are_inconclusive_for_a_completed_claim() {
+        let book = claimed_test();
+        let passed = junit(&[("fixture", "behavior", "pass")]);
+        let failed = junit(&[("fixture", "behavior", "fail")]);
+        for (xml, exit) in [
+            (&passed, "1"),
+            (&passed, "101"), // Build error despite a readable report.
+            (&failed, "105"), // Setup script error despite a failure entry.
+            (&passed, "TERM"),
+            (&passed, "100"), // nextest reported failed tests, JUnit reports none.
+            (&failed, "0"),
+        ] {
+            assert_claimed_test(&book, xml, exit, "inconclusive");
+        }
+    }
+
+    /// anchorbook: A-verify-runs-linked-checks#selected-run
+    /// anchorbook: A-verify-claims-evidenced#claim-failures
+    #[test]
+    fn genuine_nextest_test_failures_fail_a_completed_claim() {
+        let book = claimed_test();
+        let failed = junit(&[("fixture", "behavior", "fail")]);
+        assert_claimed_test(&book, &failed, "100", "failed");
+        assert_claimed_test(&book, &failed.replace("failure", "error"), "100", "failed");
+    }
+
     /// anchorbook: A-verify-criterion-states#state-per-method
     #[test]
     fn json_preserves_partial_evidence_and_outstanding_proof_guards() {
@@ -1674,10 +1808,7 @@ mod structured {
             ),
         );
         assert_eq!(run(&book, &[], &runner.env).0, 1);
-        book.write(
-            "runner/junit.xml",
-            &junit(&[("fixture", "behavior", "pass")]),
-        );
+        let runner = recording(&book, &[("fixture", "behavior", "pass")]);
         let before = book.snapshot();
         let (code, corrected) = run(&book, &[], &runner.env);
         assert_eq!(code, 0);

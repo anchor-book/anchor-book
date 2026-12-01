@@ -6,18 +6,22 @@
 //! profile and puts nextest's report store there, so the project's own nextest
 //! configuration is untouched. The `cargo` named by the `CARGO` environment
 //! variable is used, as Cargo itself does for subcommands, or else `cargo`.
+mod junit;
+
 use super::{FunctionId, Plan, RunnerResult, Target, TestOutcome, identity};
 use std::{
     collections::BTreeMap,
     ffi::OsString,
-    fs,
+    fs, io,
     path::{Path, PathBuf},
-    process::Command,
+    process::{Command, ExitStatus},
 };
 
 /// The nextest release this engine is tested against.
 pub const NEXTEST_VERSION: &str = "0.9.151";
 const PROFILE: &str = "anchorbook-verify";
+/// `NextestExitCode::TEST_RUN_FAILED` indicates that one or more tests failed.
+const TEST_RUN_FAILED: i32 = 100;
 
 /// nextest's binary identity for a crate target.
 fn binary_id(function: &FunctionId) -> String {
@@ -37,57 +41,19 @@ pub(super) fn filter(tests: &[&FunctionId]) -> String {
         .join(" | ")
 }
 
-/// Unescape the XML entities nextest writes in attribute values.
-fn unescape(value: &str) -> String {
-    value
-        .replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .replace("&quot;", "\"")
-        .replace("&apos;", "'")
-        .replace("&amp;", "&")
-}
-
-fn attribute(tag: &str, name: &str) -> Option<String> {
-    let start = tag.find(&format!(" {name}=\""))? + name.len() + 3;
-    let end = start + tag[start..].find('"')?;
-    Some(unescape(&tag[start..end]))
-}
-
-/// Test cases in a JUnit report, by binary identity and test name. A case with
-/// a `failure` or `error` element failed, one with `skipped` was skipped, and
-/// any other case passed. A case reported more than once is left out, so it
-/// has no evidence.
-pub(super) fn parse_junit(xml: &str) -> BTreeMap<(String, String), TestOutcome> {
-    let mut cases: BTreeMap<(String, String), Option<TestOutcome>> = BTreeMap::new();
-    for chunk in xml.split("<testcase ").skip(1) {
-        let Some((tag, after)) = chunk.split_once('>') else {
-            continue;
-        };
-        // A case's children run to its closing tag; a self-closing case has none.
-        let body = if tag.ends_with('/') {
-            ""
+fn read_report(path: &Path, status: ExitStatus) -> Result<junit::Cases, String> {
+    let Some(code @ (0 | TEST_RUN_FAILED)) = status.code() else {
+        return Err(format!("ended with {status}"));
+    };
+    let xml = fs::read_to_string(path).map_err(|error| {
+        if error.kind() == io::ErrorKind::NotFound {
+            format!("produced no report (exit {code})")
         } else {
-            after.split("</testcase>").next().unwrap_or_default()
-        };
-        let outcome = if body.contains("<failure") || body.contains("<error") {
-            TestOutcome::Failed
-        } else if body.contains("<skipped") {
-            TestOutcome::Skipped
-        } else {
-            TestOutcome::Passed
-        };
-        let tag = format!(" {tag}");
-        if let (Some(class), Some(name)) = (attribute(&tag, "classname"), attribute(&tag, "name")) {
-            cases
-                .entry((class, name))
-                .and_modify(|seen| *seen = None)
-                .or_insert(Some(outcome));
+            format!("produced an unreadable JUnit report ({error})")
         }
-    }
-    cases
-        .into_iter()
-        .filter_map(|(key, outcome)| outcome.map(|o| (key, o)))
-        .collect()
+    })?;
+    junit::parse(&xml, code == TEST_RUN_FAILED)
+        .map_err(|error| format!("produced unusable JUnit (exit {code}): {error}"))
 }
 
 /// Files whose contents define the run's inputs: the configured sources and the
@@ -204,7 +170,14 @@ fn run_packages(plan: &Plan) -> RunnerResult<TestOutcome> {
             continue;
         };
         // An earlier report must never be read as this run's.
-        let _ = fs::remove_file(&report);
+        if let Err(error) = fs::remove_file(&report)
+            && error.kind() != io::ErrorKind::NotFound
+        {
+            return RunnerResult::Unusable(format!(
+                "cannot clear the previous nextest report {}: {error}",
+                display(&report, &plan.base)
+            ));
+        }
         let log = directory.join(format!("{package}.log"));
         let mut tool_option = OsString::from("anchorbook:");
         tool_option.push(&tool);
@@ -235,17 +208,15 @@ fn run_packages(plan: &Plan) -> RunnerResult<TestOutcome> {
         let mut text = output.stdout.clone();
         text.extend(&output.stderr);
         let _ = fs::write(&log, &text);
-        let Ok(xml) = fs::read_to_string(&report) else {
-            return RunnerResult::Unusable(format!(
-                "cargo nextest for package `{package}` produced no report (exit {}); see {}",
-                output
-                    .status
-                    .code()
-                    .map_or_else(|| "by signal".to_owned(), |c| c.to_string()),
-                display(&log, &plan.base)
-            ));
+        let cases = match read_report(&report, output.status) {
+            Ok(cases) => cases,
+            Err(reason) => {
+                return RunnerResult::Unusable(format!(
+                    "cargo nextest for package `{package}` {reason}; see {}",
+                    display(&log, &plan.base)
+                ));
+            }
         };
-        let cases = parse_junit(&xml);
         for test in tests {
             if let Some(outcome) = cases.get(&(binary_id(test), test.path())) {
                 outcomes.insert(test.clone(), *outcome);
@@ -284,8 +255,6 @@ fn display(path: &Path, base: &Path) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{TestOutcome, parse_junit};
-
     #[test]
     fn paths_become_toml_strings_that_read_back_unchanged() {
         for path in ["/tmp/a b", "C:\\dir\\x", "quote\"d", "tab\tnew\nline", "é"] {
@@ -293,35 +262,5 @@ mod tests {
             let document = toml_edit::Document::parse(text.as_str()).unwrap();
             assert_eq!(document.get("dir").unwrap().as_str(), Some(path), "{text}");
         }
-    }
-
-    #[test]
-    fn junit_cases_map_to_outcomes_and_repeated_cases_have_none() {
-        let xml = r#"<testsuites><testsuite name="p::t">
-<testcase name="a::passes" classname="p::t" time="0.1"/>
-<testcase name="a::fails" classname="p::t"><failure type="test failure">boom</failure></testcase>
-<testcase name="errors" classname="p::t"><error message="x"/></testcase>
-<testcase name="skipped" classname="p"><skipped/></testcase>
-<testcase name="output" classname="p"><system-out>ok</system-out></testcase>
-<testcase name="after-closed" classname="p"/><skipped/>
-<testcase name="twice" classname="p"/>
-<testcase name="twice" classname="p"/>
-<testcase name="escaped&amp;" classname="p&lt;x&gt;"/>
-</testsuite></testsuites>"#;
-        let cases = parse_junit(xml);
-        let get =
-            |class: &str, name: &str| cases.get(&(class.to_owned(), name.to_owned())).copied();
-        assert_eq!(get("p::t", "a::passes"), Some(TestOutcome::Passed));
-        assert_eq!(get("p::t", "a::fails"), Some(TestOutcome::Failed));
-        assert_eq!(get("p::t", "errors"), Some(TestOutcome::Failed));
-        assert_eq!(get("p", "skipped"), Some(TestOutcome::Skipped));
-        assert_eq!(get("p", "output"), Some(TestOutcome::Passed));
-        assert_eq!(get("p", "twice"), None);
-        assert_eq!(get("p<x>", "escaped&"), Some(TestOutcome::Passed));
-        // A self-closing case owns no following elements.
-        assert_eq!(get("p", "after-closed"), Some(TestOutcome::Passed));
-        assert_eq!(cases.len(), 7);
-        assert!(parse_junit("").is_empty());
-        assert!(parse_junit("<testcase name=\"x\"").is_empty());
     }
 }

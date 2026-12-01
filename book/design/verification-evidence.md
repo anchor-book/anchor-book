@@ -216,6 +216,8 @@ A runner that cannot build or produces no usable report leaves its method
 | --- | --- |
 | `cargo nextest run` with a JUnit report, an exact filter for the linked tests, and ignored tests included | The linked test's report entry is present once, without `failure`, `error`, or `skipped` |
 
+Each package run needs a complete nextest JUnit document. Its suite and report totals, when present, must agree with the testcase entries. Exit `0` requires zero failed or errored testcases. Exit `100` requires at least one and preserves the outcome of each linked test, including passes in the same run. A malformed report, a disagreement with the exit status, or any other runner exit leaves the test method `inconclusive`. A Complete milestone that claims the criterion in full then makes `anchorbook verify` exit `1`.
+
 Stable `cargo test` has no machine-readable per-test output, so test runs use
 nextest. The engine maps a linked test to its report entry by Cargo's and
 nextest's naming: integration tests by their `tests/` file and function, unit
