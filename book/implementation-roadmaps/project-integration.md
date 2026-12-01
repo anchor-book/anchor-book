@@ -299,6 +299,8 @@ now explicit. Record identities, property statements, authority references, and
 milestone fragments are preserved. Proofs and fresh-agent trials were not run;
 these checks do not establish complete semantic coverage or conversational usefulness.
 
+A [trial on this Book's record grammar and checker diagnostics](https://github.com/anchor-book/anchor-book/pull/66) applied the revised “Anchors and design prose” guidance. Swapping two fields in a decision produced a diagnostic at the misplaced field. Swapping only their rows in the grammar table changed the specified order while the parser still accepted the original record.
+
 ### Completion record
 
 Pending.

@@ -19,7 +19,7 @@ working on after each change, and CI, reporting the whole Book. It complements
 
 ## Anchors
 
-> **`A-verify-criterion-states`** (draft): **Every criterion has an honest evidence state**
+> **`A-verify-criterion-states`** (draft): **A criterion is satisfied only when every required method passes in the current run**
 > Property: For every anchor criterion in the evaluated scope, and each verification method it requires, verify reports exactly one state from a closed set. A criterion is satisfied only when every required method has passing evidence from the current run. Failed, inconclusive, missing, unlinked, or unevaluated evidence never counts as satisfied, and a satisfied criterion is reported as linked tests or proofs passing, not as proof that they are sufficient.
 > Authority: `R-criterion-evidence`; `D-project-test-results-trusted`
 > - Criterion `state-per-method` [test]: Independent fixtures produce each state for test and proof methods, including criteria requiring several methods with only some satisfied; assert the per-method and per-criterion states and that only fully satisfied criteria are satisfied.

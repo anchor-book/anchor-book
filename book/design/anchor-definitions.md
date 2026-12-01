@@ -4,12 +4,9 @@ This chapter defines the record syntax, a strict line grammar.
 
 
 
-An anchor defines a property of the goal system, its authority, and verification
-criteria. Surrounding prose explains it but is not part of the definition. Agents
-search, read, and edit Book sources rather than the rendered Book, so the syntax
-puts each record's identifying facts on one line and spells every reference one
-way. The [record library and renderer](record-rendering.md) present the same
-records readably.
+An anchor names a guarantee of the goal system. The engine reads the property, its authority, and its verification criteria from the anchor record. The surrounding design specifies the syntax the parser enforces and explains why it was chosen.
+
+Agents search, read, and edit Book sources, so the syntax puts each record's identifying facts on one line and spells every reference one way. The [record library and renderer](record-rendering.md) present the same records readably.
 
 ## Anchors
 
@@ -20,7 +17,7 @@ records readably.
 > - Criterion `reference-search` [test]: For each fixture record, a search for its identifier returns its definition and exactly its authored references, and each matched line is classified correctly from its own text.
 
 > **`A-records-every-line`** (draft): **No line in a record is silently ignored**
-> Property: Each line of a record is read as its heading, a field, a continuation paragraph, a list item, a proof-scope item, or a blank quoted line. Any other line, and any missing, repeated, unknown, or misordered field, is an invalid definition reported at its source line, so a mistyped record cannot pass as valid. A criterion that requires proof carries its four scope items, each nonempty, and its exclusions name only criteria that exist.
+> Property: Each line of a record is read as its heading, a field, a continuation paragraph, a list item, a proof-scope item, or a blank quoted line. Any other line, and any missing, repeated, unknown, or misordered field, is an invalid definition reported at its source line, so a mistyped record cannot pass as valid. The [anchor](#anchor-fields), [requirement](authority-definitions.md#requirement-fields), and [decision](authority-definitions.md#decision-fields) field tables define the required order. A criterion that requires proof carries its [four scope items](#required-scope-of-a-proof-criterion), each nonempty, and its exclusions name only criteria that exist.
 > Authority: `R-readable-records`
 > - Criterion `line-accounting` [test]: Fixtures with stray, misordered, repeated, unknown, and missing lines each produce the expected located diagnostic and no inventory; the corrected fixture produces the expected record.
 > - Criterion `proof-scope` [test]: Proof criteria with a missing, empty, repeated, or misordered scope item, and exclusions naming a missing criterion of the same or another anchor, each produce a located invalid-definition diagnostic and no inventory; a criterion without proof that carries scope items is also invalid.

@@ -21,15 +21,9 @@ requirements and choices from assumptions or proposals. Raise new or disputed
 constraints and tradeoffs before treating them as agreed; retain existing
 agreements without asking for the same approval again.
 
-Select anchors for key correctness guarantees: properties whose violation would
-materially break the system's intended behavior, invalidate its results, corrupt
-or lose user work, or cross an important trust or ownership boundary. Explain why
-each matters and surface uncertain importance or scope for engineer judgment.
-Testability alone is not a reason to create an anchor. Routine behavior,
-implementation details, and quality checks can remain in design and tests without
-anchors; subjective goals remain design judgments. Group related obligations
-under a coherent property, with criteria covering its independently necessary
-parts, rather than creating an anchor for every test, edge case, or chapter.
+Choose anchors for guarantees whose violation would materially break intended behavior, invalidate results, corrupt or lose user work, or cross a trust or ownership boundary. Explain the consequence and discuss uncertain scope or importance with the engineer. If the engineer requires a particular mechanism, record the decision and state its verifiable consequence in the anchor. For example, name the operation that must use a chosen library.
+
+Routine behavior, implementation details, and quality checks can have tests without their own anchors. Keep subjective goals in design review. Group related obligations as [criteria of one anchor](#anchors-and-design-prose).
 
 For each key guarantee, identify its owning anchor or propose missing coverage
 with authority and executable criteria. Examine chapters that already have
