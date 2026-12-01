@@ -132,15 +132,23 @@ pub(super) fn code_paths(
 
 pub(super) type FileHashes = BTreeMap<PathBuf, String>;
 
-fn collect(path: &Path, files: &mut BTreeSet<PathBuf>) -> io::Result<()> {
+fn unreadable(path: &Path, base: &Path, error: io::Error) -> String {
+    format!(
+        "cannot read verification input `{}`: {error}",
+        path.strip_prefix(base).unwrap_or(path).display()
+    )
+}
+
+fn collect(path: &Path, base: &Path, files: &mut BTreeSet<PathBuf>) -> Result<(), String> {
+    let at_path = |error| unreadable(path, base, error);
     let metadata = match fs::metadata(path) {
         Ok(metadata) => metadata,
         Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
-        Err(error) => return Err(error),
+        Err(error) => return Err(at_path(error)),
     };
     if metadata.is_dir() {
-        for entry in fs::read_dir(path)? {
-            collect(&entry?.path(), files)?;
+        for entry in fs::read_dir(path).map_err(at_path)? {
+            collect(&entry.map_err(at_path)?.path(), base, files)?;
         }
     } else if metadata.is_file() {
         files.insert(path.to_owned());
@@ -153,19 +161,13 @@ fn read_files(
     base: &Path,
     mut record: impl FnMut(&Path, &[u8]),
 ) -> Result<FileHashes, String> {
-    let unreadable = |path: &Path, error| {
-        format!(
-            "cannot read verification input `{}`: {error}",
-            path.strip_prefix(base).unwrap_or(path).display()
-        )
-    };
     let mut all = BTreeSet::new();
     for path in paths {
-        collect(path, &mut all).map_err(|e| unreadable(path, e))?;
+        collect(path, base, &mut all)?;
     }
     let mut hashes = FileHashes::new();
     for file in all {
-        let contents = fs::read(&file).map_err(|e| unreadable(&file, e))?;
+        let contents = fs::read(&file).map_err(|e| unreadable(&file, base, e))?;
         record(&file, &contents);
         hashes.insert(file, fnv1a(&contents));
     }

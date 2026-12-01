@@ -1180,6 +1180,7 @@ if [ "$MODE" = unbuildable ]; then exit 101; fi
 if [ "$MODE" = no-report ]; then exit 0; fi
 cp "$JUNIT" "$store/anchorbook-verify/junit.xml" || exit 1
 if [ "$EDIT_AT" = during ]; then cp "$REPLACEMENT" "$EDIT_FILE" || exit 1; fi
+if [ "$MODE" = unreadable-input ]; then ln -s "$EDIT_FILE" "$EDIT_FILE" || exit 1; fi
 if [ "$RUN_EXIT" = TERM ]; then kill -TERM "$$"; fi
 exit "$RUN_EXIT"
 "#;
@@ -1726,6 +1727,28 @@ mod structured {
         assert_eq!(criterion(&result, "A-test", "works")["state"], "satisfied");
         assert_eq!(result["claims"][0]["milestone"], "work-1");
         assert_eq!(result["claims"][0]["outcome"], "satisfied");
+    }
+
+    /// anchorbook: A-verify-runs-linked-checks#selected-run
+    /// anchorbook: A-verify-claims-evidenced#claim-failures
+    #[test]
+    fn nextest_names_an_unreadable_input_and_rejects_the_pass() {
+        let book = claimed_test();
+        let mut runner = recording(&book, &[("fixture", "behavior", "pass")]);
+        // A self-referential link reliably makes metadata fail, even when run as root.
+        runner.env.extend([
+            ("MODE", "unreadable-input".into()),
+            ("EDIT_FILE", book.path("src/unreadable.rs").into()),
+        ]);
+        let (code, result) = run(&book, &[], &runner.env);
+        assert_unsatisfied_claim(code, &result, "inconclusive");
+        let reason = criterion(&result, "A-test", "works")["methods"][0]["reason"]
+            .as_str()
+            .unwrap();
+        assert!(
+            reason.contains("cannot read verification input `src/unreadable.rs`"),
+            "{reason}"
+        );
     }
 
     /// anchorbook: A-verify-runs-linked-checks#selected-run
