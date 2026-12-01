@@ -2,9 +2,10 @@ name: Mutation testing
 
 # Run on every PR so a required check is never absent due to a path filter.
 # PRs and main pushes without mutation inputs pass without a campaign.
-# A PR mutates only the lines it changes; descriptive manifest metadata is ignored.
-# Build-affecting manifest values, mutation machinery, and toolchain changes run
-# the full campaign, as do relevant main pushes and all manual runs.
+# A PR mutates only the source, contract, and test lines it changes, even when
+# build inputs or mutation settings also change. Main pushes with mutation inputs
+# changed run the full campaign, as do all manual runs; a survivor found there
+# fails that run and is corrected in a follow-up change.
 # Every campaign is split into four shards that together test each mutation once;
 # the "Mutation tests" job, the required check, passes only when every shard does.
 on:
@@ -51,6 +52,9 @@ jobs:
     if: needs.scope.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    env:
+      # Four workers share the runner while each runs the full test suite.
+      CARGO_MUTANTS_MINIMUM_TEST_TIMEOUT: "60"
     strategy:
       fail-fast: false
       matrix:

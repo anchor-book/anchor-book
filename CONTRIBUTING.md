@@ -393,6 +393,8 @@ verification rejects them and tests can only time out; see the local authority
 proof section. No engine files are excluded, and mutations that remove flags
 remain in scope.
 
+CI sets `CARGO_MUTANTS_MINIMUM_TEST_TIMEOUT=60` because four mutation workers share each runner. This gives the complete test suite for each mutant at least 60 seconds to finish. Set the same variable to reproduce that budget locally.
+
 For a bounded local run, select the affected file or capability. For example:
 
 ```sh
@@ -407,7 +409,7 @@ not every possible defect. Rust or test changes invalidate affected earlier resu
 
 Choose local mutation runs for affected ordinary Rust behavior, including parsing, conversion, and error propagation. For the verified validator, run the proof as well as tests and mutations. Specification changes also need review against the anchor; a passing weaker claim is not equivalent assurance. Book or workflow-only changes need their relevant checks, not a new local mutation campaign on unchanged engine logic.
 
-The GitHub mutation workflow reports on every PR and main push. A PR changing `src/`, `contract/`, or `tests/` mutates changed lines with `--in-diff`. Changes to lockfiles, build scripts, the toolchain, `.cargo/`, mutation selection or its caller, build-affecting Cargo manifest values, `verification/`, or Rust files outside `src/` and `tests/` run the full campaign. The [mutation design](book/design/rust-engine.md#mutation-testing) defines the descriptive `[package]` fields ignored during semantic TOML comparison; this never suppresses accompanying code changes. PRs and main pushes without mutation inputs pass with a campaign-skipped notice. Main pushes with relevant changes and every manual dispatch run the full campaign. A survivor found there is corrected in a follow-up change.
+The GitHub mutation workflow reports on every PR and main push. A PR changing `src/`, `contract/`, or `tests/` mutates only those changed lines with `--in-diff`; PRs never run the full campaign. On a main push, changes to those trees, lockfiles, build scripts, the toolchain, `.cargo/`, mutation selection or its caller, build-affecting Cargo manifest values, `verification/`, or Rust files outside `src/` and `tests/` run the full campaign. The [mutation design](book/design/rust-engine.md#mutation-testing) defines the descriptive `[package]` fields ignored during semantic TOML comparison; this never suppresses accompanying code changes. PRs without changed source, contract, or test lines, and main pushes without mutation inputs, pass with a campaign-skipped notice. Main pushes with relevant changes and every manual dispatch run the full campaign. A survivor found there fails that run and is corrected in a follow-up change. To check a risky settings change before merge, dispatch the workflow manually on its branch.
 
 Both expensive workflows compare a PR merge commit with its first parent, or the selected main validation revision with `github.event.before` for a push. They fetch history so multi-commit pushes cannot hide an earlier code change behind a final documentation commit. Initial pushes without a baseline and manual runs use full scope; invalid comparisons fail the check. `.github/scripts/ci_scope.py` owns event selection and proof scope, using the semantic manifest comparison in `mutation_scope.py`. Run their Git-fixture regressions with Python 3.11 or newer: `python3 -B -m unittest discover -s .github/scripts -p 'test_*scope.py'`. Engine, Book, and package checks remain separate.
 
@@ -445,14 +447,14 @@ The **Protect main** repository ruleset enforces these checks. Changes reach
 current with `main`: **Engine checks / Rust 1.88.0**, **Engine checks / Rust
 stable**, **Build mdBook**, **Installed engine**, **Authority proof**, and
 **Mutation tests**. No approving review is required, force-pushes to and deletion
-of `main` are blocked, and the ruleset has no bypass list. **Publish Book** is not
+of `main` are blocked. Repository administrators may bypass the ruleset only when merging a pull request; direct pushes remain blocked for everyone. Use the bypass deliberately, for example when a required campaign is not relevant to the change, and record the reason on the pull request. **Publish Book** is not
 required; it runs only after a push to `main`. When adding or renaming a required
 job, add its check name to the ruleset after it has run on a pull request, so
 existing pull requests are not blocked waiting for a check they never run.
 
 Agents make corrections locally and run relevant ordinary tests. GitHub runs
-the full mutation campaign on the PR; inspect that result before declaring
-readiness. Use local mutation reruns only for an explicitly agreed bounded scope. Fix test gaps with assertions derived from the Book;
+the changed-line mutation campaign on the PR; inspect that result before declaring
+readiness. Agents never use the administrator bypass. Use local mutation reruns only for an explicitly agreed bounded scope. Fix test gaps with assertions derived from the Book;
 correct implementation when the investigation reveals a behavior defect. Do not
 assume every survivor means production code is wrong. Preserve the original finding
 and record how the correction addresses it. After an authorized push, inspect the
