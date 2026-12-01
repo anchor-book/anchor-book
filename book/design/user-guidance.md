@@ -67,12 +67,7 @@ flowchart LR
     class roadmap,build guide-build
 ```
 
-This diagram shows dependencies, not an authoring order. Design discussions can
-reveal requirements, choices, or missing anchors, and all can evolve together.
-Requirements state required outcomes; decisions record choices; anchors cite the
-applicable authority. Routine testable details need no anchor. Research and design
-milestones may help establish missing knowledge, and assigned prototypes may use
-draft designs under the project's phase rules.
+This diagram shows dependencies, not an authoring order. Design discussions can reveal requirements, choices, or missing anchors, and all can evolve together. Requirements state required outcomes; decisions record choices; anchors cite the applicable authority. Routine testable details need no anchor. Research and design milestones may help establish missing knowledge, and assigned prototypes may explore proposed designs under the project's phase rules.
 
 A single conversation can move between these activities. If you have already
 agreed on the design and assigned work, the agent proceeds without repeating the
@@ -117,17 +112,9 @@ uses source behavior as research, and writes the target design before proposing
 implementation milestones. You choose the compatibility and completion boundaries;
 source code does not automatically define the target's requirements.
 
-**An existing Book.** Ask for orientation or name the capability you want to work
-on. If design is missing, ask: “Find the important design choices that are only in
-roadmaps and propose their proper homes.” The agent preserves accepted decisions,
-work identities, and evidence while surfacing missing design and unresolved choices.
-There is no need to restart the project to repair its Book.
+**An existing Book.** Ask for orientation or name the capability you want to work on. If design is missing, ask: “Find the important design choices that are only in roadmaps and propose their proper homes.” The agent preserves recorded decisions, work identities, and evidence while surfacing missing design and unresolved choices. There is no need to restart the project to repair its Book.
 
-The phase adjusts the loop. Prototyping permits assigned experiments with draft
-designs; Building requires accepted governing design for implementation; Port adds
-source research and explicit compatibility choices. Complete records a finished
-scope and its evidence. You direct phase changes. Creating documentation is a
-kind of work, not a separate phase, and a completed milestone need not end a phase.
+The phase adjusts the loop. Prototyping permits assigned experiments with proposed designs. Building implements the governing design in the Book. Port adds source research and explicit compatibility choices. Complete records a finished scope and its evidence. You direct phase changes. Creating documentation is a kind of work, not a separate phase, and a completed milestone need not end a phase.
 
 ## Get useful guidance in the conversation
 

@@ -22,7 +22,7 @@
 //! builds no inventory when any exists. Ordinary builds run these same bodies;
 //! Verus erases only the specifications and proofs.
 //!
-//! Candidates: each carries an optional identity, kind, acceptance status,
+//! Candidates: each carries an optional identity, kind,
 //! references, and `decoded`, which records whether schema decoding produced a
 //! record. `decoded` is neither a validation result nor a precondition that
 //! relationships are valid. Undecodable candidates keep any recoverable identity
@@ -31,7 +31,7 @@
 //! Specification: `reference_satisfies_authority_rules` combines
 //! `reference_is_not_repeated` (no duplicate within one record),
 //! `resolves_uniquely_to` (identity and uniqueness across all candidates), and
-//! `target_is_suitable_authority` (decoded, declared kind, compatible status).
+//! `target_is_suitable_authority` (decoded, declared kind).
 //! `record_satisfies_authority_rules` adds required authority, and
 //! `records_satisfy_authority_rules` quantifies over a prefix of the collection;
 //! loop invariants connect each processed prefix to the complete collection.
@@ -74,8 +74,6 @@ pub(super) struct Candidate {
     // Schema decoding produced a record. Its authority relationships are unchecked.
     pub decoded: bool,
     pub kind: Kind,
-    // Authored design acceptance, not implementation or verification status.
-    pub design_accepted: bool,
     pub references: Vec<Reference>,
 }
 
@@ -88,7 +86,6 @@ pub(super) enum Failure {
     InvalidTarget,
     AmbiguousTarget,
     WrongTargetKind,
-    IncompatibleStatus,
 }
 
 #[cfg_attr(anchorbook_verification, verus_verify)]
@@ -147,14 +144,13 @@ pub(super) open spec fn resolves_uniquely_to(
         && identified_by(candidates[other_index], id) ==> other_index == target_index)
 }
 
-// "Suitable authority": decoded, of the declared kind, and accepted if required.
+// A suitable authority is decoded and has the declared kind.
 // Resolution above establishes identity; this predicate establishes suitability.
 pub(super) open spec fn target_is_suitable_authority(
-    source_record: Candidate, reference: Reference, target_record: Candidate,
+    reference: Reference, target_record: Candidate,
 ) -> bool {
     &&& target_record.decoded
     &&& kind_matches(target_record.kind, reference.kind)
-    &&& (!source_record.design_accepted || target_record.design_accepted)
 }
 
 // A reference must be distinct and resolve to one suitable authority.
@@ -166,7 +162,7 @@ pub(super) open spec fn reference_satisfies_authority_rules(
     &&& reference_is_not_repeated(record, reference_index)
     &&& (exists|target_index: int| #![auto]
         resolves_uniquely_to(candidates, reference.id@, target_index)
-        && target_is_suitable_authority(record, reference, candidates[target_index]))
+        && target_is_suitable_authority(reference, candidates[target_index]))
 }
 
 pub(super) open spec fn record_satisfies_authority_rules(
@@ -363,8 +359,6 @@ fn validate_reference(
                 Some(Failure::InvalidTarget)
             } else if !matches_target_kind(target_record.kind, reference.kind) {
                 Some(Failure::WrongTargetKind)
-            } else if record.design_accepted && !target_record.design_accepted {
-                Some(Failure::IncompatibleStatus)
             } else {
                 None
             }
@@ -454,17 +448,11 @@ mod tests {
         validate_authorities,
     };
 
-    fn record(
-        id: &str,
-        kind: Kind,
-        design_accepted: bool,
-        references: &[(&str, TargetKind)],
-    ) -> Candidate {
+    fn record(id: &str, kind: Kind, references: &[(&str, TargetKind)]) -> Candidate {
         Candidate {
             id: Some(id.to_owned()),
             decoded: true,
             kind,
-            design_accepted,
             references: references
                 .iter()
                 .map(|(id, kind)| Reference {
@@ -483,7 +471,7 @@ mod tests {
     }
 
     #[test]
-    fn validates_authority_presence_and_all_acceptance_states() {
+    fn validates_authority_presence_for_each_kind() {
         assert!(validate_authorities(&[]).is_empty());
         for kind in [Kind::Requirement, Kind::Decision, Kind::Anchor] {
             assert_eq!(
@@ -492,7 +480,7 @@ mod tests {
             );
             assert!(has_required_authority(kind == Kind::Anchor, 1));
             assert!(has_required_authority(kind == Kind::Anchor, usize::MAX));
-            let actual = failures(vec![record("source", kind, true, &[])]);
+            let actual = failures(vec![record("source", kind, &[])]);
             let expected = if kind == Kind::Anchor {
                 vec![(0, None, Failure::MissingAuthority)]
             } else {
@@ -500,26 +488,16 @@ mod tests {
             };
             assert_eq!(actual, expected);
         }
-        for source_accepted in [false, true] {
-            for target_accepted in [false, true] {
-                for source_kind in [Kind::Anchor, Kind::Decision] {
-                    let actual = failures(vec![
-                        record(
-                            "source",
-                            source_kind,
-                            source_accepted,
-                            &[("target", TargetKind::Requirement)],
-                        ),
-                        record("target", Kind::Requirement, target_accepted, &[]),
-                    ]);
-                    let expected = if source_accepted && !target_accepted {
-                        vec![(0, Some(0), Failure::IncompatibleStatus)]
-                    } else {
-                        vec![]
-                    };
-                    assert_eq!(actual, expected);
-                }
-            }
+        for source_kind in [Kind::Anchor, Kind::Decision] {
+            let input = vec![
+                record(
+                    "source",
+                    source_kind,
+                    &[("target", TargetKind::Requirement)],
+                ),
+                record("target", Kind::Requirement, &[]),
+            ];
+            assert!(failures(input).is_empty());
         }
     }
 
@@ -529,7 +507,6 @@ mod tests {
             record(
                 "source",
                 Kind::Anchor,
-                false,
                 &[("target", TargetKind::Requirement)],
             )
         };
@@ -537,13 +514,13 @@ mod tests {
             failures(vec![source()]),
             [(0, Some(0), Failure::MissingTarget)]
         );
-        let mut invalid = record("target", Kind::Requirement, true, &[]);
+        let mut invalid = record("target", Kind::Requirement, &[]);
         invalid.decoded = false;
         assert_eq!(
             failures(vec![source(), invalid]),
             [(0, Some(0), Failure::InvalidTarget)]
         );
-        let mut unknown = record("unused", Kind::Requirement, false, &[]);
+        let mut unknown = record("unused", Kind::Requirement, &[]);
         unknown.decoded = false;
         unknown.id = None;
         assert_eq!(
@@ -551,18 +528,18 @@ mod tests {
             [(0, Some(0), Failure::InvalidTarget)]
         );
         // Invalid candidates still contribute to identity ambiguity.
-        let mut invalid = record("target", Kind::Decision, false, &[]);
+        let mut invalid = record("target", Kind::Decision, &[]);
         invalid.decoded = false;
         assert_eq!(
             failures(vec![
                 source(),
                 invalid,
-                record("target", Kind::Requirement, true, &[])
+                record("target", Kind::Requirement, &[])
             ]),
             [(0, Some(0), Failure::AmbiguousTarget)]
         );
         assert_eq!(
-            failures(vec![source(), record("target", Kind::Decision, true, &[])]),
+            failures(vec![source(), record("target", Kind::Decision, &[])]),
             [(0, Some(0), Failure::WrongTargetKind)]
         );
     }
@@ -573,7 +550,6 @@ mod tests {
             record(
                 "anchor",
                 Kind::Anchor,
-                true,
                 &[
                     ("decision", TargetKind::Decision),
                     ("requirement", TargetKind::Requirement),
@@ -581,12 +557,11 @@ mod tests {
                     ("absent", TargetKind::Requirement),
                 ],
             ),
-            record("decision", Kind::Decision, true, &[]),
-            record("requirement", Kind::Requirement, true, &[]),
+            record("decision", Kind::Decision, &[]),
+            record("requirement", Kind::Requirement, &[]),
             record(
                 "uncited",
                 Kind::Decision,
-                false,
                 &[("absent", TargetKind::Requirement)],
             ),
         ];
@@ -606,11 +581,10 @@ mod tests {
             record(
                 "anchor",
                 Kind::Anchor,
-                false,
                 &[("target-é", TargetKind::Requirement)],
             ),
-            record("target-e", Kind::Requirement, true, &[]),
-            record("target-é", Kind::Requirement, true, &[]),
+            record("target-e", Kind::Requirement, &[]),
+            record("target-é", Kind::Requirement, &[]),
         ];
         assert!(validate_authorities(&input).is_empty());
     }

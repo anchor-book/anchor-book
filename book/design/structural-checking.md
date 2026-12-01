@@ -12,13 +12,13 @@ passes. The agent performs those edits; the checker remains read-only.
 
 ## Anchors
 
-> **`A-check-observation-only`** (accepted): **Checking preserves the Book for deliberate repair**
+> **`A-check-observation-only`**: **Checking preserves the Book for deliberate repair**
 > Property: Engineers and agents can inspect a Book's format without changing the project or triggering its tools. Passing, failing, and incomplete checks leave project content and directory entries unchanged. Checking does not render, fetch dependencies, or execute subprocesses, preprocessors, tests, or verifiers. Repairs remain separate actions so the engineer or agent controls what changes.
 > Authority: `R-observation-only`; `D-separate-check-and-repair`
 > - Criterion `file-preservation` [test]: Compare project file contents and directory entries before and after passing, failing, and incomplete library and CLI checks, including missing source and output; they remain unchanged.
 > - Criterion `no-execution` [test]: Use fixtures with configured execution traps and run with subprocess and network activity denied or observed; checking neither attempts those operations nor requires generated Book output.
 
-> **`A-check-navigation-conformance`** (accepted): **Navigation findings guide repairs to the configured Book format**
+> **`A-check-navigation-conformance`**: **Navigation findings guide repairs to the configured Book format**
 > Property: The checker identifies where the Book's chapters and required sections differ from its configured structure, and reports the location and expected structure so an engineer or agent can correct the format and recheck. Navigation passes only when the source, chapter targets, and required sections satisfy all defined navigation rules. Unreadable, malformed, or unsupported navigation prevents a pass and is reported as incomplete evaluation, not as an empty valid Book.
 > Authority: `R-repair-feedback`; `R-configured-structure`; `D-mdbook-structure`
 > - Criterion `chapter-inventory` [test]: Use independently specified fixtures for missing source or SUMMARY.md and missing, non-file, or escaping chapter targets at numbered, unnumbered, and nested locations. Assert findings identify the affected location and expected structure, with dependent checks blocked when prerequisites are absent. Correct each seeded defect and recheck; valid navigation passes.
@@ -27,7 +27,7 @@ passes. The agent performs those edits; the checker remains read-only.
 > - Criterion `grammar-boundary` [test]: Against the documented supported mdBook grammar and version, test valid numbered, unnumbered, and nested navigation, part headings, separators, and targetless drafts outside required roles. Classify external links without fetching them. Malformed, unreadable, or unsupported navigation produces a located incomplete result identifying the input problem and blocked checks, never an empty successful inventory.
 > - Criterion `mdbook-compatibility` [test]: Against mdBook 0.5.4, assert ordered lists, HTML and images in link labels, and ignored prose or code receive the same parsed chapter hierarchy, with links mdBook drops reported as structural findings. Such parseable input must not become an unsupported-input failure; malformed input remains incomplete.
 
-> **`A-check-renderer-alignment`** (accepted): **The checked Book and rendered Book use the intended layout**
+> **`A-check-renderer-alignment`**: **The checked Book and rendered Book use the intended layout**
 > Property: The checker detects when mdBook's file-based source or output settings differ from the intended Anchor Book layout, so an engineer or agent can align them before rendering. Findings identify the differing settings and expected locations without changing either configuration. Equivalent resolved locations, including mdBook defaults, agree even when spelled differently. This guarantee covers the configured book.toml, not environment or command-line overrides.
 > Authority: `R-repair-feedback`; `R-configured-structure`; `D-mdbook-structure`
 > - Criterion `resolved-comparison` [test]: Check matching, mismatching, defaulted, and equivalently spelled source/output paths against independent expected locations, including a book.toml in a subdirectory of the configuration directory. Drift findings identify the relevant settings and expected locations; aligning those settings makes the check pass without the checker editing either file.

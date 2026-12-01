@@ -17,11 +17,11 @@ mod fixture;
 
 const RECORDS: &str = r#"# Design
 
-> **`R-fixture`** (draft): **Fixture requirement**
+> **`R-fixture`**: **Fixture requirement**
 > Statement: Fixture.
 > Source: Fixture.
 
-> **`A-fixture-anchor`** (draft): **Fixture anchor**
+> **`A-fixture-anchor`**: **Fixture anchor**
 > Property: Fixture.
 > Authority: `R-fixture`
 > - Criterion `first` [test]: First.

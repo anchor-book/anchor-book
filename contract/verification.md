@@ -32,12 +32,7 @@ Rerun verification after the split: the covered criteria may pass, but the ancho
 must remain partial or unsatisfied until every remaining criterion passes. Passing
 links alone cannot reveal an obligation omitted from the Book.
 
-An anchor requires formal verification if at least one of its criteria lists
-`"proof"`. Each such criterion requires proof of its stated scope. If all criteria
-have valid method lists and none lists proof, formal verification is not required
-for that anchor revision. Missing or invalid declarations are unresolved input,
-not permission to omit verification. Do not infer requirements from existing proof
-files or design-acceptance status.
+An anchor requires formal verification if at least one of its criteria lists `"proof"`. Each such criterion requires proof of its stated scope. If all criteria have valid method lists and none lists proof, formal verification is not required for that anchor revision. Missing or invalid declarations are unresolved input, not permission to omit verification. Read proof requirements from the criterion itself.
 
 Agree on methods while designing criteria, considering failure consequences,
 input/state complexity, specification precision, the production-code boundary,

@@ -27,10 +27,10 @@ fn book() -> fixture::Book {
 
 fn book_with_anchors(anchors: &[&str]) -> fixture::Book {
     let b = fixture::Book::new();
-    b.write("docs/authority.md", "# Authority\n\n> **`R-goal`** (draft): **Goal**\n> Statement: A verified function respects its contract.\n> Source: Independent fixture.\n");
+    b.write("docs/authority.md", "# Authority\n\n> **`R-goal`**: **Goal**\n> Statement: A verified function respects its contract.\n> Source: Independent fixture.\n");
     let mut design = "# Design\n\n".to_string();
     for id in anchors {
-        design.push_str(&format!("> **`{id}`** (draft): **A verified function**\n> Property: It respects its contract.\n> Authority: `R-goal`\n> - Criterion `formal` [proof]: The function respects its contract.\n>   - Domain: All inputs.\n>   - Boundary: The function.\n>   - Assumptions: Supported tools.\n>   - Exclusions: None.\n\n"));
+        design.push_str(&format!("> **`{id}`**: **A verified function**\n> Property: It respects its contract.\n> Authority: `R-goal`\n> - Criterion `formal` [proof]: The function respects its contract.\n>   - Domain: All inputs.\n>   - Boundary: The function.\n>   - Assumptions: Supported tools.\n>   - Exclusions: None.\n\n"));
     }
     b.write("docs/design.md", &design);
     b.write("src/lib.rs", LIB);

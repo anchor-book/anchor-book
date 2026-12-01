@@ -9,7 +9,7 @@ crate without imposing its verifier on dependents. The engine is one such crate:
 its [authority validator](rust-engine.md#authority-proof) is verified, and projects
 that verify their own code must be able to depend on the engine.
 
-> **`A-package-verified-bodies`** (draft): **Verification and consumer builds use the same executable source**
+> **`A-package-verified-bodies`**: **Verification and consumer builds use the same executable source**
 > Property: The repository-only verification configuration gates specifications, proof blocks, and Verus imports, not executable code. Consumers compile the executable source whose contracts were verified. A package used as verification evidence contains that same executable source; a source change requires fresh correspondence and verification evidence. This correspondence does not remove trust in the compiler, verifier, or dependency contracts.
 > Authority: `R-proofs-establish-criteria`; `D-isolate-engine-verification`
 > - Criterion `feature-boundary` [test]: An executable source audit establishes that private verification configuration gates only permitted ghost material, leaving the same executable declarations and bodies for consumers. It rejects seeded conditional executable changes, including uses of implicit Verus configuration flags.

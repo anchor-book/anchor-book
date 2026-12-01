@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Book records are part of the agreed design. Write headings as ``> **`A-example`**: **Title**``. Upgrade the engine before removing the old `(draft)` or `(accepted)` markers. Both are read as ordinary Book records, including when cited as authority. Keep proposals under review in the Book pull request. Version 1 verification JSON retains `status: "accepted"` for existing consumers. Criterion evidence and milestone progress keep their own states.
+
 ## [0.1.1](https://github.com/anchor-book/anchor-book/compare/v0.1.0...v0.1.1) - 2026-12-01
 
 ### Added

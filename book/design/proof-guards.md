@@ -29,12 +29,7 @@ stage starts. The [execution diagram](#execution-sequence)
 shows the additional Verus calls. A sensitivity run checks a deliberately changed
 copy; the project's source files, contracts, and proofs stay unchanged.
 
-For example, the authority validator can pass its original proof. Sensitivity
-then changes its accepted-status check to always pass in a disposable copy and
-asks Verus to verify that copy. Rejection by the relevant contract shows that the
-proof detects this defect; a surviving change needs the
-[survivor classification](verification-evidence.md#proof-guards). The first
-passing run alone supplies no sensitivity result.
+For example, the authority validator can pass its original proof. Sensitivity then changes the validator in a disposable copy to allow an anchor with no authority and asks Verus to verify that copy. Rejection by the relevant contract shows that the proof detects this defect; a surviving change needs the [survivor classification](verification-evidence.md#proof-guards). The first passing run alone supplies no sensitivity result.
 
 Specification review belongs to development. It does not supply a guard result;
 current complete executable evidence is the basis for satisfaction. Code or

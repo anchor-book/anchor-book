@@ -1,5 +1,5 @@
 use super::links;
-use crate::records::{Record, RecordData, RecordInventory, RecordKind, Status};
+use crate::records::{Record, RecordData, RecordInventory, RecordKind};
 use pulldown_cmark::{Event, LinkType, Options, Parser, Tag, TagEnd};
 use std::{collections::BTreeMap, fmt::Write, path::Path};
 
@@ -150,10 +150,6 @@ pub(super) fn record(
         RecordKind::Requirement => "Requirement",
         RecordKind::Decision => "Decision",
     };
-    let status = match record.status() {
-        Status::Draft => "Draft",
-        Status::Accepted => "Accepted",
-    };
     let mut out = format!(
         "\n<section class=\"ab-record ab-{}\" id=\"{}\" aria-label=\"{}\">\n",
         kind.to_lowercase(),
@@ -169,14 +165,14 @@ pub(super) fn record(
     if record.kind() == RecordKind::Anchor {
         writeln!(
             out,
-            "<details class=\"ab-details ab-anchor-details\"><summary><h3><span class=\"ab-record-meta\"><span>{kind}</span><span class=\"ab-status\">{status}</span></span><span class=\"ab-anchor-title\">{}</span>{permalink}</h3></summary>",
+            "<details class=\"ab-details ab-anchor-details\"><summary><h3><span class=\"ab-record-meta\">{kind}</span><span class=\"ab-anchor-title\">{}</span>{permalink}</h3></summary>",
             escape(record.title())
         )
         .expect("writing to String");
     } else {
         writeln!(
             out,
-            "<header class=\"ab-record-header\"><div class=\"ab-record-meta\"><span>{kind}</span><span class=\"ab-status\">{status}</span></div><h3>{}</h3>{permalink}</header>",
+            "<header class=\"ab-record-header\"><div class=\"ab-record-meta\">{kind}</div><h3>{}</h3>{permalink}</header>",
             escape(record.title())
         )
         .expect("writing to String");

@@ -2,31 +2,28 @@
 
 
 
-Anchors, requirements, and decisions stay in their canonical
-[record syntax](anchor-definitions.md#record-syntax) in the source. In the rendered Book, they become readable sections with permalinks,
-status labels, authority links, and derived backlinks. Schema examples remain
-literal code examples. Rendering does not establish implementation or verification.
+Anchors, requirements, and decisions use the [record syntax](anchor-definitions.md#record-syntax). The rendered Book presents them as sections with permalinks, authority links, and derived backlinks. Schema examples remain literal code examples. Rendering does not establish implementation or verification.
 
 ## Anchors
 
-> **`A-render-records-in-context`** (draft): **Structured records become readable linked content**
-> Property: The rendered Book presents each authored anchor, requirement, and decision in its chapter with its complete statement, identity, acceptance status, and the supporting fields defined for its kind. Authority links and derived backlinks resolve to the corresponding record. Literal schema examples remain code. Rendering preserves source files and does not imply implementation or verification.
+> **`A-render-records-in-context`**: **Structured records become readable linked content**
+> Property: The rendered Book presents each authored anchor, requirement, and decision in its chapter with its complete statement, identity, and the supporting fields defined for its kind. Authority links and derived backlinks resolve to the corresponding record. Literal schema examples remain code. Rendering preserves source files and does not imply implementation or verification.
 > Authority: `R-readable-records`; `D-shared-record-rendering`
-> - Criterion `record-presentation` [test]: Compare the authored inventory and fields with generated records; every definition appears once per chapter, all fields are accessible, and nested examples remain literal. Anchors begin collapsed, with title, identity, and status visible and a heading control for expansion.
-> - Criterion `browser-presentation` [test]: Browser assertions check heading-control expansion, keyboard focus and activation, visible title/identity/status, no clipping in light/dark and narrow layouts, and expanded fields in print output.
+> - Criterion `record-presentation` [test]: Compare the authored inventory and fields with generated records. Every definition appears once per chapter, all fields are accessible, and nested examples remain literal. Anchors begin collapsed, with title and identity visible in the heading control.
+> - Criterion `browser-presentation` [test]: Browser assertions check heading-control expansion, keyboard focus and activation, visible title and identity, no clipping in light/dark and narrow layouts, and expanded fields in print output.
 > - Criterion `relationship-navigation` [test]: Through the actual adapter, exercise direct links and derived backlinks across nested chapter routes; fragments identify the intended record.
 > - Criterion `site-prefix-navigation` [test]: Serve an independently specified rendered fixture at localhost and under a project site prefix; follow direct record links and derived backlinks and assert each reaches the intended chapter and record.
 > - Criterion `print-navigation` [test]: In the combined print view, follow direct record links and derived backlinks and assert each fragment identifies the intended record within that view.
 > - Criterion `preservation-and-escaping` [test]: Compare source files before and after preprocessing and Book builds; they are unchanged. Fixtures containing HTML/script-like field text render it inertly, and unrelated prose and diagrams are preserved.
 > - Criterion `inline-text` [test]: Through the actual adapter, fixture fields with code spans, emphasis, strong emphasis, and relative and external links render formatted, with chapter links resolved; code-spanned identifiers of records in the inventory link to those records, and unknown ones stay code; other Markdown and raw HTML render as literal text.
 
-> **`A-render-validated-records`** (draft): **Rendering uses one validated record inventory**
+> **`A-render-validated-records`**: **Rendering uses one validated record inventory**
 > Property: The library parses the canonical record formats and resolves typed authority relationships before the mdBook adapter emits transformed Book JSON. Invalid definitions or relationships fail preprocessing with located diagnostics; they cannot be skipped to produce a successful partial Book. Rendering and reference validation use the same record identities and model.
 > Authority: `R-readable-records`; `D-shared-record-rendering`
-> - Criterion `invalid-inventory` [test]: Independent fixtures cover malformed record lines, missing and unknown fields, duplicate IDs across kinds, dangling/wrong-kind/repeated references, and accepted records citing drafts; each fails with the expected located diagnostic.
+> - Criterion `invalid-inventory` [test]: Independent fixtures cover malformed record lines, missing and unknown fields, duplicate IDs across kinds, and dangling, wrong-kind, or repeated references; each fails with the expected located diagnostic.
 > - Criterion `protocol-and-independence` [test]: Exercise the actual adapter process with valid and malformed mdBook input and supported/unsupported renderer probes. Success returns valid complete Book JSON; preprocessing failure returns nonzero with stderr diagnostics and no success JSON. Build and fixture tests work without a valid or rendered Book.
 
-> **`A-render-roadmap-milestones`** (draft): **Roadmaps are validated and rendered from compact Markdown**
+> **`A-render-roadmap-milestones`**: **Roadmaps are validated and rendered from compact Markdown**
 > Property: Before rendering, the preprocessor validates every milestone in the chapters of the Book's implementation-roadmaps role: milestone headings and required fields follow the roadmap format, milestone and criterion identifiers are unique, and each anchor-coverage reference names an existing anchor and its criteria. Invalid roadmaps fail preprocessing with located diagnostics and no rendered Book. Valid roadmaps render each milestone as a card with its status, identifier, and fields, and its tasks, criteria, and evidence as open, collapsible sections whose headings keep their fragments. Sources are unchanged, and text in code blocks is never roadmap structure.
 > Authority: `R-checkable-roadmaps`
 > - Criterion `roadmap-validation` [test]: Independent fixtures with malformed milestone and criterion headings, missing fields, a mismatched identifier, an unknown status, duplicate identifiers across chapters, coverage citing a missing anchor, a non-anchor record, or a missing criterion, and coverage with a missing level or a qualified Full each produce the expected located diagnostic; format examples in code blocks are ignored, and this Book's roadmaps pass.
@@ -38,13 +35,7 @@ Record parsing and validation are separate from presentation. Canonical record
 definitions define record identities, authority relationships, and verification criteria.
 The shared library collects and validates that inventory before it can be rendered.
 
-When [build evidence](verification-evidence.md#book-build-evidence) is configured,
-the adapter presents the shared report's states beside criteria, with evidence
-links, scope, input identity, and reasons for missing or unevaluated evidence.
-Required methods still describe obligations; acceptance labels and roadmap status
-still describe authored decisions. None is replaced by a result badge. The agent
-report and rendered view use the same evaluated model and freshness checks,
-under [A-build-current-evidence](system-overview.md#A-build-current-evidence).
+When [build evidence](verification-evidence.md#book-build-evidence) is configured, the adapter presents the shared report's states beside criteria, with evidence links, scope, input identity, and reasons for missing or unevaluated evidence. Required methods describe verification obligations. Milestone status records work progress. The agent report and rendered view use the same evaluated model and freshness checks, under [A-build-current-evidence](system-overview.md#A-build-current-evidence).
 
 mdBook invokes `anchorbook md` with chapter input. The adapter calls the library's
 `rendering` operation, which uses `records` to validate the definitions and then
@@ -91,18 +82,9 @@ record's source range, and validate them against
 Keep ordinary examples, code literals, and surrounding prose outside the record
 inventory. Invalid recognized blocks must not disappear silently.
 
-Collect the whole inventory before resolving relationships. Reject malformed
-records, duplicate identities, missing or wrong-kind targets, repeated references,
-and incompatible acceptance states using the same model that drives rendering.
-Do not render a successful partial Book when that validation fails.
+Collect the whole inventory before resolving relationships. Reject malformed records, duplicate identities, missing or wrong-kind targets, and repeated references using the same model that drives rendering. Do not render a successful partial Book when that validation fails.
 
-Return typed diagnostics with a stable code, chapter path, available source
-position, explanation, and related definition location where useful. Order them
-by chapter path, source position, then code. The diagnostic families
-are `record.invalid-input`, `record.invalid-definition`, `record.duplicate-id`,
-`record.invalid-reference`, `record.incompatible-status`, and
-the adapter code `render.invalid-input`. The record input code covers
-missing or repeated chapter paths. Do not reuse structural-check codes for a different rule scope.
+Return typed diagnostics with a stable code, chapter path, available source position, explanation, and related definition location where useful. Order them by chapter path, source position, then code. The diagnostic families are `record.invalid-input`, `record.invalid-definition`, `record.duplicate-id`, `record.invalid-reference` and the adapter code `render.invalid-input`. The record input code covers missing or repeated chapter paths. Do not reuse structural-check codes for a different rule scope.
 
 These checks establish record and relationship consistency. They do not validate
 the Book's configured layout, prove that an authority logically supports a
@@ -110,15 +92,13 @@ property, enforce project-phase transitions, or run verification criteria.
 
 ## Reader presentation
 
-Use a consistent visual treatment that fits within ordinary chapter prose.
-Keep each title visible and the complete statement readable at normal text size
-when expanded. Status must be conveyed by words, not color alone. Identifiers remain visible but secondary.
+Use a consistent visual treatment that fits within chapter prose. Keep each title visible and the complete statement readable at normal text size when expanded. Identifiers remain visible but secondary.
 
 | Record | Always visible | Supporting detail |
 | --- | --- | --- |
-| Anchor | Title, identifier/permalink, Draft or Accepted | Collapsed by default and expandable: complete property, linked authorities, verification criteria with their required methods, and derived relationships when applicable |
-| Requirement | Title, identifier/permalink, status, requirement statement, source | Derived links to anchors and decisions that cite it |
-| Decision | Title, identifier/permalink, status, choice, linked requirements | Expandable rationale, alternatives, and reconsideration conditions; derived links to citing anchors |
+| Anchor | Title, identifier/permalink | Collapsed by default and expandable: complete property, linked authorities, verification criteria with their required methods, and derived relationships when applicable |
+| Requirement | Title, identifier/permalink, requirement statement, source | Derived links to anchors and decisions that cite it |
+| Decision | Title, identifier/permalink, choice, linked requirements | Expandable rationale, alternatives, and reconsideration conditions; derived links to citing anchors |
 
 Each anchor uses a native disclosure whose heading is the collapse control.
 Clicking the heading or using Enter or Space while it is focused expands or
@@ -127,13 +107,7 @@ within that heading, and the record keeps its existing fragment. A link to a
 collapsed anchor still reaches its visible heading. Printing expands all anchor
 fields and restores the reader's disclosure choices afterward.
 
-Render links with readable titles and identifiable targets. An empty decision
-requirements list is shown explicitly as no recorded requirements. Derive
-backlinks from the referencing records; do not maintain two relationship sources.
-Sort backlink lists deterministically. Acceptance labels do not become
-"implemented", "tested", or "verified" badges.
-Each criterion shows its authored methods as **Required verification**, with all
-methods required. These labels are obligations, not results from running tools.
+Render links with readable titles and identifiable targets. An empty decision requirements list is shown explicitly as no recorded requirements. Derive backlinks from the referencing records; do not maintain two relationship sources. Sort backlink lists deterministically. Each criterion shows its authored methods as **Required verification**, with all methods required. These labels are obligations, not results from running tools.
 
 Each record owns the fragment matching its identifier. Generate chapter-relative
 links so navigation works on localhost and under the GitHub Pages project prefix.

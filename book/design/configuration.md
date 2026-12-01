@@ -7,13 +7,13 @@ choices. Role names describe responsibilities, independently of page titles.
 
 ## Anchors
 
-> **`A-check-book-selection`** (accepted): **Check the intended Book wherever the caller starts**
+> **`A-check-book-selection`**: **Check the intended Book wherever the caller starts**
 > Property: An engineer or agent can select the intended Book explicitly and check its configured format without relying on conventional directory names or page titles. For the same configuration file and filesystem state, the selected Book, source, output, and section roles are the same regardless of the caller's working directory. Directory names and titles do not determine section roles.
 > Authority: `R-configured-structure`; `D-explicit-configuration`
 > - Criterion `invocation-directory` [test]: Invoke from different working directories with arguments naming the same configuration file; compare resolved paths, roles, and findings.
 > - Criterion `alternative-layout` [test]: Check equivalent fixtures under book, docs, and md with different display titles; role interpretation and conformance are equivalent.
 
-> **`A-check-configuration-validity`** (accepted): **Configuration problems cannot produce a misleading format check**
+> **`A-check-configuration-validity`**: **Configuration problems cannot produce a misleading format check**
 > Property: The checker reports invalid or unresolvable configuration so an engineer or agent can correct the intended layout before relying on structural findings. It never reports a pass from such input. Evaluation requires valid schema fields and distinct section mappings, paths within their declared roots, and separate source and output locations that neither coincide nor contain one another, including through symlink aliases.
 > Authority: `R-repair-feedback`; `R-configured-structure`; `R-truthful-results`; `D-explicit-configuration`
 > - Criterion `schema-rejection` [test]: Fixtures with missing or unknown fields, invalid types, unsupported versions, invalid project phases, and duplicate section mappings produce configuration errors identifying the affected field and expected form. Correcting the seeded errors permits structural evaluation; invalid configuration never produces a pass.
@@ -80,7 +80,7 @@ project-guidance = "working-on-anchor-book.md"
 
 The mapping's `path` follows the existing section-path rules. `scope` is explicitly `chapter` or `part`; a string retains the original `chapter` meaning. A part mapping requires its path to be the first top-level numbered chapter after an mdBook part heading. Its scope includes every numbered chapter in that part, including nested chapters, and ends at the next part heading or the end of the numbered chapters. Separators do not end a part; unnumbered prefix and suffix chapters are outside it. Drafts and external links retain their ordinary navigation meaning and cannot serve as the mapped first chapter. A missing heading, a later, nested, or multiply aliased entry point, or overlapping roles produces a located structural finding rather than a guessed boundary.
 
-All operations use the same section membership. In particular, roadmap validation, rendering, and verification include every roadmap in the selected group; moving from an index subtree to a part must not hide sibling milestones or their completion claims. For part mappings, the renderer receives the selected source paths and rejects a request that omits one, rather than silently rendering a smaller scope. Chapter paths, record and milestone identifiers, acceptance, status, and evidence keep their meaning through navigation changes.
+All operations use the same section membership. In particular, roadmap validation, rendering, and verification include every roadmap in the selected group; moving from an index subtree to a part must not hide sibling milestones or their completion claims. For part mappings, the renderer receives the selected source paths and rejects a request that omits one, rather than silently rendering a smaller scope. Chapter paths, record and milestone identifiers, milestone status, and evidence keep their meaning through navigation changes.
 
 This is an additive schema-1 form. Existing string mappings retain their subtree scope, including within parts. Older engines reject the table form, so update the selected engine before adopting it. Project guidance remains a single mapped page. The `section` library accessor returns the mapped chapter path and `section_scope` returns its scope. Checking reports issues without migrating configuration, creating pages, or rewriting navigation.
 
@@ -116,9 +116,9 @@ The field is required and accepts exactly one of these strings:
 
 | Value | Meaning |
 | --- | --- |
-| `"port"` | Reconstruct an existing system and implement an agreed target. Scoped experiments may use draft design; implementation requires accepted governing design and authority. The configured contract adds port guidance. |
-| `"prototyping"` | Explore design and implementation through assigned experiments; draft governing records are allowed. |
-| `"building"` | Implement assigned roadmap work against accepted governing design and authority. |
+| `"port"` | Reconstruct an existing system and implement an agreed target. Scoped experiments can explore open questions. Implementation follows the governing design and authority in the Book. The configured contract adds port guidance. |
+| `"prototyping"` | Explore design and implementation through assigned experiments. |
+| `"building"` | Implement assigned roadmap work against the governing design and authority in the Book. |
 | `"complete"` | Declare the defined goal system complete for a recorded scope and revision, supported by completion and verification evidence. |
 
 Reject missing, unknown, or non-string values; do not silently choose a phase.

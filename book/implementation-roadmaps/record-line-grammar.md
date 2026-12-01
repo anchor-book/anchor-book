@@ -141,7 +141,7 @@ Complete on 2026-11-11 on branch `record-line-grammar`; integrated in [PR #37](h
 For an independent fixture Book, heading searches return exactly the authored records with their kind, identity, status, and title, and a search for each identifier returns its definition and exactly its authored references, each matched line classified from its own text.
 
 - **Anchor coverage:** [A-records-searchable-lines](../design/anchor-definitions.md#A-records-searchable-lines) · `heading-search`, `reference-search` — Full
-- **Evidence:** Passed. `tests/record_syntax.rs` `a_heading_search_returns_every_record_with_its_kind_identity_status_and_title` applies the heading search line by line to an independent fixture Book of two requirements, two decisions, and two anchors, and reads each record's kind, identity, status, and title from the matched line alone; they equal the inventory's, and a search for draft decisions returns exactly one. `an_identifier_search_returns_its_definition_and_exactly_its_references` classifies every line matching each identifier from its own text: one definition, one reference line per citing record, and the one prose mention the fixture contains.
+- **Evidence:** Passed. `tests/record_syntax.rs` `a_heading_search_returns_every_record_with_its_kind_identity_status_and_title` applied the heading search at the assessed revision line by line to an independent fixture Book of two requirements, two decisions, and two anchors, and read each record's kind, identity, status, and title from the matched line alone; those values matched the inventory and a search for draft decisions returned exactly one. `an_identifier_search_returns_its_definition_and_exactly_its_references` classifies every line matching each identifier from its own text: one definition, one reference line per citing record, and the one prose mention the fixture contains.
 
 #### Every line read {#record-line-grammar-2-every-line}
 
@@ -161,7 +161,7 @@ Fixtures with missing, unknown, lowercase, and mismatched kind codes, names star
 
 The invalid-inventory and authority tests pass against line-grammar fixtures, with every existing diagnostic code still produced for its case.
 
-- **Anchor coverage:** [A-render-validated-records](../design/record-rendering.md#A-render-validated-records) · `invalid-inventory` — Full; [A-records-valid-authority](../design/rust-engine.md#A-records-valid-authority) · `required-authority`, `resolved-authority`, `compatible-status` — Full
+- **Anchor coverage:** [A-render-validated-records](../design/record-rendering.md#A-render-validated-records) · `invalid-inventory` — Full; [A-records-valid-authority](../design/rust-engine.md#A-records-valid-authority) · `required-authority`, `resolved-authority` — Full
 - **Evidence:** Passed. `tests/records.rs` and `tests/authority_criteria.rs` were rewritten for the line grammar and keep every case: malformed records, missing, repeated, misordered, empty, and foreign fields, duplicate identities, and dangling, invalid, ambiguous, repeated, and status-incompatible references, each with its existing diagnostic code. A reference can no longer name a record of the wrong kind, since the identifier states the kind: a reference with the wrong code reports a missing target, and a reference to a kind the field does not accept is an invalid definition; the validator's own wrong-kind check is unchanged and still proved.
 
 #### Proof and conversion {#record-line-grammar-2-proof}

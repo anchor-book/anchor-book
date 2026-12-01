@@ -18,19 +18,19 @@ situations other projects bring.
 
 ## Anchors
 
-> **`A-project-native-commands`** (draft): **A project applies Anchor Book through its ordinary commands**
+> **`A-project-native-commands`**: **A project applies Anchor Book through its ordinary commands**
 > Property: After a project adds the crate and its configuration, its own `cargo test`, `mdbook build`, and CI apply Anchor Book checking and rendering without wrapper scripts or replacement commands. A check run through the project's test suite reaches the same outcome and findings as the CLI for the same Book, and a Book that fails checking is not rendered.
 > Authority: `R-project-adoption`; `D-native-tool-integration`
 > - Criterion `consumer-fixture` [test]: A fixture workspace outside this repository depends on the crate as a package dependency. Its integration test and the CLI report the same outcome and findings for passing, failing, and incomplete Books, and its mdbook build with the preprocessor renders only the passing Book.
 
-> **`A-project-one-engine-version`** (draft): **Every entry point in a project runs the declared engine version**
+> **`A-project-one-engine-version`**: **Every entry point in a project runs the declared engine version**
 > Property: A project declares one exact engine version. Its library calls, CLI invocations, and mdBook preprocessor run that version, or stop before evaluating with a diagnostic stating the declared and running versions. A missing, malformed, or non-exact engine declaration, or a Book or configuration declaring an unsupported schema or record-syntax version, produces an incomplete result, never a pass or a partial interpretation.
 > Authority: `R-project-adoption`; `D-library-cli-entry`
 > - Criterion `same-version-entry-points` [test]: In a fixture workspace, a project-local binary built from the library and an installed binary of the same version produce identical reports; an installed binary of a different version stops with the declared and running versions.
 > - Criterion `exact-version-declaration` [test]: Every entry point accepts an exact Cargo version requirement such as =0.2.0 and rejects missing, malformed, or non-exact declarations before evaluation. A different version is rejected even when it would satisfy a broader compatible range.
 > - Criterion `unsupported-versions` [test]: Configurations and Books declaring unsupported schema or record-syntax versions produce incomplete results identifying the declared and supported versions.
 
-> **`A-project-no-imposed-dependencies`** (draft): **Depending on the engine does not constrain the project's own tools**
+> **`A-project-no-imposed-dependencies`**: **Depending on the engine does not constrain the project's own tools**
 > Property: Adding the crate as a dependency, with any published feature selection, builds no formal-verification library and adds no exact-version requirement on a package that a project may use for its own work, so a project can choose its Verus and vstd versions independently. Ordinary builds need neither Verus nor the engine's verification toolchain, and the engine builds with a project's pinned toolchain at or above its minimum Rust version, including nightly. The mdBook versions the preprocessor supports are declared, and an unsupported version fails with a diagnostic naming them.
 > Authority: `R-project-adoption`; `D-isolate-engine-verification`
 > - Criterion `verifier-isolation` [test]: The published manifest, feature set, lockfile, and resolved dependency graph contain no engine Verus dependencies. Default and all-feature consumers build on the minimum and stable Rust toolchains; a consumer can independently select a different vstd version. The private verification workspace is excluded from the package.
@@ -38,7 +38,7 @@ situations other projects bring.
 > - Criterion `dependency-review` [test]: Inspect packaged Cargo metadata and feature-resolution fixtures with an executable dependency audit: require optional verifier dependencies to be absent from ordinary builds and every exact-version requirement to match the declared compatibility policy and recorded reason. Reject an undeclared pin or default verifier dependency.
 > - Criterion `renderer-versions` [test]: The preprocessor accepts each declared supported mdBook version and rejects an unsupported one with a diagnostic naming the supported versions.
 
-> **`A-project-agent-bootstrap`** (draft): **A project's agents start from the contract and the project's Book**
+> **`A-project-agent-bootstrap`**: **A project's agents start from the contract and the project's Book**
 > Property: A project's agent bootstrap directs agents to read the working contract for the project's engine version, including guidance selected by its configured phase, then the project's guidance and Book. The engine maintains a delimited section of AGENTS.md and preserves project instructions outside it. The contract is retrieved from the engine and contains no project-specific content; project state, paths, commands, and policies stay in the project's Book.
 > Authority: `R-project-adoption`; `R-managed-content-boundary`; `D-engine-managed-bootstrap`
 > - Criterion `contract-retrieval` [test]: anchorbook contract prints the contract packaged with the running engine version, without reading project files, and the output is identical for different projects.
@@ -47,7 +47,7 @@ situations other projects bring.
 > - Criterion `managed-section` [test]: Independent fixtures install the packaged bootstrap into missing and existing AGENTS.md files, with explicit configuration paths and supported engine entry points. Assert the exact generated instructions require full current-contract reading and preserve failure handling. Repeated installation is unchanged; an engine upgrade or changed integration inputs updates the one managed section without duplication. An absent CLAUDE.md remains absent; an existing one receives a reference to AGENTS.md only when missing, without a second bootstrap or duplicate reference.
 > - Criterion `managed-section-preservation` [test]: Mixed-content fixtures preserve all bytes outside the managed section through insertion and upgrade, including existing CLAUDE.md content when adding its reference. Locally edited managed text, duplicate or malformed boundaries, changed text at an explicitly selected migration range, and unsafe destination aliases yield located conflicts without writes. Missing-file creation claims only the new section; headings or similar unmarked prose never establish engine ownership.
 
-> **`A-project-verus-evidence`** (draft): **A project's Verus proofs are evidence for its own criteria**
+> **`A-project-verus-evidence`**: **A project's Verus proofs are evidence for its own criteria**
 > Property: For a project whose criteria require proof, verify runs the project's own Verus installation and verification toolchain over the project's code and reports a proof method satisfied only when every function linked to the criterion verified in a complete run under the configured no-trusted-assumption policy. The engine's own proofs never count as evidence for a project's criteria, and a Verus version whose report the engine does not support leaves the method inconclusive.
 > Authority: `R-project-verification`; `D-isolate-engine-verification`
 > - Criterion `separate-toolchain` [test]: A fixture workspace with its own Verus version and a verification toolchain different from its build toolchain reports satisfied, failed, and inconclusive proof states from that installation.

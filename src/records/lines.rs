@@ -1,8 +1,8 @@
 //! The line-grammar record reader.
 //!
-//! A record is one top-level Markdown blockquote whose first line is its heading,
-//! ``**`<id>`** (<status>): **<Title>**``, followed by labeled field lines, in the
-//! order its kind requires. Every line of a record is accounted for: a line that
+//! A record is one top-level Markdown blockquote. Its heading is
+//! ``**`<id>`**: **<Title>**``. Each record belongs to the Book's design.
+//! Labeled field lines follow in kind-specific order. A line that
 //! is not the heading, a field, a continuation paragraph, a list item, a
 //! proof-scope item, or a blank quoted line makes the definition invalid at that
 //! line. Markdown parsing is used only to find code blocks, whose text is never
@@ -15,7 +15,7 @@ use pulldown_cmark::{CodeBlockKind, Event, Options, Parser, Tag};
 use super::{
     Anchor, AuthorityKind, AuthorityReference, Chapter, Criterion, CriterionReference, Decision,
     Diagnostic, Problem, ProofScope, Record, RecordData, RecordKind, Requirement, SourceLocation,
-    Status, VerificationMethod,
+    VerificationMethod,
 };
 
 /// A recognized definition, decoded or not, as the inventory sees it.
@@ -139,7 +139,7 @@ pub(super) fn read(chapter: Chapter<'_>, diagnostics: &mut Vec<Diagnostic>) -> V
     for range in toml {
         reject(
             range,
-            "TOML record blocks are not supported; write the record as a blockquote whose first line is ``**`<id>`** (<status>): **<Title>**``",
+            "TOML record blocks are not supported. Use a blockquote headed by ``**`<id>`**: **<Title>**``",
             &mut candidates,
             diagnostics,
         );
@@ -325,12 +325,12 @@ impl<'a> RecordReader<'a, '_> {
     fn read(&mut self, range: Range<usize>) -> (Option<String>, Result<Record, Box<Diagnostic>>) {
         let heading = &self.lines[0];
         let text = heading.text.strip_prefix("> ").unwrap_or("");
-        let Some((id, status, title)) = parse_heading(text) else {
+        let Some((id, marker, title)) = parse_heading(text) else {
             return (
                 None,
                 Err(self.invalid(
                     heading.range.clone(),
-                    "record heading must be exactly ``**`<id>`** (draft|accepted): **<Title>**``",
+                    "use the record heading ``**`<id>`**: **<Title>**``",
                 )),
             );
         };
@@ -341,19 +341,16 @@ impl<'a> RecordReader<'a, '_> {
             );
         };
         let id = id.to_owned();
-        let status = match status {
-            "draft" => Status::Draft,
-            "accepted" => Status::Accepted,
-            _ => {
-                return (
-                    Some(id),
-                    Err(self.invalid(
-                        heading.range.clone(),
-                        "record status must be exactly `draft` or `accepted`",
-                    )),
-                );
-            }
-        };
+        // Books authored with the 0.1 grammar may still spell either marker.
+        if !matches!(marker, "" | " (draft)" | " (accepted)") {
+            return (
+                Some(id),
+                Err(self.invalid(
+                    heading.range.clone(),
+                    "unexpected text after the record identifier. Use ``**`<id>`**: **<Title>**``",
+                )),
+            );
+        }
         if title.trim().is_empty() {
             return (
                 Some(id),
@@ -363,7 +360,6 @@ impl<'a> RecordReader<'a, '_> {
         let result = self.body(kind, &id).map(|data| Record {
             id: id.clone(),
             title: title.to_owned(),
-            status,
             data,
             location: self.location(range.clone()),
             body: self
@@ -846,13 +842,12 @@ impl<'a> RecordReader<'a, '_> {
     }
 }
 
-/// ``**`<id>`** (<status>): **<Title>**`` into its parts; validation is the caller's.
+/// Split the heading into identifier, any legacy marker, and title.
 fn parse_heading(text: &str) -> Option<(&str, &str, &str)> {
     let rest = text.strip_prefix("**`")?;
-    let (id, rest) = rest.split_once("`** (")?;
-    let (status, rest) = rest.split_once("): **")?;
-    let title = rest.strip_suffix("**")?;
-    Some((id, status, title))
+    let (id, rest) = rest.split_once("`**")?;
+    let (marker, title) = rest.split_once(": **")?;
+    Some((id, marker, title.strip_suffix("**")?))
 }
 
 #[cfg(test)]
@@ -888,7 +883,11 @@ mod tests {
     fn headings_labels_and_code_spans_split_exactly() {
         assert_eq!(
             parse_heading("**`A-x`** (draft): **A title**"),
-            Some(("A-x", "draft", "A title"))
+            Some(("A-x", " (draft)", "A title"))
+        );
+        assert_eq!(
+            parse_heading("**`A-x`**: **Titles can contain (draft)**"),
+            Some(("A-x", "", "Titles can contain (draft)"))
         );
         assert_eq!(parse_heading("**`A-x`** (draft) **A title**"), None);
         assert_eq!(

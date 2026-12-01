@@ -4,20 +4,19 @@
 
 ## Anchors
 
-> **`A-records-valid-authority`** (draft): **Every anchor resolves to valid authority**
-> Property: The engine validates an anchor only when it cites at least one requirement or decision and every authority reference resolves unambiguously to a valid record of the declared kind. An accepted anchor may cite only accepted authorities. Invalid authority relationships produce diagnostics rather than a successfully validated inventory.
+> **`A-records-valid-authority`**: **Every anchor resolves to valid authority**
+> Property: The engine validates an anchor only when it cites at least one requirement or decision and every authority reference resolves unambiguously to a valid record of the declared kind. Invalid authority relationships produce diagnostics rather than a successfully validated inventory.
 > Authority: `R-traceable-properties`
 > - Criterion `required-authority` [test]: Accept anchors with a valid requirement or decision reference; reject missing or empty authority lists with an invalid-definition diagnostic.
 > - Criterion `resolved-authority` [test]: Use independent fixtures with missing, wrong-kind, invalid, and ambiguous authority targets; return the expected located diagnostics and no validated inventory.
-> - Criterion `compatible-status` [test]: Accept draft anchors citing draft or accepted authorities and accepted anchors citing accepted authorities; reject accepted anchors citing draft authorities with an incompatible-status diagnostic.
-> - Criterion `formal-authority` [proof]: The production authority validator reports no violations if and only if every successfully decoded record satisfies the authority rules: nonempty anchor authority, distinct references, unique valid targets of the declared kind, and compatible acceptance states, including requirements cited by uncited decisions.
->   - Domain: The complete typed candidate collection, including empty authority lists, duplicates, missing or invalid targets, unknown identities, and incompatible statuses. Invalid relationships must not be excluded from the domain.
+> - Criterion `formal-authority` [proof]: The production authority validator reports no violations if and only if every successfully decoded record satisfies the authority rules: nonempty anchor authority, distinct references, and unique valid targets of the declared kind, including requirements cited by uncited decisions.
+>   - Domain: The complete typed candidate collection, including empty authority lists, duplicates, missing or invalid targets, and unknown identities. Invalid relationships must not be excluded from the domain.
 >   - Boundary: Executable authority-presence checks, target lookup, and validation across all records and references used by the engine.
 >   - Assumptions: The verifier, solver, compiler, and standard-library contracts are trusted. No precondition may assume valid authority relationships. Decoding and conversion fidelity are integration obligations outside this proof.
 >   - Exclusions: Parsing, candidate conversion, global identity checks, diagnostic classification and locations, inventory construction, and adapter failure propagation are covered by `production-integration` through tests.
-> - Criterion `production-integration` [test]: The engine executes the verified authority-validation functions. Fixture assertions establish faithful parsing and candidate conversion, preserving identities, kinds, statuses, references, and invalid candidates. Global identity checks remain enforced; authority failures produce the expected located diagnostics and prevent a successful inventory or Book JSON. A successful inventory preserves the checked records and relationships. These integration boundaries are tested; required-authority, resolved-authority, and compatible-status provide additional behavioral tests.
+> - Criterion `production-integration` [test]: The engine executes the verified authority-validation functions. Fixture assertions establish faithful parsing and candidate conversion, preserving identities, kinds, references, and invalid candidates. Global identity checks remain enforced; authority failures produce the expected located diagnostics and prevent a successful inventory or Book JSON. A successful inventory preserves the checked records and relationships. These integration boundaries are tested; required-authority and resolved-authority provide additional behavioral tests.
 
-> **`A-check-shared-typed-results`** (accepted): **Agents and Rust callers receive consistent format findings**
+> **`A-check-shared-typed-results`**: **Agents and Rust callers receive consistent format findings**
 > Property: Engineers, agents, CI, and Rust integrations receive equivalent structural findings for the same Book inputs, so choosing an interface does not change the required repairs or whether the check passes. The library owns checking behavior and exposes findings, locations, scope, and errors as typed data; callers can distinguish structural failure from incomplete evaluation without parsing display text. The CLI and the mdBook preprocessor handle invocation and presentation through that library. Malformed user input does not cause the library to print, exit, or panic.
 > Authority: `R-shared-checker`; `D-typed-check-results`
 > - Criterion `equivalent-callers` [test]: Exercise the library, the actual CLI process, and the actual anchorbook md preprocessor process on the same passing, failing, and incomplete fixtures; assert equivalent outcomes, codes, locations, and evaluated scope against independent expectations.
@@ -30,31 +29,17 @@ Verus proves the `formal-authority` criterion of
 validator. The general method is in [Verification](verification.md#proofs-that-match-the-design);
 this section records the engine's claim and boundary.
 
-**Claim.** The validator reports no violations if and only if every decoded
-record satisfies the [authority rules](authority-definitions.md#validating-authority-relationships):
-an anchor has at least one authority; every reference resolves to exactly one
-candidate with its identity, and that candidate decoded successfully and has the
-declared kind; a record's references are distinct; and accepted records cite only accepted authorities. The rules cover
-the requirements cited by decisions, including decisions no anchor cites. Proving
-rejection as well as acceptance prevents a validator that meets a one-way safety
-statement by rejecting everything.
+**Claim.** The validator reports no violations if and only if every decoded record satisfies the [authority rules](authority-definitions.md#validating-authority-relationships): an anchor has at least one authority; every reference resolves to exactly one candidate with its identity, and that candidate decoded successfully and has the declared kind. Each record's references are distinct. The rules cover the requirements cited by decisions, including decisions no anchor cites. Proving rejection as well as acceptance prevents a validator that meets a one-way safety statement by rejecting everything.
 
-**Domain.** The complete typed candidate collection, including empty lists,
-duplicate identities, missing or invalid targets, undecodable candidates with or
-without a recoverable identity, wrong kinds, repeated references, and
-incompatible statuses. Preconditions supply only valid indices; none assumes away
-these cases or the claim. This matrix guides assessment of the specification and the
-integration tests; the proof quantifies over every collection, not these cases:
+**Domain.** The complete typed candidate collection, including empty lists, duplicate identities, missing or invalid targets, undecodable candidates with or without a recoverable identity, wrong kinds, and repeated references. Preconditions supply only valid indices; none assumes away these cases or the claim. This matrix guides assessment of the specification and the integration tests; the proof quantifies over every collection, not these cases:
 
 | Input | Authority result |
 | --- | --- |
-| Draft anchor with a nonempty list of distinct, valid requirement or decision targets | Accept; targets may be draft or accepted. |
-| Accepted anchor with a nonempty list of distinct, valid, accepted authorities | Accept. |
+| Anchor with a nonempty list of distinct, valid requirement or decision targets | Accept. |
 | Anchor with no authorities | Reject, including in Prototyping. |
 | Missing, invalid, ambiguous, wrong-kind, or repeated authority target | Reject. |
-| Accepted anchor or decision citing a draft authority | Reject. |
 | Decision with no requirements | Accept; requirements are optional for decisions. |
-| Decision citing requirements, even if no anchor cites the decision | Check every reference under the same resolution and status rules. |
+| Decision citing requirements, even if no anchor cites the decision | Check every reference under the same resolution rules. |
 
 **Boundary.** The proof covers the functions the engine runs; ordinary builds
 execute the bodies Verus verifies, and there is no proof-only validator.
@@ -62,20 +47,11 @@ execute the bodies Verus verifies, and there is no proof-only validator.
 | Boundary | Treatment |
 | --- | --- |
 | Authority lookup and validation | Proved: the seven executable functions in `src/records/authority.rs` against the specification, including collection traversal and every authority edge. |
-| Line-grammar reading and candidate conversion | Tested and reviewed under `production-integration`: identity, kind, status, references, invalid candidates, and existing errors are represented faithfully. Parser correctness is not proved. |
+| Line-grammar reading and candidate conversion | Tested and reviewed under `production-integration`: identity, kind, references, invalid candidates, and existing errors are represented faithfully. Parser correctness is not proved. |
 | Inventory construction, duplicate-identity diagnostics, backlinks, and failure classification | Tested and reviewed: validation failures cannot become success, and located diagnostics and the all-or-nothing inventory are preserved. Which failure kind is reported, its wording, and its location are not proved. |
 | Public library and mdBook adapter | Tested through the real API and process with independent valid and invalid fixtures: no successful partial inventory or Book JSON on invalid authority. |
 
-`validate_authorities` has no preconditions, so its unverified caller in
-`inventory.rs` owes it nothing. In return, its contract guarantees that each
-violation names a decoded candidate and, unless authority is missing, one of that
-candidate's references. With the tested conversion, which keeps candidates and
-references in order, the caller's lookups of the violating record and reference
-cannot fail. `validate_reference` has index preconditions, discharged by its
-verified caller. The trusted base is the verifier, solver,
-compiler, and the `vstd` contracts the code uses, such as string equality and the
-character-sequence view of `String`. The proof does not establish that an
-authority justifies a property or that a person approved a status; review does.
+`validate_authorities` has no preconditions, so its unverified caller in `inventory.rs` owes it nothing. In return, its contract guarantees that each violation names a decoded candidate and, unless authority is missing, one of that candidate's references. With the tested conversion, which keeps candidates and references in order, the caller's lookups of the violating record and reference cannot fail. `validate_reference` has index preconditions, discharged by its verified caller. The trusted base is the verifier, solver, compiler, and the `vstd` contracts the code uses, such as string equality and the character-sequence view of `String`. The proof does not establish that an authority justifies a property; review does.
 
 **Where the detail lives.** The module documentation of `src/records/authority.rs`
 explains its call path, candidate model, and specification predicates. The root

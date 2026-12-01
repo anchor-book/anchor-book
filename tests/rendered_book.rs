@@ -1,5 +1,5 @@
 //! Explicit acceptance of an already-built mdBook; never part of ordinary tests.
-use anchor_book::{Record, RecordData, Status, VerificationMethod, read_records};
+use anchor_book::{Record, RecordData, VerificationMethod, read_records};
 use percent_encoding::percent_decode_str;
 use scraper::{ElementRef, Html, Selector};
 use std::{
@@ -113,14 +113,9 @@ fn check_record(record: &Record, element: ElementRef<'_>) {
     };
     has(record.id());
     has(record.title());
-    let status: Vec<_> = element.select(&selector(".ab-status")).map(text).collect();
-    assert_eq!(
-        status,
-        [match record.status() {
-            Status::Draft => "Draft",
-            Status::Accepted => "Accepted",
-        }],
-        "design status for {}",
+    assert!(
+        element.select(&selector(".ab-status")).next().is_none(),
+        "{}",
         record.id()
     );
     for reference in record.references() {

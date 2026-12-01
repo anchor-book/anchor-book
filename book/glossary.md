@@ -36,11 +36,11 @@ engine does not synchronize a consumer's copy.
 | Requirement | A required outcome or constraint, with its source; see [requirement fields](design/authority-definitions.md#requirement-fields). |
 | Decision | A choice that governs the system, with its rationale and alternatives; see [decision fields](design/authority-definitions.md#decision-fields). |
 | Record identifier | A record's stable name: a kind code and a name stating its meaning, never a number. Criteria have local identifiers within their anchors. See [Identifiers](design/anchor-definitions.md#identifiers). |
-| Record status | A record's design acceptance, `draft` or `accepted`; it does not mean implemented or verified. See [Heading](design/anchor-definitions.md#heading). |
+| Book record | An anchor, requirement, or decision in the agreed design. See [Record syntax](design/anchor-definitions.md#record-syntax). |
 | Phase | The project's working expectations: port, prototyping, building, or complete; see [Project phase](design/configuration.md#project-phase). |
 | Implementation roadmap | Planned work toward the goal system, divided into milestones that distinguish proposals from agreed and completed work; see [Defining the work](design/roadmap-definitions.md#defining-the-work). |
 | Milestone | A coherent outcome within a roadmap, with tasks and completion criteria; see [Defining the work](design/roadmap-definitions.md#defining-the-work). |
-| Milestone status | Work progress: Proposed, Ready, In progress, Blocked, or Complete. It is separate from record acceptance and anchor verification; see [Recording progress](design/roadmap-definitions.md#recording-progress). |
+| Milestone status | Work progress: Proposed, Ready, In progress, Blocked, or Complete. It is separate from the agreed design and anchor verification; see [Recording progress](design/roadmap-definitions.md#recording-progress). |
 | Completion criterion | An observable condition showing a milestone's outcome is reached, distinct from an anchor criterion; see [planned coverage](design/roadmap-definitions.md#anchor-criteria-and-planned-coverage). |
 | Structural check | The read-only check that a Book conforms to its configured layout and navigation; see [Structural Checking](design/structural-checking.md). |
 | Evidence | Recorded verification results and supporting artifacts for a stated scope and revision. Results can show failure or incomplete coverage; only applicable current passing results support satisfaction. See [Evidence and reassessment](design/verification.md#evidence-and-reassessment). |

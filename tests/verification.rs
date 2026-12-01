@@ -15,9 +15,8 @@ const VERIFICATION: &str = "\n[verification]\nsources = [\"src\", \"tests\", \"o
 /// A line-grammar anchor citing `R-r`; methods are written as in the record, such
 /// as `test`, and a criterion requiring proof gets its four scope items.
 fn anchor(id: &str, criteria: &[(&str, &str)]) -> String {
-    let mut out = format!(
-        "> **`{id}`** (draft): **Anchor {id}**\n> Property: A property.\n> Authority: `R-r`\n"
-    );
+    let mut out =
+        format!("> **`{id}`**: **Anchor {id}**\n> Property: A property.\n> Authority: `R-r`\n");
     for (criterion, methods) in criteria {
         out.push_str(&format!(
             "> - Criterion `{criterion}` [{methods}]: Criterion {criterion}.\n"
@@ -47,7 +46,7 @@ fn design() -> String {
     )
 }
 
-const AUTHORITY: &str = "# Authority\n\n> **`R-r`** (draft): **A requirement**\n> Statement: Something must hold.\n> Source: A fixture.\n";
+const AUTHORITY: &str = "# Authority\n\n> **`R-r`**: **A requirement**\n> Statement: Something must hold.\n> Source: A fixture.\n";
 
 fn milestone(number: u32, status: &str, coverage: &str) -> String {
     format!(
@@ -632,7 +631,7 @@ fn the_cli_reports_progress_claims_and_incomplete_runs_and_changes_no_files() {
         "anchorbook verify: claims unsatisfied",
         "scope: all anchors; methods test, proof",
         "Fixture design (design.md)",
-        "  A-tests (draft) — not-evaluated, 0 of 3 criteria satisfied",
+        "  A-tests — not-evaluated, 0 of 3 criteria satisfied",
         "    one [test]: not-evaluated — cargo-nextest is not installed; install it with `cargo install cargo-nextest --version 0.9.151 --locked`",
         "    none [test]: unlinked — no test link names the criterion",
         "  verify.link-misplaced: tests/it.rs:1:",
@@ -652,16 +651,12 @@ fn the_cli_reports_progress_claims_and_incomplete_runs_and_changes_no_files() {
         &RunResults::not_run("cargo-nextest is not installed"),
     );
     for anchor in report.anchors() {
-        assert!(stdout.contains(&format!(
-            "  {} (draft) — {},",
-            anchor.id,
-            anchor.state.as_str()
-        )));
+        assert!(stdout.contains(&format!("  {} — {},", anchor.id, anchor.state.as_str())));
     }
     let (code, stdout, _) = cli(&book, &["--anchor", "A-tests", "--method", "test"]);
     assert_eq!(code, Some(0));
     assert!(stdout.contains("scope: anchors A-tests; methods test"));
-    assert!(!stdout.contains("A-unlinked (draft)"));
+    assert!(!stdout.contains("  A-unlinked —"));
 
     for (args, message) in [
         (vec!["--anchor", "no-such"], "verify.invalid-scope"),
@@ -904,7 +899,7 @@ fn roadmaps_are_the_role_chapter_and_its_subtree() {
 fn invalid_records_and_roadmaps_make_the_run_incomplete_with_their_causes() {
     use std::error::Error;
     let book = book("");
-    book.write("docs/design.md", &design().replace("(draft)", "(sure)"));
+    book.write("docs/design.md", &design().replace("`**:", "`** (sure):"));
     let error = plan(&book.config(), Scope::default()).unwrap_err();
     assert!(
         error.to_string().starts_with("verify.invalid-records"),
@@ -1914,11 +1909,8 @@ fn behavior() {
     #[test]
     fn json_preserves_partial_evidence_and_outstanding_proof_guards() {
         let book = book("");
-        book.write("docs/design.md", &design().replace("(draft)", "(accepted)"));
-        book.write(
-            "docs/authority.md",
-            &AUTHORITY.replace("(draft)", "(accepted)"),
-        );
+        // Version 1 consumers still see every Book anchor as accepted, including older headings.
+        book.write("docs/design.md", &design().replace("`**:", "`** (draft):"));
         book.write(
             "src/bin/tool.rs",
             "/// anchorbook: A-tests#one\n#[test]\nfn same_name() {}\n",
@@ -1950,6 +1942,7 @@ fn behavior() {
         let output = json_report(&result);
         assert_eq!(output["outcome"], "progress");
         assert_eq!(output["chapters"][0]["anchors"][0]["status"], "accepted");
+        assert!(anchor_book::adapters::verify::format_report(&result).contains("  A-tests — "));
         assert_eq!(criterion(&output, "A-tests", "one")["state"], "satisfied");
         assert_eq!(criterion(&output, "A-tests", "both")["state"], "satisfied");
         assert_eq!(
@@ -2070,7 +2063,7 @@ fn behavior() {
                 "records" => {
                     book.write(
                         "docs/design.md",
-                        &anchor("A-test", &[("works", "test")]).replace("(draft)", "(bogus)"),
+                        &anchor("A-test", &[("works", "test")]).replace("`**:", "`** (bogus):"),
                     );
                     "record."
                 }
@@ -2251,7 +2244,7 @@ fn every_declared_criterion_needs_current_passing_evidence_through_the_cli() {
             assert_eq!(anchor["criteria"].as_array().unwrap().len(), 2);
             let (_, text, _) = cli_with(&b, &[], &runner.env);
             assert!(
-                text.contains(&format!("A-borrowing (draft) — {expected}")),
+                text.contains(&format!("A-borrowing — {expected}")),
                 "{text}"
             );
             assert!(

@@ -67,8 +67,9 @@ fn current_book_records() {
             .find(|c| c.path == record.location().path())
             .unwrap()
             .content;
-        assert!(
-            source[record.location().range()].starts_with(&format!("> **`{}`** (", record.id()))
+        assert_eq!(
+            source[record.location().range()].lines().next().unwrap(),
+            format!("> **`{}`**: **{}**", record.id(), record.title())
         );
     }
 }

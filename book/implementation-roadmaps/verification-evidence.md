@@ -468,7 +468,7 @@ sensitivity execution remain unimplemented.
 
 **Identifier:** `verification-evidence-7`
 
-**Dependencies:** The existing authority proof and the pinned Verus release documented in CONTRIBUTING. No engine tooling is required. This is a prototyping experiment: it changes no engine code or Book records, and its results do not verify any anchor.
+**Dependencies:** The authority proof and the pinned Verus release used for this experiment. To reproduce the historical changes, use the scripts and validator at `b85b0de`. This experiment supplies no verification evidence for the current validator.
 
 **Design basis:** [Guards](../design/verification.md#guards), [proof guards](../design/verification-evidence.md#proof-guards), and the [authority proof](../design/rust-engine.md#authority-proof).
 

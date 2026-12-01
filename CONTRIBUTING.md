@@ -325,13 +325,7 @@ loop run forever, so tests can only time out, while each loop's `decreases` clau
 makes verification reject them. Mutation results assess the tests; a deliberate
 code defect separately tests that the proof rejects it.
 
-After changing the validator or its specification, demonstrate that the proof
-still rejects a defect: in a disposable copy, make a deliberate behavioral change,
-such as making the accepted-status check always pass, confirm that verification
-fails, then verify the unchanged source again. A timeout or tool failure is
-inconclusive. Never weaken a specification or add an assumption to make a proof
-pass. The planned [sensitivity guard](book/design/verification.md#guards)
-automates this check.
+After changing the validator or its specification, demonstrate that the proof still rejects a defect: in a disposable copy, make a deliberate behavioral change, such as letting an anchor with no authority pass, confirm that verification fails, then verify the unchanged source again. A timeout or tool failure is inconclusive. Never weaken a specification or add an assumption to make a proof pass. The planned [sensitivity guard](book/design/verification.md#guards) automates this check.
 
 ### GitHub authority proof
 

@@ -1,8 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::{
-    Chapter, Diagnostic, Problem, Record, RecordData, RecordErrors, SourceLocation, Status,
-    authority, lines,
+    Chapter, Diagnostic, Problem, Record, RecordData, RecordErrors, SourceLocation, authority,
+    lines,
 };
 
 /// An immutable, validated collection. Construction is all-or-nothing.
@@ -80,8 +80,8 @@ fn covering_criteria(candidates: &[lines::Candidate], diagnostics: &mut Vec<Diag
 ///
 /// # Errors
 /// Returns located, sorted diagnostics for malformed input, invalid definitions,
-/// duplicate identities, unresolved or repeated references, and acceptance-state
-/// conflicts. There is no partially successful inventory. Does not inspect files
+/// duplicate identities, and unresolved or repeated references.
+/// There is no partially successful inventory. Does not inspect files
 /// or evaluate anchor criteria, project structure, or implementation evidence.
 pub fn read_records(chapters: &[Chapter<'_>]) -> Result<RecordInventory, RecordErrors> {
     let mut diagnostics = Vec::new();
@@ -143,7 +143,6 @@ pub fn read_records(chapters: &[Chapter<'_>]) -> Result<RecordInventory, RecordE
                     Some(super::RecordKind::Decision) => authority::Kind::Decision,
                     Some(super::RecordKind::Requirement) | None => authority::Kind::Requirement,
                 },
-                design_accepted: record.is_some_and(|r| r.status() == Status::Accepted),
                 references: record
                     .map(|r| {
                         r.references()
@@ -212,10 +211,6 @@ pub fn read_records(chapters: &[Chapter<'_>]) -> Result<RecordInventory, RecordE
             authority::Failure::WrongTargetKind => (
                 Problem::WrongTargetKind,
                 "authority exists with the wrong record kind",
-            ),
-            authority::Failure::IncompatibleStatus => (
-                Problem::IncompatibleStatus,
-                "accepted records must cite accepted authority",
             ),
             authority::Failure::MissingAuthority => {
                 unreachable!("missing authority has no reference index")

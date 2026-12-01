@@ -62,7 +62,7 @@ fn adapter_preserves_json_causes_and_record_diagnostics() {
         {"renderer":"html", "mdbook_version":"0.5.4"},
         {"items":[{"Chapter":{
             "source_path":"a.md", "path":"a.md", "sub_items":[],
-            "content":"> **`R-x`** (draft): **X**\n> Statement: S.\n"
+            "content":"> **`R-x`**: **X**\n> Statement: S.\n"
         }}]}
     ]);
     let error = preprocess(&request.to_string()).unwrap_err();
