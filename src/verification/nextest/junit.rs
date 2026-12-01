@@ -178,7 +178,10 @@ mod tests {
         let xml = r#"<?xml version="1.0"?>
 <testsuites tests="9" errors="1" failures="1" skipped="1">
   <testsuite name="p::t" tests="3" failures="1" errors="1" skipped="0">
-    <testcase name="a::passes" classname="p::t" time="0.1"/>
+    <properties><property name="seed" value="1"/></properties>
+    <testcase name="a::passes" classname="p::t" time="0.1">
+      <properties><property name="attempt" value="1"/></properties>
+    </testcase>
     <testcase name="a::fails" classname="p::t"><failure>boom</failure><rerunFailure/></testcase>
     <testcase name="errors" classname="p::t"><error message="x"/></testcase>
   </testsuite>
