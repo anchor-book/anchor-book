@@ -37,7 +37,7 @@ and identifiers. They illustrate intent, not a command language or required form
 | Port a system | “Help me port [source] to [target], starting with compatibility and [capability].” | Agreed target constraints, source research, and target design before implementation milestones. |
 | Work out a design | “Design [capability]. Explain the options, failure cases, and guarantees that need my judgment.” | Coherent design and consequential choices, following [constraint coverage](#surface-design-constraints-and-anchor-coverage). |
 | Plan and assign work | “Propose the next milestone from this design”; then “Implement [milestone] using the agreed design.” | A bounded proposal followed by an explicit assignment when prerequisites hold. |
-| Assess progress | “What works, what is verified, and what remains uncertain?” | Current scoped evidence and gaps, distinct from acceptance and roadmap labels. |
+| Assess progress | “What works, what is verified, and what remains uncertain?” | Current scoped evidence and gaps, distinct from the agreed design and recorded milestone progress. |
 | Change direction | “Show how [new need] changes the design and existing work.” | A [proposed Book change](#propose-a-design-change) showing which guarantees and roadmap work would change. |
 | Repair or resume | “Reconcile missing design before adding implementation work”; or “Continue the assigned milestone.” | Preserved agreements and evidence, with the actual next work identified. |
 

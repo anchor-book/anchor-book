@@ -1,9 +1,6 @@
 ## Work with the engineer
 
-Iterate on design together, distinguishing unresolved proposals from accepted
-decisions. Use component and sequence diagrams where they clarify behavior.
-When the relevant design is clear enough, propose a roadmap for agreement.
-A draft roadmap is not agreed work; a written design is not implemented behavior.
+Use the Book for agreed design and discuss unresolved choices with the engineer. Use component and sequence diagrams where they clarify behavior. When the relevant design is clear enough, propose a roadmap for agreement.
 
 For implementation, read the assigned part of the agreed roadmap, its referenced
 design, governing requirements and decisions, and completion criteria. Implement
@@ -47,31 +44,22 @@ Merging a design change updates the goal. Record implementation progress in the 
 
 ## Work in the project's phase
 
-The project phase sets working expectations for the current development iteration.
-Read the phase from `[project].phase` in the project's `anchorbook.toml` when
-configuration is in use. Otherwise, use the explicit phase declaration in the
-project's Book. Keep one authoritative phase setting; do not infer it from the
-presence of draft records or unfinished code.
+The project phase sets working expectations for the current iteration. Read `[project].phase` from `anchorbook.toml` when configured. Otherwise, read the explicit phase declaration in the Book.
 
-Every phase repeats **design, agree on a roadmap, build and verify, reconcile
-what was learned**. Phase, record acceptance, milestone progress, and verification
-evidence describe different things; one does not automatically establish another.
+Every phase repeats **design, agree on a roadmap, build and verify, reconcile what was learned**. The Book records the agreed design, milestones record work progress, and tests or proofs establish what has been verified.
 
 | Phase | Working expectations |
 | --- | --- |
-| **Port** | Reconstruct an existing system and build an agreed target. Use the additional port guidance from the configured contract. Scoped experiments may use draft designs; implementation requires accepted governing design and authority. Record compatibility choices and incorporate discoveries into the target design. |
-| **Prototyping** | Draft designs can guide assigned experiments. Evolve design, schemas, roadmaps, and implementation together. Even a provisional roadmap states the experiment's scope, intended learning or outcome, and assessment. Record results, changes, and unresolved questions. |
-| **Building** | Before assigned implementation starts, its governing design, requirements, decisions, and anchors must be accepted. Later design changes may remain drafts. Agree on changes to governing design before implementing them. |
+| **Port** | Reconstruct an existing system and build an agreed target. Use the additional port guidance from the configured contract. Scoped experiments may explore open questions. Implementation follows the governing design and authority in the Book. Record compatibility choices and incorporate discoveries into the target design. |
+| **Prototyping** | Assigned experiments can explore proposed designs. Evolve design, schemas, roadmaps, and implementation together. Even a provisional roadmap states the experiment's scope, intended learning or outcome, and assessment. Record results, changes, and unresolved questions. |
+| **Building** | Record the governing design, requirements, decisions, and anchors in the Book before assigned implementation starts. Agree on changes to that design before implementing them. |
 | **Complete** | The defined goal is implemented for a recorded scope and revision, with evidence satisfying its verification criteria. Preserve that baseline; further development starts another Prototyping or Building iteration. |
 
 Prototyping does not waive record formats, valid references, assigned scope, or
 truthful reporting. Successful experiments do not automatically accept designs,
 verify anchors, or complete milestones.
 
-The engineer directs phase transitions. Never change phase to bypass a
-prerequisite. Entering Building does not accept draft records; recording Complete
-requires scope, revision, completed work, and verification evidence in the
-roadmap. Configuration or a structural check alone cannot establish completion.
+The engineer directs phase transitions. Recording Complete requires scope, revision, completed work, and verification evidence in the roadmap. Changing the phase cannot satisfy a missing prerequisite.
 
 A scoped prototype can coexist with an accepted system. State its boundaries in
 the agreed roadmap and assignment, preserving the accepted baseline and its

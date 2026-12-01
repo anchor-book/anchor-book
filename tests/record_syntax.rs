@@ -5,7 +5,7 @@ use std::path::Path;
 
 use anchor_book::records::{
     Chapter, DiagnosticCode, Problem, RecordData, RecordErrors, RecordInventory, RecordKind,
-    Status, read_records,
+    read_records,
 };
 
 /// An independent fixture Book: three kinds, prose, and a decision citing no requirement.
@@ -13,15 +13,15 @@ const BOOK: &str = "# Fixture
 
 Prose before the records names `R-inputs-unchanged` in passing.
 
-> **`R-inputs-unchanged`** (accepted): **Inputs stay unchanged**
+> **`R-inputs-unchanged`**: **Inputs stay unchanged**
 > Statement: Reading must not change its input.
 > Source: The reader only observes.
 
-> **`R-fast-reads`** (draft): **Reads are fast**
+> **`R-fast-reads`**: **Reads are fast**
 > Statement: Reading takes linear time.
 > Source: Large Books.
 
-> **`D-in-memory-reader`** (accepted): **Read supplied text**
+> **`D-in-memory-reader`**: **Read supplied text**
 > Choice: The reader takes chapter text from its caller.
 > Requirements: `R-inputs-unchanged`
 > Rationale: Acquisition stays outside validation.
@@ -29,7 +29,7 @@ Prose before the records names `R-inputs-unchanged` in passing.
 > - Open files inside the reader.
 > Reconsider when: A caller cannot supply text.
 
-> **`D-no-index-cache`** (draft): **Keep no index cache**
+> **`D-no-index-cache`**: **Keep no index cache**
 > Choice: Every read starts fresh.
 > Requirements: none
 > Rationale: Nothing to invalidate.
@@ -37,7 +37,7 @@ Prose before the records names `R-inputs-unchanged` in passing.
 > - Cache the index between reads.
 > Reconsider when: Reads become slow.
 
-> **`A-reads-preserve-input`** (draft): **Reading preserves its input**
+> **`A-reads-preserve-input`**: **Reading preserves its input**
 > Property: The reader returns records without changing the supplied text.
 > Authority: `R-inputs-unchanged`; `D-in-memory-reader`; `R-fast-reads`
 > - Criterion `byte-compare` [test]: Compare the text before and after reading.
@@ -47,7 +47,7 @@ Prose before the records names `R-inputs-unchanged` in passing.
 >   - Assumptions: The verifier is trusted.
 >   - Exclusions: Allocation, covered by `byte-compare` and `A-reads-are-linear#timing`.
 
-> **`A-reads-are-linear`** (accepted): **Reading is linear**
+> **`A-reads-are-linear`**: **Reading is linear**
 > Property: Reading time grows linearly with the text.
 > Authority: `R-inputs-unchanged`
 > - Criterion `timing` [test]: Time reads of growing Books.
@@ -58,16 +58,14 @@ fn read(text: &str) -> Result<RecordInventory, RecordErrors> {
 }
 
 /// The heading of a record, parsed from the matched line alone.
-fn heading(line: &str) -> Option<(&str, &str, &str)> {
-    let rest = line.strip_prefix("> **`")?;
-    let (id, rest) = rest.split_once("`** (")?;
-    let (status, rest) = rest.split_once("): **")?;
-    Some((id, status, rest.strip_suffix("**")?))
+fn heading(line: &str) -> Option<(&str, &str)> {
+    let (id, title) = line.strip_prefix("> **`")?.split_once("`**: **")?;
+    Some((id, title.strip_suffix("**")?))
 }
 
 /// anchorbook: A-records-searchable-lines#heading-search
 #[test]
-fn a_heading_search_returns_every_record_with_its_kind_identity_status_and_title() {
+fn a_heading_search_returns_every_record_with_its_kind_identity_and_title() {
     let inventory = read(BOOK).unwrap();
     // The search `^> \*\*`[ARD]-`, applied line by line.
     let found: Vec<_> = BOOK
@@ -79,7 +77,7 @@ fn a_heading_search_returns_every_record_with_its_kind_identity_status_and_title
         .map(|l| heading(l).expect("a matched line is a whole heading"))
         .collect();
     assert_eq!(found.len(), inventory.len());
-    for (id, status, title) in found {
+    for (id, title) in found {
         let record = inventory.get(id).expect("every match is a record");
         let kind = match &id[..2] {
             "A-" => RecordKind::Anchor,
@@ -88,20 +86,7 @@ fn a_heading_search_returns_every_record_with_its_kind_identity_status_and_title
         };
         assert_eq!(record.kind(), kind, "{id}");
         assert_eq!(record.title(), title);
-        let status = if status == "draft" {
-            Status::Draft
-        } else {
-            Status::Accepted
-        };
-        assert_eq!(record.status(), status);
     }
-    // A search for one kind's drafts answers from the matched lines.
-    let draft_decisions: Vec<_> = BOOK
-        .lines()
-        .filter(|l| l.starts_with("> **`D-") && l.contains("`** (draft)"))
-        .collect();
-    assert_eq!(draft_decisions.len(), 1);
-    assert!(draft_decisions[0].contains("D-no-index-cache"));
 }
 
 /// anchorbook: A-records-searchable-lines#reference-search
@@ -310,7 +295,7 @@ fn proof_criteria_carry_their_scope_and_exclusions_name_real_criteria() {
 /// anchorbook: A-records-named-identifiers#identifier-forms
 #[test]
 fn identifiers_state_their_kind_and_never_a_number() {
-    let heading = "> **`R-fast-reads`** (draft): **Reads are fast**";
+    let heading = "> **`R-fast-reads`**: **Reads are fast**";
     for bad in [
         "fast-reads",
         "X-fast-reads",
@@ -336,7 +321,7 @@ fn identifiers_state_their_kind_and_never_a_number() {
     }
     // A record's fields must be those of the kind its code states.
     let mismatch = BOOK
-        .replace(heading, "> **`D-fast-reads`** (draft): **Reads are fast**")
+        .replace(heading, "> **`D-fast-reads`**: **Reads are fast**")
         .replace("`R-fast-reads`", "`D-fast-reads`");
     let (line, found) = single_error(&mismatch);
     assert_eq!(found, "> Statement: Reading takes linear time.");

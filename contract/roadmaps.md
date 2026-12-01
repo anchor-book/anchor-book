@@ -7,14 +7,7 @@ governing requirements, decisions, anchors, and verification criteria. A design
 basis must explain the milestone's intended outcome; a heading, record inventory,
 source description, or list of tasks is insufficient.
 
-Research and design milestones may establish that basis. Give them an agreed
-question or outcome, scope, and assessment. Scoped experiments may use draft
-design under [the project's phase](#work-in-the-projects-phase). Incorporate
-findings and agreed choices into the owning design before proposing implementation
-milestones. Work capability by capability; the whole system's design need not be
-finished first. Apply [constraint and anchor coverage](#surface-design-constraints-and-anchor-coverage)
-before treating the design basis as ready, including when existing design is
-reorganized without implementation changes.
+Research and design milestones may establish that basis. Give them an agreed question or outcome, scope, and assessment. Scoped experiments may explore proposed designs under [the project's phase](#work-in-the-projects-phase). Incorporate findings and agreed choices into the owning design before proposing implementation milestones. Work capability by capability; the whole system's design need not be finished first. Apply [constraint and anchor coverage](#surface-design-constraints-and-anchor-coverage) before treating the design basis as ready, including when existing design is reorganized without implementation changes.
 
 Keep source inventories and exploratory notes in the research location named by
 project guidance. If none is defined, propose a suitable location and record it

@@ -29,19 +29,19 @@ and the runner's other states are anchored in
 [Running Verification](verification-evidence.md#anchors) and
 [Project Integration](project-integration.md#A-project-verus-evidence).
 
-> **`A-verify-proof-sensitive`** (draft): **Proofs reject defects in the code they cover**
+> **`A-verify-proof-sensitive`**: **Proofs reject defects in the code they cover**
 > Property: For every proof criterion in scope, verify applies deliberate behavioral changes to the executable bodies of the criterion's linked functions, one at a time, and verifies the complete target for each. Every change that still verifies is reported at its source location. The proof method is satisfied only when every surviving change is detected by the linked tests of a criterion that its exclusions name. An unclassified survivor means the specification does not constrain that behavior, and the proof method fails.
 > Authority: `R-proofs-establish-criteria`
 > - Criterion `surviving-changes` [test]: In a fixture whose specification omits one rule, the change that violates that rule verifies and is reported as an unclassified survivor, failing the proof method; once the specification states the rule, the same change fails verification and the method can be satisfied.
 > - Criterion `classified-survivors` [test]: A survivor is classified as excluded only when the linked tests of a criterion named in the exclusions fail against the same change. A judgment of equivalence supplies no evidence; other survivors remain unresolved and fail the method. Specifications and proofs are never changed.
 > - Criterion `uninformative-changes` [test]: Changes that do not build are listed as unviable; changes rejected only by overflow, bounds, or termination obligations are reported with the failing obligation; a timed-out run makes the proof method inconclusive. None of these counts as a survivor or as detection by the claim.
 
-> **`A-verify-proof-nonvacuous`** (draft): **Proof contracts can be met by some real input**
+> **`A-verify-proof-nonvacuous`**: **Proof contracts can be met by some real input**
 > Property: A linked function with preconditions contributes satisfied proof evidence only when a verified witness, linked to the same criterion, establishes those preconditions for at least one input it constructs. A function whose preconditions cannot hold verifies any postcondition, so without a witness its proof method has no evidence, and a witness that fails verification fails the method. Functions without preconditions need no witness.
 > Authority: `R-proofs-establish-criteria`
 > - Criterion `witness-required` [test]: Fixtures with linked functions whose preconditions are unsatisfiable, satisfiable but unwitnessed, and witnessed by a verified witness function produce no-evidence, no-evidence, and satisfied proof methods; a witness that fails verification fails the method.
 
-> **`A-verify-programmatic-only`** (accepted): **Judgments cannot count as verification**
+> **`A-verify-programmatic-only`**: **Judgments cannot count as verification**
 > Property: Anchor criteria declare only test and proof methods. Verify derives satisfaction from current executable results and programmatic proof guards, never from a human or agent judgment. Unsupported review declarations fail validation; an approval record cannot replace missing, failing, or unevaluated checks.
 > Authority: `R-programmatic-verification`
 > - Criterion `methods` [test]: The record reader and actual verify command reject review-only and mixed test/review criteria with located diagnostics; the CLI rejects a review method selector. Test, proof, and both method orders remain valid.
@@ -202,16 +202,7 @@ and rest on no unrecorded assumption.
 | Current code and specifications | Input identities checked before and after evaluation | Mechanical |
 | No project assumptions | Trust policy: assumptions and trusted bodies fail the method | Mechanical |
 
-**Sensitivity** is whether a proof detects defects in the code it covers; it is
-to proofs what mutation testing is to tests. A deliberate change to a linked
-function that still verifies is a **survivor**: it shows behavior the
-specification does not constrain. For example, changing the authority validator's accepted-status check
-to always pass must fail verification; if it verifies, the specification missed
-the status rule. A survivor in behavior the criterion deliberately excludes, such
-as which failure kind is reported, is expected; it must then be caught by the
-covering criterion's tests, which cross-checks the exclusion. Changes apply only
-to executable code; changing a proof or specification tests nothing about the
-system.
+**Sensitivity** is whether a proof detects defects in the code it covers; it is to proofs what mutation testing is to tests. A deliberate change to a linked function that still verifies is a **survivor**: it shows behavior the specification does not constrain. For example, if the validator permits an anchor with no authority, its proof must fail. A passing proof for that change would expose a gap in the specification. A survivor in behavior the criterion deliberately excludes, such as which failure kind is reported, is expected; it must then be caught by the covering criterion's tests, which cross-checks the exclusion. Changes apply only to executable code; changing a proof or specification tests nothing about the system.
 
 A proof is **vacuous** when it holds only because its preconditions can never be
 met: Verus proves any guarantee of a function nobody can call. A **witness** is a

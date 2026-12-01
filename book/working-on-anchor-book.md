@@ -31,19 +31,15 @@ Use these definitions and conventions while authoring this Book:
   meanings or conflicts, and preserve the ownership of both tables. This engine's
   checkout supplies its standard definitions; consumers identify their selected
   revision and use matching authoring references. Reconcile terminology after
-  changes to its owning design, distinguishing record acceptance, milestone
+  changes to its owning design, distinguishing agreed design, milestone
   progress, and computed verification. The glossary does not supply runtime
   capability: use the available-tool descriptions below.
 - [Roadmap Definitions](design/roadmap-definitions.md) defines milestone
   structure, identifiers, planned coverage, statuses, and evidence records.
 
-Write records in the [record syntax](design/anchor-definitions.md#record-syntax),
-following the existing records; the engine reads no other form.
+Write records in the [record syntax](design/anchor-definitions.md#record-syntax). The records in this Book use the current format.
 
-The record syntax and fields are unpublished drafts that we are refining through use.
-Follow their documented evolution policy and update the syntax, affected records,
-and validation expectations together. Per-capability phase configuration is not
-currently defined.
+When changing the record format, update the syntax, affected records, validation expectations, and migration guidance together. Per-capability phase configuration is not currently defined.
 
 ## Research, questions, and design ownership
 

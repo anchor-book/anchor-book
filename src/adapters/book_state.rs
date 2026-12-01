@@ -3,7 +3,7 @@ use super::check::{path, safe};
 use crate::{
     checking::{BookComponent, BookState, ChapterTarget, Location, ObservedMilestone},
     configuration::{Phase, SectionScope},
-    records::{RecordKind, Status},
+    records::RecordKind,
 };
 use std::{collections::BTreeSet, fmt::Write, path::Path};
 
@@ -137,25 +137,14 @@ pub fn format_state(state: &BookState, base: Option<&Path>) -> String {
         );
     }
     if let Some(records) = &state.records {
-        text.push_str("records (design acceptance; observed Book chapters):\n");
+        text.push_str("records (observed Book chapters):\n");
         for (kind, label) in [
             (RecordKind::Anchor, "anchors"),
             (RecordKind::Requirement, "requirements"),
             (RecordKind::Decision, "decisions"),
         ] {
-            let draft = records
-                .records()
-                .filter(|r| r.kind() == kind && r.status() == Status::Draft)
-                .count();
-            let accepted = records
-                .records()
-                .filter(|r| r.kind() == kind && r.status() == Status::Accepted)
-                .count();
-            let _ = writeln!(
-                text,
-                "  {label}: {} ({draft} draft, {accepted} accepted)",
-                draft + accepted
-            );
+            let count = records.records().filter(|r| r.kind() == kind).count();
+            let _ = writeln!(text, "  {label}: {count}");
         }
     } else {
         text.push_str("records: unavailable; counts are unknown\n");

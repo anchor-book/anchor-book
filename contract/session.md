@@ -56,7 +56,7 @@ Use this template only when the engineer explicitly requests a full readiness re
 - Phase: [recorded phase and its source]
 - Structural check: [command, result, evaluated scope, and remaining findings;
   state what the check does not establish]
-- Book coverage: [design areas covered and acceptance status of governing records]
+- Book coverage: [design areas covered, governing records, and gaps]
 - Implemented: [what the Book records as implemented, with source references]
 - Verification: [recorded evidence, coverage gaps and limitations, with source
   references and tested revisions where recorded; distinguish checks run now]
@@ -88,9 +88,7 @@ assigned in this session, including scoped prototyping experiments.]
 
 For the requested full report, keep all three main sections even when information is unavailable. Use **Not recorded** for absent Book facts and explain access gaps. If there are no open milestones, say so under Open work and retain the Ready milestones section. Link to the source chapters or records.
 
-An implementation milestone needs governing design that meets the phase's
-acceptance requirements before it is ready to start; report missing design as
-the next work, following [design before roadmaps](#design-before-roadmaps).
+An implementation milestone needs governing design in the Book before it is ready to start. Report missing design as the next work, following [design before roadmaps](#design-before-roadmaps).
 
 Report statuses and evidence as the Book records them. Task checkmarks, anchor
 references, passing linked tests, and a passing structural check do not establish

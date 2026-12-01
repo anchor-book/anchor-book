@@ -13,7 +13,7 @@ use anchor_book::{
 use fixture::{Book, CONFIG, SUMMARY};
 use std::{fs, path::Path, process::Command};
 
-const RECORDS: &str = "# Design\n\n> **`R-input`** (accepted): **Known inputs**\n> Statement: Inputs have a known origin.\n> Source: Engineer.\n\n> **`A-current`** (accepted): **Current observations**\n> Property: Observations retain their source.\n> Authority: `R-input`\n> - Criterion `holds` [test]: Inspect independently supplied inputs.\n\n> **`R-future`** (draft): **Future behavior**\n> Statement: A proposed extension.\n> Source: Proposal.\n\n> **`A-preview`** (draft): **Preview property**\n> Property: A proposed guarantee.\n> Authority: `R-future`\n> - Criterion `holds` [test]: Exercise the extension.\n\n> **`D-local`** (draft): **Use local sources**\n> Choice: Read local sources.\n> Requirements: `R-input`\n> Rationale: Sources are inspectable.\n> Alternatives:\n> - A cached catalog.\n> Reconsider when: Distribution is required.\n";
+const RECORDS: &str = "# Design\n\n> **`R-input`**: **Known inputs**\n> Statement: Inputs have a known origin.\n> Source: Engineer.\n\n> **`A-current`**: **Current observations**\n> Property: Observations retain their source.\n> Authority: `R-input`\n> - Criterion `holds` [test]: Inspect independently supplied inputs.\n\n> **`R-future`**: **Future behavior**\n> Statement: Extension inputs have a known origin.\n> Source: The extension interface.\n\n> **`A-preview`**: **Preview property**\n> Property: Preview results retain their source.\n> Authority: `R-future`\n> - Criterion `holds` [test]: Exercise the extension.\n\n> **`D-local`**: **Use local sources**\n> Choice: Read local sources.\n> Requirements: `R-input`\n> Rationale: Sources are inspectable.\n> Alternatives:\n> - A cached catalog.\n> Reconsider when: Distribution is required.\n";
 
 fn milestone(id: &str, status: &str, outcome: &str) -> String {
     format!(
@@ -137,9 +137,9 @@ fn current_sources_supply_phase_navigation_records_and_authored_work() {
         let text = format_observation(&observed);
         assert!(text.contains("components: configuration complete; navigation complete; records complete; roadmaps complete;"));
         assert!(text.contains("chapters: 3 local, 1 draft, 1 external, 0 unresolved"));
-        assert!(text.contains("anchors: 2 (1 draft, 1 accepted)"));
-        assert!(text.contains("requirements: 2 (1 draft, 1 accepted)"));
-        assert!(text.contains("decisions: 1 (1 draft, 0 accepted)"));
+        assert!(text.lines().any(|line| line.trim() == "anchors: 2"));
+        assert!(text.lines().any(|line| line.trim() == "requirements: 2"));
+        assert!(text.lines().any(|line| line.trim() == "decisions: 1"));
         assert!(text.contains("Proposed 1; Ready 1; In progress 1; Blocked 1; Complete 1;"));
         assert!(text.contains("verification: not run by check"));
         assert!(!text.contains("Tests passed on an earlier revision"));

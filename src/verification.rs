@@ -208,7 +208,7 @@ pub struct Claim {
 pub struct PlannedAnchor {
     /// Anchor identifier.
     pub id: String,
-    /// Design acceptance status.
+    /// Compatibility field for 0.1 callers. All Book anchors are accepted.
     pub status: Status,
     /// Source-relative chapter path.
     pub chapter: PathBuf,
@@ -293,7 +293,7 @@ pub struct AnchorReport {
     pub id: String,
     /// Anchor definition in its Book chapter.
     pub location: SourceLocation,
-    /// Design acceptance status.
+    /// Compatibility field for 0.1 callers. All Book anchors are accepted.
     pub status: Status,
     /// Combined state of its criteria.
     pub state: State,

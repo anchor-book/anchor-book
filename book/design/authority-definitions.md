@@ -9,30 +9,17 @@ Authority establishes why an anchor's property must hold. An anchor can be based
 
 Design explains the intended system; authority explains the obligations and choices that govern it. Anchors cite those records so readers can trace each property to its justification.
 
-Each record states its own status: `accepted` records are part of the agreed goal design, and `draft` records are still under review. Each uses the [structured authority format](authority-definitions.md); anchors cite its typed identity. The engine validates those references, while review establishes whether the authority justifies the property. Acceptance, implementation, and verification remain separate claims.
+Every record in the Book belongs to the agreed design. Anchors cite authority by its typed identifier. The engine checks that the reference resolves, and reviewers judge whether the authority justifies the property.
 
 ## Evolving the authority model
 
-The authority model remains provisional. Its fields, which fields are required,
-record kinds, acceptance states, and relationships will be refined through use.
-Maintain one defined current syntax while experimenting. When it changes, update
-the affected records, examples, and validation expectations together. Preserve
-record identities when their meaning is unchanged; reconcile references when it
-changes. Propose syntax changes rather than adding ad hoc fields.
+Maintain one current syntax for authority fields, record kinds, and relationships. When it changes, update the affected records, examples, and validation expectations together. Preserve record identities when their meaning is unchanged and reconcile references when it changes.
 
-The syntax is an unpublished draft that can evolve in place with this Book.
-Before publication, define compatibility and migration policy for consuming
-Books; subsequent changes follow that policy. Accepting a record does not freeze
-its syntax. An authority change need not change anchors unless it affects how
-anchors identify or interpret authority references.
+When changing the published syntax, explain how consuming Books migrate. An authority change affects anchors when it changes how they identify or interpret authority references.
 
 ## One form for each record kind
 
-A requirement or decision is one blockquote whose identifier's kind code, `R` or
-`D`, states its kind; there is no separate kind field. The
-[heading, identifier, status, paragraph, reference, and line-accounting rules](anchor-definitions.md#record-syntax)
-apply to all three kinds. Headings, links, prose, aliases, and alternate forms do
-not define records. Examples inside code blocks are excluded from the inventory.
+A requirement or decision is one blockquote whose identifier's kind code, `R` or `D`, states its kind; there is no separate kind field. The [heading, identifier, paragraph, reference, and line-accounting rules](anchor-definitions.md#record-syntax) apply to all three kinds. Headings, links, prose, aliases, and alternate forms do not define records. Examples inside code blocks are excluded from the inventory.
 
 Every field listed for a kind is required, in the listed order, with no defaults.
 Unknown, repeated, or misordered labels and malformed headings are errors. Do not
@@ -52,7 +39,7 @@ Requirement and decision identifiers follow the [identifier rules](anchor-defini
 | `Source:` | Nonempty; where the requirement comes from |
 
 ```markdown
-> **`R-observation-only`** (draft): **Preserve the project during checking**
+> **`R-observation-only`**: **Preserve the project during checking**
 > Statement: Checking must leave project content and directory entries unchanged.
 > Source: The product separates inspection from operations that create or manage Book content.
 ```
@@ -72,7 +59,7 @@ accurate or whether the requirement is appropriate.
 | `Reconsider when:` | Nonempty; the conditions for revisiting the choice |
 
 ```markdown
-> **`D-separate-check-and-repair`** (draft): **Keep checking separate from repair**
+> **`D-separate-check-and-repair`**: **Keep checking separate from repair**
 > Choice: The checker observes and reports; repairs are separate actions.
 > Requirements: `R-observation-only`
 > Rationale: A caller can inspect defects without changing the inputs being diagnosed.
@@ -115,23 +102,11 @@ Validate the whole inventory, including unreferenced definitions:
 - Each reference must resolve to an existing record of the required kind.
   A matching heading or HTML target cannot satisfy it.
 - Repeated references within a field are errors.
-- Every authority cited by an accepted anchor must be accepted. Every requirement
-  cited by an accepted decision must be accepted. Draft records may reference
-  either draft or accepted authority. Validation checks all these edges, including
-  the requirements behind an accepted decision.
+- Check the requirements cited by every decision, including decisions no anchor cites.
 
-If a target definition is malformed, report that definition error and identify
-the dependent reference as unresolved due to invalid authority. Do not treat it
-as a valid target or fabricate a separate missing-record cause. Report missing,
-wrong-kind, duplicate, and incompatible-status references at their source, with
-the target location when available. Any invalid record or relationship prevents
-a passing record-validation result.
+If a target definition is malformed, report that definition error and identify the dependent reference as unresolved due to invalid authority. Do not treat it as a valid target or fabricate a separate missing-record cause. Report missing, wrong-kind, and repeated references at their source, with the target location when available. Any invalid record or relationship prevents a passing record-validation result.
 
-Removing a referenced record therefore breaks validation. Renaming an identifier
-requires updating its references. Cross-Book references, retirement, and
-supersession are outside the current draft. We can design them as the authority
-model evolves, updating the syntax and records together rather than allowing
-unrecognized fields to acquire meaning implicitly.
+Removing a referenced record therefore breaks validation. Renaming an identifier requires updating its references. Cross-Book references, retirement, and supersession are outside the current model. We can design them as the authority model evolves, updating the syntax and records together rather than allowing unrecognized fields to acquire meaning implicitly.
 
 ## Authored relationships and derived views
 
@@ -140,7 +115,4 @@ The engine derives backlinks from that index without reverse-reference fields on
 targets. The preprocessor renders the validated model; rendered links do not
 supply identity to validation.
 
-Valid references establish structural consistency and declared acceptance status.
-They do not prove that an authority justifies a property, that a human actually
-approved a status change, or that the system implements it. Those remain review
-and evidence responsibilities.
+Valid references establish structural consistency. Design review evaluates whether an authority justifies a property. Tests and proofs establish whether the implementation meets its verification criteria.

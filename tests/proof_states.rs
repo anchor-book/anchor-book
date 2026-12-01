@@ -26,7 +26,7 @@ fn book() -> fixture::Book {
         "Cargo.toml",
         "[package]\nname = \"fixture\"\nversion = \"0.1.0\"\n",
     );
-    b.write("docs/authority.md", "> **`R-rule`** (draft): **A rule**\n> Statement: Preserve the specified behavior.\n> Source: Independent fixture.\n");
+    b.write("docs/authority.md", "> **`R-rule`**: **A rule**\n> Statement: Preserve the specified behavior.\n> Source: Independent fixture.\n");
     let criterion = |id, methods| {
         format!(
             "> - Criterion `{id}` [{methods}]: Preserve the specified behavior.\n>   - Domain: All inputs.\n>   - Boundary: Production functions.\n>   - Assumptions: Verifier and compiler.\n>   - Exclusions: None.\n"
@@ -34,7 +34,7 @@ fn book() -> fixture::Book {
     };
     let anchor = |id, criteria| {
         format!(
-            "> **`{id}`** (draft): **Preserve behavior**\n> Property: The behavior holds.\n> Authority: `R-rule`\n{criteria}\n"
+            "> **`{id}`**: **Preserve behavior**\n> Property: The behavior holds.\n> Authority: `R-rule`\n{criteria}\n"
         )
     };
     b.write(

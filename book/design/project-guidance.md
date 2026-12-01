@@ -109,23 +109,9 @@ Label optional or proposed concepts as such. Include technical vocabulary in the
 
 ### Authoring and maintenance
 
-Use the selected engine version's standard definitions and record that version
-when copying them into a consumer Book. Resolve their links to that version's
-authoring material rather than copying this repository's relative paths into
-another project. If references are unavailable, identify the gap; do not invent
-definitions or claim the copy is current. Project entries link to the consumer's
-own definitions. A changed definition is reviewed in its owning design before
-the table is reconciled; editing the glossary alone does not change a requirement,
-anchor, or accepted decision.
+Use the selected engine version's standard definitions and record that version when copying them into a consumer Book. Resolve their links to that version's authoring material rather than copying this repository's relative paths into another project. If references are unavailable, identify the gap; do not invent definitions or claim the copy is current. Project entries link to the consumer's own definitions. A changed definition is reviewed in its owning design before the table is reconciled; editing the glossary alone does not change a requirement, anchor, or decision.
 
-On upgrade, compare standard terms with the newly selected engine version and
-reconcile the standard table and its references. Preserve project terms and
-surrounding prose; surface collisions or local edits to shared meanings for
-resolution. A project-specific sense gets a qualified name and its own entry.
-For example, “record status” describes design acceptance, “milestone status”
-describes work progress, and an evidence state describes verification. None
-substitutes for the others. Keep obsolete terminology only when a compatibility
-note helps readers find the current definition.
+On upgrade, compare standard terms with the newly selected engine version and reconcile the standard table and its references. Preserve project terms and surrounding prose; surface collisions or local edits to shared meanings for resolution. A project-specific sense gets a qualified name and its own entry. For example, a Book record describes agreed design, milestone status describes work progress, and an evidence state describes verification. Keep obsolete terminology only when a compatibility note helps readers find the current definition.
 
 This structure supports manual adoption without a new configuration key.
 The guidance template asks for the terminology location; it does not supply

@@ -55,8 +55,8 @@ fn book() -> fixture::Book {
     for path in PATHS {
         book.write(&format!("docs/{path}"), "# Context\n");
     }
-    book.write("docs/design.md", "# Overview\n\n> **`A-result`** (draft): **The result holds**\n> Property: The defined result holds.\n> Authority: `R-result`\n> - Criterion `holds` [test]: Assert the result.\n");
-    book.write("docs/authority.md", "# Requirements\n\n> **`R-result`** (draft): **Require a result**\n> Statement: The result must hold.\n> Source: The fixture.\n");
+    book.write("docs/design.md", "# Overview\n\n> **`A-result`**: **The result holds**\n> Property: The defined result holds.\n> Authority: `R-result`\n> - Criterion `holds` [test]: Assert the result.\n");
+    book.write("docs/authority.md", "# Requirements\n\n> **`R-result`**: **Require a result**\n> Statement: The result must hold.\n> Source: The fixture.\n");
     for (path, number) in [
         ("roadmap.md", 1),
         ("nested/work.md", 2),

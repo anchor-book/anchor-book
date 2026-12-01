@@ -85,12 +85,8 @@ pub fn format_report(report: &Report) -> String {
                 .count();
             let _ = writeln!(
                 out,
-                "  {} ({}) — {}, {} of {} satisfied",
+                "  {} — {}, {} of {} satisfied",
                 anchor.id,
-                match anchor.status {
-                    crate::records::Status::Draft => "draft",
-                    crate::records::Status::Accepted => "accepted",
-                },
                 anchor.state.as_str(),
                 satisfied,
                 plural(anchor.criteria.len(), "criterion", "criteria")

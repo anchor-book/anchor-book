@@ -31,11 +31,11 @@ pub enum RecordKind {
     Decision,
 }
 
-/// Acceptance of a design record, not implementation or verification status.
+/// Legacy design status from the 0.1 API. Every Book record is accepted.
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq)]
 #[serde(rename_all = "lowercase")]
 pub enum Status {
-    /// Still under design review.
+    /// Historical value for reading data from older engines.
     Draft,
     /// Accepted into the intended design.
     Accepted,
@@ -182,7 +182,6 @@ pub enum RecordData {
 pub struct Record {
     pub(super) id: String,
     pub(super) title: String,
-    pub(super) status: Status,
     pub(super) data: RecordData,
     pub(super) location: SourceLocation,
     pub(super) body: SourceLocation,
@@ -197,9 +196,9 @@ impl Record {
     pub fn title(&self) -> &str {
         &self.title
     }
-    /// Authored design-acceptance state.
+    /// Kept for 0.1 callers. Membership in the Book establishes design acceptance.
     pub fn status(&self) -> Status {
-        self.status
+        Status::Accepted
     }
     /// Kind-specific data without parser or renderer dependencies.
     pub fn data(&self) -> &RecordData {

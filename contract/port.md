@@ -20,12 +20,7 @@ for a capability from research and agreed choices before proposing its
 implementation milestones. Source behavior recorded only in a roadmap or
 migration inventory is not target design.
 
-Scoped experiments may use draft designs to resolve questions. Assigned
-implementation requires accepted governing design and authority, as in Building;
-Port does not treat every task as an experiment. Apply the implementation testing
-requirements to that work. Verify selected behavior and deliberate differences
-with representative scenarios, including failures, against the target criteria.
-Source tests inform these checks without defining the target's requirements.
+Scoped experiments may explore proposed designs. Assigned implementation follows the governing design and authority in the Book, as in Building; Port does not treat every task as an experiment. Apply the implementation testing requirements to that work. Verify selected behavior and deliberate differences with representative scenarios, including failures, against the target criteria. Source tests inform these checks without defining the target's requirements.
 
 Keep migration inventories and comparisons separate from durable target design.
 Ongoing parity, source tracking, and dependencies on the original system require

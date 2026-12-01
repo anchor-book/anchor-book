@@ -69,8 +69,8 @@ class CampaignScopeTests(GitFixture):
         self.commit({path: "# Explanation\n\nRevised prose.\n"})
         self.assertEqual(self.scope("proof", "push", base), "none")
         for before, after in [
-            ("# Example\n", "> **`A-example`** (draft): **Example**\n"),
-            ("> **`A-example`** (draft): **Example**\n", "# Removed\n"),
+            ("# Example\n", "> **`A-example`**: **Example**\n"),
+            ("> **`A-example`**: **Example**\n", "# Removed\n"),
             ("> Record\n", "```markdown\n> Record\n```\n"),
             ("> Record\n\nOld prose\n", "> Record\n\nNew prose\n"),
             ("# Old\n", "    > Indented quote\n"),

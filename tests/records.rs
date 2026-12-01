@@ -43,7 +43,6 @@ fn has_problem(text: &str, problem: Problem) {
         Problem::InvalidInput => DiagnosticCode::InvalidInput,
         Problem::InvalidDefinition => DiagnosticCode::InvalidDefinition,
         Problem::DuplicateId => DiagnosticCode::DuplicateId,
-        Problem::IncompatibleStatus => DiagnosticCode::IncompatibleStatus,
         _ => DiagnosticCode::InvalidReference,
     };
     for diagnostic in errors
@@ -60,6 +59,30 @@ fn snapshot(errors: &RecordErrors) -> Vec<String> {
         .iter()
         .map(|d| format!("{} {:?} {:?}", d, d.problem(), d.related_locations()))
         .collect()
+}
+
+/// anchorbook: A-records-valid-authority#production-integration
+#[test]
+fn legacy_heading_markers_have_the_same_records_and_authority_as_plain_headings() {
+    let plain = inspect(FIXTURE).unwrap();
+    for id in ["A-immutable-input", "R-preserve-input", "D-pure-reader"] {
+        for marker in ["(draft)", "(accepted)"] {
+            let mixed = FIXTURE.replace(&format!("`{id}`**:"), &format!("`{id}`** {marker}:"));
+            assert_ne!(mixed, FIXTURE);
+            let inventory = inspect(&mixed).unwrap();
+            assert_eq!(inventory.len(), plain.len());
+            for record in plain.records() {
+                let parsed = inventory.get(record.id()).unwrap();
+                assert_eq!(parsed.kind(), record.kind());
+                assert_eq!(parsed.title(), record.title());
+                assert_eq!(parsed.status(), Status::Accepted);
+                assert_eq!(
+                    inventory.backlinks(record.id()),
+                    plain.backlinks(record.id())
+                );
+            }
+        }
+    }
 }
 
 /// anchorbook: A-records-valid-authority#production-integration
@@ -99,7 +122,7 @@ fn reads_typed_records_preserves_ranges_and_derives_direct_backlinks() {
     assert!(inventory.backlinks("A-immutable-input").is_empty());
     assert!(inventory.get("not-present").is_none());
     let block = &original[anchor.location().range()];
-    assert!(block.starts_with("> **`A-immutable-input`** (accepted)"));
+    assert!(block.starts_with("> **`A-immutable-input`**: **Inputs do not change**"));
     assert!(block.ends_with("validation.\n"));
     let body = &original[anchor.body_location().range()];
     assert!(body.starts_with("> Property: "));
@@ -278,7 +301,7 @@ fn rejects_invalid_verification_on_each_criterion_with_located_diagnostics() {
 #[test]
 fn only_real_definitions_enter_inventory() {
     let examples = format!(
-        "# Examples\n\n````text\n{FIXTURE}\n````\n\n```markdown\n{FIXTURE}```\n\n    > **`R-indented-code`** (draft): **Code**\n\n> A note quoting **`R-not-a-heading`**.\n> Still a note.\n\n`{{anchor}}` is a literal, and so is `> **`.\n"
+        "# Examples\n\n````text\n{FIXTURE}\n````\n\n```markdown\n{FIXTURE}```\n\n    > **`R-indented-code`**: **Code**\n\n> A note quoting **`R-not-a-heading`**.\n> Still a note.\n\n`{{anchor}}` is a literal, and so is `> **`.\n"
     );
     assert!(inspect(&examples).unwrap().is_empty());
     assert!(inspect("# prose\n\nNo records here.").unwrap().is_empty());
@@ -306,9 +329,7 @@ fn rejects_noncanonical_records_and_nesting() {
         base.replace(source, &format!("{source}A lazy continuation.\n")),
         base.replace(
             source,
-            &format!(
-                "{source}> **`R-second`** (draft): **Second**\n> Statement: S.\n> Source: S.\n"
-            ),
+            &format!("{source}> **`R-second`**: **Second**\n> Statement: S.\n> Source: S.\n"),
         ),
         base.replace(source, &format!("{source}> > Quoted.\n")),
         "{anchor}`old-name`".to_owned(),
@@ -322,7 +343,7 @@ fn rejects_noncanonical_records_and_nesting() {
 #[test]
 fn rejects_malformed_headings_and_missing_repeated_misordered_or_empty_fields() {
     let base = requirement();
-    let heading = "> **`R-preserve-input`** (accepted): **Preserve input**";
+    let heading = "> **`R-preserve-input`**: **Preserve input**";
     let statement = "> Statement: Reading leaves the supplied source unchanged.";
     let source = "> Source: The reader is observational.";
     let mutations = [
@@ -330,20 +351,23 @@ fn rejects_malformed_headings_and_missing_repeated_misordered_or_empty_fields() 
             heading,
             "> **`R-preserve-input`** (complete): **Preserve input**",
         ),
-        base.replace(heading, "> **`R-preserve-input`** (accepted): ****"),
-        base.replace(heading, "> **`R-preserve-input`** (accepted): **  **"),
+        base.replace(heading, "> **`R-preserve-input`** (): **Preserve input**"),
         base.replace(
             heading,
-            "> **`R-preserve-input`** (accepted): Preserve input",
+            "> **`R-preserve-input`** (Draft): **Preserve input**",
         ),
+        base.replace(
+            heading,
+            "> **`R-preserve-input`** (draft) (draft): **Preserve input**",
+        ),
+        base.replace(heading, "> **`R-preserve-input`**: ****"),
+        base.replace(heading, "> **`R-preserve-input`**: **  **"),
+        base.replace(heading, "> **`R-preserve-input`**: Preserve input"),
         base.replace(
             heading,
             "> **`R-preserve-input`** accepted: **Preserve input**",
         ),
-        base.replace(
-            heading,
-            "> **`R-preserve-input` (accepted): **Preserve input**",
-        ),
+        base.replace(heading, "> **`R-preserve-input`: **Preserve input**"),
         base.replace("R-preserve-input", "R-Uppercase"),
         base.replace("R-preserve-input", "R-bad--id"),
         base.replace("R-preserve-input", "R-2-start"),
@@ -430,7 +454,7 @@ fn rejects_anchor_and_decision_field_errors() {
 
 /// anchorbook: A-render-validated-records#invalid-inventory
 #[test]
-fn validates_all_edges_including_accepted_decisions() {
+fn validates_anchor_and_decision_references() {
     let requirements = "> Requirements: `R-preserve-input`";
     has_problem(
         &FIXTURE.replace(requirements, "> Requirements: `R-missing`"),
@@ -450,17 +474,6 @@ fn validates_all_edges_including_accepted_decisions() {
         ),
         Problem::RepeatedReference,
     );
-    let draft_target = FIXTURE.replacen("(accepted)", "(draft)", 1);
-    let errors = failures(&draft_target);
-    assert_eq!(
-        errors
-            .diagnostics()
-            .iter()
-            .filter(|d| d.problem() == Problem::IncompatibleStatus)
-            .count(),
-        2
-    );
-    assert!(inspect(&FIXTURE.replace("(accepted)", "(draft)")).is_ok());
     has_problem(
         &FIXTURE.replace(requirements, "> Requirements: `R-bad_id`"),
         Problem::InvalidDefinition,
@@ -506,7 +519,7 @@ fn duplicates_have_no_winner_and_bad_authorities_do_not_look_missing() {
     // The kind code is part of the identifier, so equal names of different kinds
     // are different records.
     let same_name = format!(
-        "{FIXTURE}\n> **`D-preserve-input`** (draft): **Same name**\n> Choice: C.\n> Requirements: none\n> Rationale: R.\n> Alternatives:\n> - A.\n> Reconsider when: W.\n"
+        "{FIXTURE}\n> **`D-preserve-input`**: **Same name**\n> Choice: C.\n> Requirements: none\n> Rationale: R.\n> Alternatives:\n> - A.\n> Reconsider when: W.\n"
     );
     assert_eq!(inspect(&same_name).unwrap().len(), 4);
     let invalid = FIXTURE.replacen("> Source: The reader is observational.\n", "", 1);
@@ -548,8 +561,8 @@ fn duplicates_have_no_winner_and_bad_authorities_do_not_look_missing() {
             .any(|d| d.problem() == Problem::MissingTarget)
     );
     let malformed = FIXTURE.replacen(
-        "> **`R-preserve-input`** (accepted): **Preserve input**",
-        "> **`R-preserve-input** (accepted): **Preserve input**",
+        "> **`R-preserve-input`**: **Preserve input**",
+        "> **`R-preserve-input**: **Preserve input**",
         1,
     );
     has_problem(&malformed, Problem::InvalidTarget);
@@ -571,7 +584,7 @@ fn duplicates_have_no_winner_and_bad_authorities_do_not_look_missing() {
 /// anchorbook: A-records-valid-authority#production-integration
 #[test]
 fn diagnostics_are_located_at_the_offending_line() {
-    let text = requirement().replace("(accepted)", "(wrong)");
+    let text = requirement().replace("`**:", "`** (wrong):");
     let errors = failures(&text);
     let d = &errors.diagnostics()[0];
     assert_eq!(d.code(), DiagnosticCode::InvalidDefinition);
@@ -673,13 +686,6 @@ fn diagnostics_identify_unicode_columns_and_toml_blocks() {
     );
 }
 
-/// anchorbook: A-render-validated-records#invalid-inventory
-#[test]
-fn accepted_authority_conflicts_have_a_distinct_diagnostic_family() {
-    let text = FIXTURE.replacen("(accepted)", "(draft)", 1);
-    has_problem(&text, Problem::IncompatibleStatus);
-}
-
 #[test]
 fn markdown_containers_and_code_boundaries_keep_their_diagnostic_meaning() {
     let nested = format!(
@@ -752,10 +758,10 @@ fn truncated_and_unicode_inputs_never_panic() {
     for malformed in [
         "> **`",
         "> **`R-😀",
-        "> **`R-x`** (draft): **😀",
-        "> **`R-x`** (draft): **T**\n> Statement: \0\n> Source:",
-        "> **`A-x`** (draft): **T**\n> Property: é\n> Authority: `R-",
-        "> **`A-x`** (draft): **T**\n> Property: é\n> Authority: `R-x`\n> - Criterion `",
+        "> **`R-x`**: **😀",
+        "> **`R-x`**: **T**\n> Statement: \0\n> Source:",
+        "> **`A-x`**: **T**\n> Property: é\n> Authority: `R-",
+        "> **`A-x`**: **T**\n> Property: é\n> Authority: `R-x`\n> - Criterion `",
     ] {
         has_problem(malformed, Problem::InvalidDefinition);
     }
@@ -768,7 +774,7 @@ fn records_next_to_code_and_indented_prose_are_read_exactly() {
     // A record right after a closing fence, and indented prose and nested list
     // items, are not code and not records.
     let text = format!(
-        "```text\n> **`R-in-code`** (draft): **Code**\n```\n{record}\nProse.\n\n    > **`R-indented-code`** (draft): **Indented code**\n\n- A list\n  continued with **`text`**.\n  - Nested.\n"
+        "```text\n> **`R-in-code`**: **Code**\n```\n{record}\nProse.\n\n    > **`R-indented-code`**: **Indented code**\n\n- A list\n  continued with **`text`**.\n  - Nested.\n"
     );
     let inventory = inspect(&text).unwrap();
     assert_eq!(

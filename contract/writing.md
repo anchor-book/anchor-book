@@ -8,15 +8,17 @@ Write each Markdown prose paragraph on one physical source line, with a blank li
 
 ## Anchors and design prose
 
-An anchor states one important guarantee the system must preserve across implementation changes. Judge its importance by [what would break if it failed](#surface-design-constraints-and-anchor-coverage). State when it applies. An accepted anchor cites the accepted requirement or design decision that justifies it. Routine behavior can stay in design prose and tests.
+Every anchor, requirement, and decision in the Book is part of the agreed design.
+
+An anchor states one important guarantee the system must preserve across implementation changes. Judge its importance by [what would break if it failed](#surface-design-constraints-and-anchor-coverage). State when it applies. An anchor cites the requirement or design decision in the Book that justifies it. Routine behavior can stay in design prose and tests.
 
 Write the title so a reader can tell what the system promises with the details collapsed. Keep the branches of one decision in the same anchor. Give each condition that can fail independently its own criterion. Choose criteria whose observable results distinguish the promised behavior from a plausible mistake. Report what the required tests or proofs establish for each criterion and where evidence is missing.
 
 Design prose describes the intended system, including its interfaces, interactions, and failure behavior. It explains design choices and how to use the system. When a guarantee depends on a detailed specification, identify the relevant part in the anchor. For example, an anchor can require a parser to report a misordered field at its source line and point to the grammar's field-order table. Changing that order changes which records are valid and warrants design review even if the anchor text stays the same.
 
-If existing prose appears to make an important promise and its authority is unclear, preserve the passage and ask the engineer whether that specific behavior is required. A draft anchor can make the open choice explicit.
+If existing prose appears to make an important promise and its authority is unclear, preserve the passage and ask the engineer whether that specific behavior is required.
 
-If prose or a draft conflicts with an accepted anchor, preserve the accepted guarantee and raise the conflict with the engineer. When changing a suggested approach, verify the affected guarantees and update the prose in the same change.
+If prose or a proposed change conflicts with an anchor, preserve the guarantee and raise the conflict with the engineer. When changing a suggested approach, verify the affected guarantees and update the prose in the same change.
 
 ## Maintain the Book's relationships
 
@@ -28,7 +30,7 @@ Place anchors at the top of a design chapter, after its brief introduction and b
 
 Schema and reference validation cannot establish whether an authority justifies a property. Review that reasoning. When a requirement is missing, explain why the property must hold and author the requirement alongside it; do not add one merely to pass validation.
 
-Use the current schema consistently. Propose changes to fields or relationships through the schema's compatibility and migration policy; reconcile the schema, affected records, and validation expectations together. An unpublished draft may evolve under its documented policy. Accepting a record does not freeze its schema.
+Use the current schema consistently. Propose changes to fields or relationships through the schema's compatibility and migration policy; reconcile the schema, affected records, and validation expectations together.
 
 When [proposing a design change](#propose-a-design-change), write the owning chapters so readers can understand the resulting design directly. Keep unresolved alternatives in the review discussion, the project's open questions, or the experiment that will resolve them. Git history preserves superseded designs.
 

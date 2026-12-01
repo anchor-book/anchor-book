@@ -54,7 +54,7 @@ pub enum DiagnosticCode {
     DuplicateId,
     /// An authority reference is invalid or cannot resolve.
     InvalidReference,
-    /// An accepted record cites a draft authority.
+    /// Legacy diagnostic from engines that tracked record acceptance.
     IncompatibleStatus,
 }
 
@@ -91,7 +91,7 @@ pub enum Problem {
     WrongTargetKind,
     /// An authority identity occurs more than once in the same reference field.
     RepeatedReference,
-    /// The target is draft but the source is accepted.
+    /// Legacy problem from engines that tracked record acceptance.
     IncompatibleStatus,
 }
 

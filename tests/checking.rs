@@ -597,7 +597,7 @@ fn phase_changes_do_not_skip_structural_rules_or_imply_anchor_verification() {
         book.write("docs/SUMMARY.md", SUMMARY);
         book.write(
             "docs/design.md",
-            "> **`A-invalid`** (draft): invalid record content\n",
+            "> **`A-invalid`**: invalid record content\n",
         );
         assert_eq!(report(&book).outcome(), Outcome::Passed);
         book.write(

@@ -9,26 +9,26 @@ Book, and they use its design and agreed roadmaps to build the system. The engin
 checks the deterministic rules and makes evidence and gaps available to that
 work. mdBook presents the same Book and results for people to inspect.
 
-These design chapters describe the intended system and remain drafts for review; individual governing records state their own acceptance. Start here and with [Using Anchor Book with an Agent](user-guidance.md), then read the capabilities relevant to the work. Navigation lists those chapters directly. The roadmaps record progress and evidence.
+These design chapters describe the agreed system. Start here and with [Using Anchor Book with an Agent](user-guidance.md), then read the capabilities relevant to the work. Navigation lists those chapters directly. The roadmaps record progress and evidence.
 
-Propose a design change by editing the chapters that own it. The Book pull request is the proposal. Reviewers can see how the change affects the design, its guarantees, and the work needed to implement it. After merge, the chapters describe the revised goal. Each record carries its own acceptance status, and Git history preserves earlier designs.
+Propose a design change by editing the chapters that own it. The Book pull request is the proposal. Reviewers can see how the change affects the design, its guarantees, and the work needed to implement it. After merge, the chapters describe the revised goal. Git history preserves earlier designs.
 
 ## Anchors
 
-> **`A-check-independent-build`** (accepted): **A broken Book remains diagnosable by its own engine**
+> **`A-check-independent-build`**: **A broken Book remains diagnosable by its own engine**
 > Property: Engineers and agents can still build and use the checker to diagnose a broken Book while developing Anchor Book with that Book. Engine compilation and independent fixture tests do not require a valid or rendered repository Book. Checking the current Book is a separate acceptance step before rendering, so format defects can be reported without first repairing the Book to build its checker.
 > Authority: `R-independent-engine`
 > - Criterion `broken-book` [test]: In a disposable checkout with deliberately invalid Book navigation and no rendered output, compile the engine and run independent fixture tests successfully; the separate Book check reports the known failure.
 > - Criterion `ci-order` [test]: An executable audit of CI results checks engine checks, current-Book acceptance, and rendering in dependency order for the same valid revision. For seeded broken Books, assert independent engine tests pass, Book acceptance fails with the expected diagnosis, and rendering and publication do not run.
 
-> **`A-build-current-evidence`** (draft): **Agents and the rendered Book see the same current evidence**
-> Property: A Book build with evidence configured exposes one shared result through the library, agent-facing report, and rendered Book. It identifies the evaluated inputs and scope, structural findings, criterion evidence, and checked or unchecked completion claims. Evidence from different or changed inputs cannot appear as current support. Authored design, acceptance status, and roadmap status remain distinct from these derived results, and sources remain unchanged.
+> **`A-build-current-evidence`**: **Agents and the rendered Book see the same current evidence**
+> Property: A Book build with evidence configured exposes one shared result through the library, agent-facing report, and rendered Book. It identifies the evaluated inputs and scope, structural findings, criterion evidence, and checked or unchecked completion claims. Evidence from different or changed inputs cannot appear as current support. Authored design and milestone status remain distinct from these derived results, and sources remain unchanged.
 > Authority: `R-criterion-evidence`; `R-truthful-results`; `D-typed-check-results`
-> - Criterion `consistent-views` [test]: Independently specified fixtures containing satisfied, failed, partial, unlinked, and unevaluated criteria and checked and unchecked completion claims produce equivalent identities, states, scope, and limits in the library, versioned artifact, CLI, and rendered Book; acceptance and roadmap labels do not become evidence states.
+> - Criterion `consistent-views` [test]: Independently specified fixtures containing satisfied, failed, partial, unlinked, and unevaluated criteria and checked and unchecked completion claims produce equivalent identities, states, scope, and limits in the library, versioned artifact, CLI, and rendered Book; each evidence state reflects the checks run.
 > - Criterion `current-inputs` [test]: Through the actual build integration, current matching evidence is accepted; missing, malformed, unsupported, or mismatched reports and input changes during evaluation or rendering prevent a successful current-evidence build. Cases include edits to criteria, evidence links, code, configuration, and lockfiles without a Git revision change.
 > - Criterion `independent-pipeline` [test]: A fixture pipeline runs verification before rendering, without recursive tests or Book builds, preserves source files, and leaves engine compilation and independent tests usable with invalid Book input. A record-only build without evidence configuration explicitly indicates that verification was not evaluated.
 
-> **`A-materialize-owned-content`** (draft): **Materialization respects explicit content ownership**
+> **`A-materialize-owned-content`**: **Materialization respects explicit content ownership**
 > Property: Materialization plans changes within explicit managed-content boundaries, preserves project-authored content including design, authority, guidance, and terminology, and reports conflicting content. Running it against already-conforming managed content produces no changes. These constraints do not select an ownership declaration format or an atomic-application policy.
 > Authority: `R-managed-content-boundary`
 > - Criterion `ownership-preservation` [test]: Independent mixed-ownership fixtures show that plans and applied changes affect only declared managed content and preserve authored design, authority, guidance, terminology, and unrelated directory entries. Include a standard-table update beside a project table and authored prose in the same file, and missing or ambiguous ownership declarations that permit no overwrite.
@@ -107,11 +107,7 @@ together. Agents read the current Markdown sources and the engine's working
 contract, then implement assigned work and develop its tests and proofs.
 Design and code reviews remain part of the project's change workflow. Reading the Book does not require a successful build or rendered HTML.
 
-The contract's “Design before roadmaps” section requires coherent capability design
-before implementation milestones. Research and design milestones may establish
-that basis; readiness depends on the governing design and the phase's acceptance
-requirements. Assessing this behavior in agent sessions is separate from checking
-Book structure or delivering the contract text.
+The contract's “Design before roadmaps” section requires coherent capability design before implementation milestones. Research and design milestones may establish that basis. Implementation milestones need governing design in the Book. Assessing this behavior in agent sessions is separate from checking Book structure or delivering the contract text.
 
 The build loop returns structured findings and current evidence to the agent,
 which uses them to correct the implementation or propose a design change with

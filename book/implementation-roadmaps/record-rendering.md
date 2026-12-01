@@ -198,8 +198,8 @@ Complete locally on 2026-10-20: records render with preserved identities, fields
 
 Independent tests exercise the three behavioral authority criteria through the record API; invalid authority also fails the actual preprocessor without successful partial output. Record the tests and results for the implementation revision.
 
-- **Anchor coverage:** [A-records-valid-authority](../design/rust-engine.md#A-records-valid-authority) · `required-authority`, `resolved-authority`, `compatible-status` — Full
-- **Evidence:** Passed locally on Rust 1.88.0 and stable 1.99.1. Review found that earlier tests exercised most authority edges through a decision's requirements rather than an anchor's authorities. `tests/authority_criteria.rs` now covers each criterion through the record API with fixtures built from the criteria: `required-authority` accepts an anchor citing only a requirement or only a decision and rejects a missing or empty list with a located invalid-definition diagnostic; `resolved-authority` rejects missing, wrong-kind, invalid, and ambiguous anchor targets, each at the reference's source text and with no inventory; `compatible-status` checks all eight combinations of anchor status, target status, and target kind. `tests/rendering.rs` `anchor_authority_failures_reach_the_real_adapter` shows a missing anchor authority and an accepted anchor citing a draft decision failing the actual `anchorbook md` process with no Book JSON. Disabling the wrong-kind check, and separately the status check, in `src/records/authority.rs` each failed a new test; the source was restored. Mutation tools do not reach these `verus!` bodies, so those two manual changes are the sensitivity evidence. Existing `tests/records.rs` cases remain for decision edges, duplicates, and repeated references.
+- **Anchor coverage:** [A-records-valid-authority](../design/rust-engine.md#A-records-valid-authority) · `required-authority`, `resolved-authority` — Full
+- **Evidence:** Passed locally on Rust 1.88.0 and stable 1.99.1. Review found that earlier tests exercised most authority edges through a decision's requirements rather than an anchor's authorities. At the assessed revision, `tests/authority_criteria.rs` covered each criterion through the record API with fixtures built from the criteria: `required-authority` accepts an anchor citing only a requirement or only a decision and rejects a missing or empty list with a located invalid-definition diagnostic; `resolved-authority` rejects missing, wrong-kind, invalid, and ambiguous anchor targets, each at the reference's source text and with no inventory; `compatible-status` checks all eight combinations of anchor status, target status, and target kind. `tests/rendering.rs` `anchor_authority_failures_reach_the_real_adapter` shows a missing anchor authority and an accepted anchor citing a draft decision failing the actual `anchorbook md` process with no Book JSON. Disabling the wrong-kind check, and separately the status check, in `src/records/authority.rs` each failed a new test; the source was restored. Mutation tools do not reach these `verus!` bodies, so those two manual changes are the sensitivity evidence. Existing `tests/records.rs` cases remain for decision edges, duplicates, and repeated references.
 
 #### Local preview {#record-rendering-3-local-preview}
 
@@ -287,7 +287,7 @@ Complete on 2026-11-10: roadmap validation and rendering have test evidence and 
 
 ## Milestone 5. Readers can collapse anchor records {#record-rendering-5}
 
-**Outcome:** The shared renderer supplies anchors as initially collapsed records. Readers can expand their fields while retaining identity and status, and printed Books include every field.
+**Outcome:** The shared renderer supplies anchors as initially collapsed records. Readers can expand their fields while retaining access to the title and identifier, and printed Books include every field.
 
 **Status:** Complete — local implementation and verification
 
@@ -299,7 +299,7 @@ Complete on 2026-11-10: roadmap validation and rendering have test evidence and 
 
 **Tasks**
 
-- [x] Render each anchor with an initially closed native disclosure controlled by its heading; retain the title, identifier, and acceptance status when closed.
+- [x] Render each anchor with an initially closed native disclosure controlled by its heading. Keep the title and identifier visible when closed.
 - [x] Keep property, authority links, criteria, and derived relationships inside that disclosure; deliver its styles from the engine.
 - [x] Preserve record fragments, escaped fields, and the existing print expansion and restoration behavior.
 - [x] Exercise the actual adapter with an independent fixture.
@@ -309,10 +309,10 @@ Complete on 2026-11-10: roadmap validation and rendering have test evidence and 
 
 #### Disclosure behavior {#record-rendering-5-disclosures}
 
-Anchors start collapsed. Clicking the heading or pressing Enter or Space on it toggles all fields while title, identity, and acceptance status remain visible. This works without JavaScript and remains readable in light, dark, and narrow layouts.
+Anchors start collapsed. Clicking the heading or pressing Enter or Space on it toggles all fields while the title and identity remain visible. This works without JavaScript and remains readable in light, dark, and narrow layouts.
 
 - **Anchor coverage:** [A-render-records-in-context](../design/record-rendering.md#A-render-records-in-context) · `record-presentation` — Partial: collapsible anchor presentation and interaction
-- **Evidence:** The independent `anchor_headers_control_complete_collapsed_details` fixture passes through the actual `anchorbook md` process and checks initially closed native details, summary metadata, fields, inert title text, and isolation from other records. Chromium browser review passes in Light and Coal at 1440 pixels and Light at 390 pixels: clicking, Enter, and Space toggle the fields while the title, status, and permalink remain visible. The narrow case also passes with JavaScript disabled; no document overflow was observed.
+- **Evidence:** The independent `anchor_headers_control_complete_collapsed_details` fixture passes through the actual `anchorbook md` process and checks initially closed native details, summary metadata, fields, inert title text, and isolation from other records. At the assessed revision, Chromium browser review passed in Light and Coal at 1440 pixels and Light at 390 pixels. Clicking, Enter, and Space toggled the fields while the title, the former status label, and the permalink remained visible. The narrow case also passes with JavaScript disabled; no document overflow was observed.
 
 #### Navigation and printing {#record-rendering-5-navigation-print}
 

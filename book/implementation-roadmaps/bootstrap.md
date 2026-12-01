@@ -44,10 +44,10 @@ The AI Working Contract (`anchorbook contract`) defines how agents work.
 
 #### Accepted records {#engine-bootstrap-1-accepted-records}
 
-The nine checker anchors and the requirements and decisions they cite have status `accepted`, and the structural check and Book build pass, so record validation confirms that every accepted anchor and decision cites only accepted authority.
+The governing checker anchors, requirements, and decisions are in the Book, and the structural check and Book build pass.
 
 - **Anchor coverage:** None — design acceptance; acceptance does not verify any anchor.
-- **Evidence:** Passed: all nine checker anchors, six requirements, and four decisions have status `accepted`. `anchorbook check --config anchorbook.toml` passed, and `mdbook build`, whose record validation rejects accepted records citing draft authority, succeeded.
+- **Evidence:** Under the original grammar all nine checker anchors, six requirements, and four decisions carried `(accepted)`. `anchorbook check --config anchorbook.toml` passed, and `mdbook build`, whose record validation rejects accepted records citing draft authority, succeeded.
 
 ### Progress
 

@@ -19,31 +19,31 @@ working on after each change, and CI, reporting the whole Book. It complements
 
 ## Anchors
 
-> **`A-verify-criterion-states`** (draft): **A criterion is satisfied only when every required method passes in the current run**
+> **`A-verify-criterion-states`**: **A criterion is satisfied only when every required method passes in the current run**
 > Property: For every anchor criterion in the evaluated scope, and each verification method it requires, verify reports exactly one state from a closed set. A criterion is satisfied only when every required method has passing evidence from the current run. Failed, inconclusive, missing, unlinked, or unevaluated evidence never counts as satisfied, and a satisfied criterion is reported as linked tests or proofs passing, not as proof that they are sufficient.
 > Authority: `R-criterion-evidence`; `D-project-test-results-trusted`
 > - Criterion `state-per-method` [test]: Independent fixtures produce each state for test and proof methods, including criteria requiring several methods with only some satisfied; assert the per-method and per-criterion states and that only fully satisfied criteria are satisfied.
 > - Criterion `scope-and-limits` [test]: A run scoped to fewer methods or anchors reports the excluded parts as not evaluated, never as satisfied, and every report states what a satisfied criterion does not establish.
 > - Criterion `all-criteria` [test]: Through the actual CLI and text/JSON reports, a fixture anchor with passing runtime checks and an unlinked compiler criterion is partial. Adding the missing link without a passing result still prevents satisfaction; missing, skipped, failed, unavailable, and excluded required results never satisfy the anchor. Only current passing results for every criterion satisfy it, and removing a required link makes it partial again.
 
-> **`A-verify-progress-report`** (draft): **Verify reports progress, not failure, for a Book in progress**
+> **`A-verify-progress-report`**: **Verify reports progress, not failure, for a Book in progress**
 > Property: A completed verify run reports every anchor in scope, grouped by design chapter, with each criterion's state and its linked tests or proofs, and summary counts of satisfied, partial, failing, and unlinked anchors and criteria. Unsatisfied and unlinked criteria are reported as progress and do not make the run fail, unless the Book [claims](#A-verify-claims-evidenced) them; the run is incomplete only when it cannot evaluate the scope, such as invalid configuration, an invalid Book, or invalid records.
 > Authority: `R-criterion-evidence`
 > - Criterion `progress-output` [test]: For a fixture Book with satisfied, partial, failing, and unlinked anchors, the library and actual CLI report every anchor under its chapter with the expected states, links, and summary counts, and the CLI exits 0.
 > - Criterion `incomplete-runs` [test]: Invalid configuration, structure, or records make the run incomplete with a located diagnostic and a nonzero exit; a runner that cannot build or start makes only its method inconclusive.
 
-> **`A-verify-links-resolve`** (draft): **Links between code and criteria cannot drift silently**
+> **`A-verify-links-resolve`**: **Links between code and criteria cannot drift silently**
 > Property: Every evidence link in the configured sources names an existing anchor criterion that requires the link's method, and every criterion requiring a linkable method has at least one link or is reported as unlinked. A link naming an unknown anchor or criterion, or a criterion that does not require its method, is reported at the link's source location.
 > Authority: `R-criterion-evidence`; `D-evidence-links-in-code`
 > - Criterion `link-findings` [test]: Fixtures with dangling anchor and criterion links, method mismatches, misplaced and duplicate links, and unlinked criteria each produce the expected located finding; correcting them removes it.
 
-> **`A-verify-runs-linked-checks`** (draft): **Verify runs linked checks in their declared scope and changes no sources**
+> **`A-verify-runs-linked-checks`**: **Verify runs linked checks in their declared scope and changes no sources**
 > Property: Verify runs only the configured runners, selecting linked test functions and the complete proof targets required by criteria in scope, and reports what actually ran. It reads only results from that run, so its states describe the current inputs. A linked function absent, ambiguous, or skipped in the results has no evidence. Verify changes no Book or source files; runner output is written only under the configured output directory.
 > Authority: `D-verify-runs-linked-checks`
 > - Criterion `selected-run` [test]: With fixture runners that record their invocation, a scoped run selects exactly the linked tests and only the complete proof targets required by criteria in scope. The report identifies requested criteria, executed targets and features, and current inputs; earlier reports or changed inputs cannot produce satisfied evidence.
 > - Criterion `source-preservation` [test]: Compare Book and source file contents and directory entries before and after passing, failing, and incomplete runs; they are unchanged, and runner output appears only under the output directory.
 
-> **`A-verify-claims-evidenced`** (draft): **Work the Book records as done must have current evidence**
+> **`A-verify-claims-evidenced`**: **Work the Book records as done must have current evidence**
 > Property: When a roadmap milestone has status Complete, each anchor criterion that one of its completion criteria covers in full is claimed. Verify fails the run when a claimed criterion in its scope is not satisfied, naming the claiming milestone and the criterion's state, so work cannot be recorded as done while its evidence is missing, stale, or failing. Partial or no coverage claims nothing. A claimed method the run does not evaluate is reported as unchecked, never as satisfied.
 > Authority: `R-criterion-evidence`; `D-completion-claims-checked`
 > - Criterion `claim-failures` [test]: In a fixture Book, a Complete milestone covering a criterion in full fails the run when that criterion is unlinked, failing, or no-evidence, naming the milestone and state, and passes once linked tests pass; the same coverage in an In progress milestone, or Partial coverage in a Complete one, does not fail the run.
@@ -425,18 +425,17 @@ finds it. Unclaimed work stays a progress report.
 
 ## Report
 
-The report lists chapters in navigation order, and under each its anchors and
-criteria:
+The report lists chapters in navigation order with their anchors and criteria. Text headings show the anchor identifier and its verification state. Version 1 JSON retains the `status` field for compatibility. Its value is `"accepted"` for every Book anchor. The `state` field reports what has been verified.
 
 ```text
 anchorbook verify: progress
 scope: all anchors; methods test, proof
 
 Structural Checking (design/structural-checking.md)
-  A-check-observation-only (draft) — partial, 1 of 2 criteria
+  A-check-observation-only — partial, 1 of 2 criteria
     file-preservation [test]: satisfied — 3 linked tests passed
     no-execution [test]: unlinked
-  A-check-navigation-conformance (draft) — unlinked
+  A-check-navigation-conformance — unlinked
 
 summary: 18 anchors: 1 satisfied, 2 partial, 0 failing, 15 unlinked
          41 criteria: 5 satisfied, 1 failed, 35 unlinked
@@ -503,14 +502,7 @@ proof-note payloads.
 
 ### Book build evidence
 
-The Book build supplies agents with the current state of deterministic checks
-and anchor evidence, under
-[A-build-current-evidence](system-overview.md#A-build-current-evidence). The library,
-CLI, versioned structured output, and rendered Book present the same
-evaluated model. Results retain stable identifiers, source locations, findings,
-per-method states, scope and limits, and checked or unchecked completion claims.
-The rendered Book shows this evidence beside criteria and keeps it separate from
-authored acceptance and roadmap status.
+The Book build supplies agents with the current state of deterministic checks and anchor evidence, under [A-build-current-evidence](system-overview.md#A-build-current-evidence). The library, CLI, versioned structured output, and rendered Book present the same evaluated model. Results retain stable identifiers, source locations, findings, per-method states, scope and limits, and checked or unchecked completion claims. The rendered Book shows this evidence beside criteria and keeps it separate from the agreed design and recorded milestone status.
 
 The native project pipeline checks the Book, evaluates evidence, then hands the
 completed report to rendering. Verification either invokes the configured tools

@@ -51,7 +51,7 @@ test ! -e "$fixture_dir/book"
 restore_book
 cat >> "$fixture_dir/book/introduction.md" <<'RECORD'
 
-> **`R-deliberately-invalid`** (draft): **Deliberate fixture**
+> **`R-deliberately-invalid`**: **Deliberate fixture**
 > Statement: This definition must be rejected; it has no source.
 RECORD
 independent_tests "Invalid record"

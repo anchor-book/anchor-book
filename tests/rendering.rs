@@ -53,6 +53,7 @@ fn renders_all_fields_and_preserves_unrelated_content() {
     assert!(output.starts_with(prefix));
     let (body, presentation) = split_presentation(&output);
     assert!(body.ends_with(&literal));
+    assert!(!body.contains("<span class=\"ab-status\">"));
     assert_presentation(presentation);
     assert_eq!(output.matches("<section class=\"ab-record ").count(), 3);
     for field in [
@@ -68,7 +69,6 @@ fn renders_all_fields_and_preserves_unrelated_content() {
         "Parsing observes the input without changing it.",
         "source-comparison",
         "Compare input before and after validation.",
-        "Accepted",
         "Referenced by",
         "<details",
         "<summary>",
@@ -98,7 +98,9 @@ fn anchor_headers_control_complete_collapsed_details() {
     use scraper::{Html, Selector};
 
     let title = "Inputs & <script>remain inert</script>";
-    let source = RECORDS.replace("Inputs do not change", title);
+    let source = RECORDS
+        .replace("`A-immutable-input`**:", "`A-immutable-input`** (draft):")
+        .replace("Inputs do not change", title);
     let output = run(
         &["md"],
         &request(vec![chapter("a.md", "a.md", &source)]).to_string(),
@@ -127,15 +129,7 @@ fn anchor_headers_control_complete_collapsed_details() {
         .collect();
     assert_eq!(title_text, title);
     assert_eq!(summary.select(&select("script")).count(), 0);
-    assert_eq!(
-        summary
-            .select(&select(".ab-status"))
-            .next()
-            .unwrap()
-            .text()
-            .collect::<String>(),
-        "Accepted"
-    );
+    assert!(summary.select(&select(".ab-status")).next().is_none());
     let permalink = summary.select(&select("a.ab-permalink")).next().unwrap();
     assert_eq!(permalink.attr("href"), Some("#A-immutable-input"));
     assert_eq!(permalink.text().collect::<String>(), "A-immutable-input");
@@ -211,7 +205,6 @@ fn escaped_fields_are_inert_and_empty_requirements_are_explicit() {
             "<script>alert('x')</script> & <img onerror='x'>",
         )
         .replace("> Requirements: `R-preserve-input`", "> Requirements: none")
-        .replace("(accepted)", "(draft)")
         .replace(
             "> Source: The reader is observational.",
             "> Source: line one\n> # not a heading\n> <script>bad()</script>",
@@ -232,7 +225,6 @@ fn escaped_fields_are_inert_and_empty_requirements_are_explicit() {
         )
     );
     assert!(html.contains("No recorded requirements."));
-    assert!(html.contains(">Draft<"));
 }
 /// anchorbook: A-render-records-in-context#inline-text
 #[test]
@@ -373,7 +365,7 @@ fn protocol_failure_has_no_partial_output() {
         request(vec![chapter(
             "a.md",
             "a.md",
-            &RECORDS.replace("(accepted)", "(final)"),
+            &RECORDS.replace("`**:", "`** (final):"),
         )])
         .to_string(),
     );
@@ -436,7 +428,7 @@ fn renders_required_methods_per_criterion_without_claiming_results() {
     assert!(html.contains("<li><code class=\"ab-criterion-id\">second</code><div class=\"ab-text\">Exercise the boundary.</div><p>Required verification: test</p></li>"));
     assert!(!html.contains("Verified"));
     assert!(!html.contains("Passed"));
-    assert!(html.contains(">Accepted<"));
+    assert!(!html.contains(">Accepted<"));
 }
 
 #[test]
@@ -482,33 +474,24 @@ fn uncited_decision_authority_failure_reaches_the_real_adapter() {
 
 /// anchorbook: A-records-valid-authority#production-integration
 /// anchorbook: A-records-valid-authority#resolved-authority
-/// anchorbook: A-records-valid-authority#compatible-status
 #[test]
 fn anchor_authority_failures_reach_the_real_adapter() {
     let missing = RECORDS.replace(
         "> Authority: `R-preserve-input`;",
         "> Authority: `R-absent`;",
     );
-    let draft_decision = RECORDS.replacen(
-        "> **`D-pure-reader`** (accepted)",
-        "> **`D-pure-reader`** (draft)",
-        1,
+    let result = run(
+        &["md"],
+        &request(vec![chapter("a.md", "a.md", &missing)]).to_string(),
     );
-    assert_ne!(draft_decision, RECORDS);
-    for (source, code) in [
-        (missing, "record.invalid-reference"),
-        (draft_decision, "record.incompatible-status"),
-    ] {
-        let result = run(
-            &["md"],
-            &request(vec![chapter("a.md", "a.md", &source)]).to_string(),
-        );
-        assert!(!result.status.success());
-        assert!(result.stdout.is_empty(), "no partial Book JSON");
-        let diagnostics = String::from_utf8_lossy(&result.stderr);
-        assert!(diagnostics.contains(code), "{diagnostics}");
-        assert!(diagnostics.contains("a.md"), "{diagnostics}");
-    }
+    assert!(!result.status.success());
+    assert!(result.stdout.is_empty(), "no partial Book JSON");
+    let diagnostics = String::from_utf8_lossy(&result.stderr);
+    assert!(
+        diagnostics.contains("record.invalid-reference"),
+        "{diagnostics}"
+    );
+    assert!(diagnostics.contains("a.md"), "{diagnostics}");
 }
 
 /// anchorbook: A-project-no-imposed-dependencies#renderer-versions
