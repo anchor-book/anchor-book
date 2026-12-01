@@ -66,12 +66,10 @@ fn invalid(field: &str, message: impl std::fmt::Display) -> VerifyError {
     VerifyError::Configuration(format!("[verification] {field}: {message}"))
 }
 
-/// Read and validate `[verification]` from the configuration's file.
-pub(super) fn load(config: &Configuration) -> Result<Settings, VerifyError> {
-    let text = fs::read_to_string(config.path())
-        .map_err(|e| VerifyError::Read(format!("{}: {e}", config.path().display())))?;
-    let document = Document::parse(text.as_str())
-        .map_err(|e| VerifyError::Configuration(e.message().to_owned()))?;
+/// Read `[verification]` from the same configuration text that resolved the Book paths.
+pub(super) fn load(config: &Configuration, text: &str) -> Result<Settings, VerifyError> {
+    let document =
+        Document::parse(text).map_err(|e| VerifyError::Configuration(e.message().to_owned()))?;
     let Some(item) = document.get("verification") else {
         return Err(VerifyError::Configuration(
             "verify needs a [verification] section with sources, output, and runners".into(),
