@@ -1,9 +1,6 @@
 # AI Working Contract
 
-An Anchor Book defines the goal system: the system the engineer and AI agents
-are working together to build. The design describes that system as a whole.
-Its anchors define properties that must hold once the system is built, grounded
-in requirements or decisions and linked to verification criteria.
+An Anchor Book defines the goal system the engineer and agents intend to build. An [anchor](#anchors-and-design-prose) is a named property that must hold in the built system, grounded in authority and with verification criteria. Design prose explains how the system fits together.
 
 Use the Book to understand the intended system and code and verification evidence
 to understand its current state. When they differ, identify the gap; do not
