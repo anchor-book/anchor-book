@@ -54,7 +54,7 @@ records:
 | Identifier | An [identifier](#identifiers), unique across this Book's records; its kind code states the record's kind |
 | Title | Nonempty, for display |
 
-Older engines required `(draft)` or `(accepted)` between the identifier and colon. The reader accepts both legacy spellings as ordinary Book records. Upgrade the engine before removing the markers.
+The reader also accepts `(draft)` and `(accepted)` between the identifier and colon in older Books. Both spellings denote ordinary Book records.
 
 A blockquote whose first line starts with `` **` `` but does not match this form
 is an invalid definition, not prose.

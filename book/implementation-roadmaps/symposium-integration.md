@@ -12,7 +12,7 @@ and evidence. [Milestone 7](#symposium-integration-7) demonstrates this developm
 workflow; [milestone 8](#symposium-integration-8) completes upstream adoption.
 Symposium does not use Verus.
 
-Symposium keeps its existing user Book in `md/`. Its separate Anchor Book has its own `book.toml`. The port draws on Symposium's design chapters, tenets, and earlier Requests for Discussion (RFDs) to describe intended behavior. The adapted content stays draft for maintainer review and can guide scoped prototyping assignments.
+Symposium keeps its existing user Book in `md/`. Its separate Anchor Book has its own `book.toml`. The port draws on Symposium's design chapters, tenets, and earlier Requests for Discussion (RFDs) to describe intended behavior. The fork's Book guides scoped prototyping assignments. Maintainers review proposed design changes during upstream integration.
 
 [Project Integration](../design/project-integration.md) supplies the shared engine
 setup. The engineer's fork is the trial workspace; integration into Symposium
@@ -124,7 +124,7 @@ Complete on 2026-11-10, on fork branch `anchor-book`, pushed to the fork and not
 
 ## Milestone 2. Symposium's design is ported into Anchor Book's format {#symposium-integration-2}
 
-**Outcome:** Symposium's Anchor Book defines the intended system for development. Capability chapters explain behavior, responsibilities, interfaces, and failures. Key guarantees have anchors grounded in requirements and decisions traceable to Symposium's agreed design. Areas are adapted before the next assignment needs them, with whole-design coverage required for completion. Content is ported with light review and stays draft.
+**Outcome:** Symposium's Anchor Book defines the intended system for development. Capability chapters explain behavior, responsibilities, interfaces, and failures. Key guarantees have anchors grounded in requirements and decisions traceable to Symposium's agreed design. Areas are adapted before the next assignment needs them, with whole-design coverage required for completion. Light review flags open design choices for Symposium's maintainers.
 
 **Status:** Proposed
 

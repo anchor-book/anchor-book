@@ -18,6 +18,7 @@
 - [Structural Checking](design/structural-checking.md)
   - [Checking Diagnostics](design/check-diagnostics.md)
 - [Book State](design/book-state.md)
+- [Book Migrations](design/book-migrations.md)
 - [Verification](design/verification.md)
   - [Running Verification](design/verification-evidence.md)
   - [Proof Guards](design/proof-guards.md)
@@ -35,6 +36,7 @@
 
 - [Verification Evidence](implementation-roadmaps/verification-evidence.md)
 - [Project Integration](implementation-roadmaps/project-integration.md)
+- [Book Migrations](implementation-roadmaps/book-migrations.md)
 - [Symposium Integration](implementation-roadmaps/symposium-integration.md)
 - [Engine Bootstrap](implementation-roadmaps/bootstrap.md)
 - [Record Line Grammar](implementation-roadmaps/record-line-grammar.md)
