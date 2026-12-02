@@ -116,7 +116,7 @@ Complete on 2026-11-10. This Book names its `book.toml`, its agents retrieve the
 
 **Tasks**
 
-- [ ] Expose the library CLI entry point and exercise the documented workspace-binary and installed-binary paths. Implement the exact engine-version declaration and mismatch checks; settle configuration and record-syntax version declarations and migration before changing their schema.
+- [ ] Expose the library CLI entry point and exercise the documented workspace-binary and installed-binary paths. Implement the exact engine-version declaration and mismatch checks. Settle configuration and record-syntax version declarations before changing their schema. [Book Migrations](book-migrations.md) owns how the engine detects and helps apply source changes during an upgrade.
 - [ ] Exercise library, CLI, and preprocessor equivalence through independent consumer fixtures, including failing and incomplete Books and mismatched versions. Keep this repository's Book acceptance separate from its ordinary tests so a broken Book cannot prevent building its engine.
 - [ ] Provide reproducible bootstrap and authoring references for the engine version the project uses, including the record and roadmap forms, standard terminology, supported tools, and normal commands. Supply a separate project terminology table; decide how the engine distributes portable versioned references and exercise that delivery here before consumers rely on it. Settle terminology adoption and any additional configuration migration before enforcing new requirements.
 - [x] Define standard and project terminology ownership and manual maintenance; apply the two-table structure in this Book, preserving existing concepts and distinguishing acceptance, progress, and verification.

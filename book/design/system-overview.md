@@ -37,7 +37,7 @@ Propose a design change by editing the chapters that own it. The Book pull reque
 
 ## Components
 
-The engine library owns four groups of operations: checking the Book, evaluating evidence, delivering agent instructions and managed content, and rendering records. The CLI selects those operations and handles arguments, streams, and exit status. Rust integrations call the library directly. The mdBook adapter connects checking and rendering to mdBook's chapter protocol. Shared readers and rules give each entry point a consistent interpretation of the Book.
+The engine library checks the Book, evaluates evidence, delivers agent instructions and managed content, and renders records. [Book migrations](book-migrations.md) use the same readers to find older forms in authored sources and plan their upgrade. The CLI selects library operations and handles arguments, streams, and exit status. Rust integrations call the library directly. The mdBook adapter connects checking and rendering to mdBook's chapter protocol.
 
 ```mermaid
 %%{init: {"flowchart": {"useMaxWidth": false, "nodeSpacing": 16, "rankSpacing": 30, "padding": 12}}}%%
@@ -148,6 +148,7 @@ The command surface selects library operations with explicit inputs and effects.
 | `contract` | Select the complete effective AI Working Contract for the configured phase. | Print the common contract and any applicable phase guidance to stdout. Retrieval is read-only. |
 | `template` | Supply a versioned starter, such as project guidance, for adaptation by the project. | Text on stdout; no installation or claim of ownership over the project's later edits. |
 | `bootstrap` | Plan and apply the engine-owned agent startup section within explicit ownership boundaries. | Located conflicts, a read-only drift check, or explicit instruction-file updates; retrieving the contract remains a separate operation. |
+| [`migrate`](book-migrations.md) | Inspect the configured Book for migrations and plan exact edits or give the agent guidance. | Located findings by default. Explicit application rewrites only the planned source ranges and reports remaining work. |
 | `md` | Adapt mdBook's input to the shared structural check and record/roadmap renderer; present applicable completed evidence. | Transformed chapter content returned to mdBook, which writes the rendered site; authored sources stay unchanged and no tests or proofs run. |
 
 The record and roadmap readers and renderer are also library interfaces. They operate on supplied chapter text, so another Rust caller can use them without mdBook or process I/O. The `md` command adds the configured structural gate and mdBook protocol around that rendering operation. [Record Rendering](record-rendering.md) defines the presentation and link behavior.

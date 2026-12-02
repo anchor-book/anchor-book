@@ -164,6 +164,8 @@ that does not support them reports incomplete evaluation. Compatibility and
 migration rules for those versions are part of
 [release readiness](rust-engine.md#rust-development-conventions).
 
+[Book Migrations](book-migrations.md) defines how projects inspect and apply an upgrade. The release notes identify the [upgrade path for formats the engine has retired](book-migrations.md#retiring-a-migration).
+
 ## Registry distribution
 
 One crates.io package, `anchor-book`, distributes the `anchor_book` library and

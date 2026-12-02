@@ -23,7 +23,7 @@ For library-based project checks, add the matching version to `Cargo.toml`.
 anchor-book = "=0.1.1"
 ```
 
-Upgrade the CLI and library together. With `0.1.1`, write records with plain headings such as ``> **`A-example`**: **Title**``. Existing `(draft)` and `(accepted)` headings still work. After upgrading, remove the markers directly in the Book. Automatic version alignment and project creation remain planned. The [changelog](CHANGELOG.md) describes outstanding proof guards and other prototype limitations.
+Upgrade the CLI and library together. With `0.1.1`, write records with plain headings such as ``> **`A-example`**: **Title**``. Existing `(draft)` and `(accepted)` headings still work. Automatic version alignment and project creation remain planned. The [changelog](CHANGELOG.md) describes outstanding proof guards and other prototype limitations.
 
 For development from a selected checkout, install with `cargo install --path . --locked`.
 

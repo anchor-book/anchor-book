@@ -65,6 +65,7 @@ The initial text view contains:
 3. Up to eight open milestone rows in Book navigation order, each with its identifier, recorded status, an outcome excerpt of at most 160 characters, and its source location. Show up to three explicit governing links per row when present. These are navigation choices, not an engine-selected priority order.
 4. Counts of additional open and completed milestones and links to up to eight owning roadmap chapters in each group. If more chapter links exist, report their omitted count and point to `SUMMARY.md` for the full map. Mark excerpts and omitted rows or links explicitly. Do not list every task, criterion, or historical result in the summary.
 5. Located state-input problems and the statement that verification was not run by this operation. Structural findings retain their existing detail and are not dropped to satisfy the state view's presentation limits.
+6. Report [migrations](book-migrations.md#finding-owed-migrations) from the same captured sources. When work is owed, show the number of findings and point to `migrate`. Identify any input that prevented inspection. Omit the summary when inspection completes with nothing owed.
 
 The library returns the full observed inventory. The CLI prints a bounded selection in navigation order and points to the owning chapters for the rest.
 

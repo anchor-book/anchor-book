@@ -88,6 +88,10 @@ These records express the checker goals. Their sources explain the product need.
 > Statement: A Rust project must be able to adopt Anchor Book by depending on the published crate and adding configuration, while keeping its existing commands, Book layout, toolchains, and dependency choices. Adoption must not require the engine's development checkout, wrapper commands, or changes to the versions of unrelated dependencies.
 > Source: The goal of distributing the engine as a crate for other Rust projects, including projects with existing mdBook Books, multi-crate workspaces, and pinned toolchains.
 
+> **`R-book-migrations`**: **Projects can tell what their Book needs after an engine upgrade**
+> Statement: An engineer or agent must be able to discover which migrations a Book still needs. The engine must apply exact edits, preserve content outside them, and explain changes that need project judgment. A completed migration must stay closed. Projects that miss a supported upgrade must still be able to find the instructions for it.
+> Source: A project upgrading the engine can have a mix of older and current forms in the same Book. It needs to keep its design intact and to know when the upgrade work is complete.
+
 > **`R-project-verification`**: **Projects formally verify their own code against their Book**
 > Statement: A project must be able to formally verify its own production code with Verus against the proof criteria in its Book, and see which of those criteria its proofs establish, using its own Verus version and verification toolchain.
 > Source: The goal of integrating formal verification into the development of projects that use Anchor Book, not only of the engine itself.

@@ -12,7 +12,7 @@
 
 ### Changed
 
-- Book records are part of the agreed design. Write headings as ``> **`A-example`**: **Title**``. Upgrade the CLI and library before removing `(draft)` or `(accepted)` from existing record headings. Both spellings still work, including in records cited as authority. The cleanup requires no change to `anchorbook.toml`. Version 1 verification JSON retains `status: "accepted"` for existing consumers. Criterion evidence and milestone progress keep their own states.
+- Book records are part of the agreed design. Write headings as ``> **`A-example`**: **Title**``. The reader also accepts older `(draft)` and `(accepted)` headings, including in records cited as authority. Version 1 verification JSON retains `status: "accepted"` for existing consumers. Criterion evidence and milestone progress keep their own states.
 - Session startup and “Read the Book” now give a concise orientation after the full Book read and structural check. The full readiness report is available on explicit request.
 - A pull request editing the Book is the design proposal. The separate Request for Discussion (RFD) format, templates, and proposed engine support have been retired. The working contract explains how anchors identify important guarantees and the detailed specifications they depend on.
 - Mutation CI scopes PR, main, and release runs to changed Rust lines, skips empty campaigns, and gives concurrent tests more time to finish.
