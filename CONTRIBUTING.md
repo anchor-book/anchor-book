@@ -529,3 +529,5 @@ only after confirming the published crate's version and source SHA. A conflict
 requires inspection before manual repair. GitHub/OIDC publication and interruption
 recovery still need live trials after bootstrap; local package tests do not establish
 them.
+
+If a release PR merged but validation stopped before publication, `main` can already carry the pending version while crates.io still has the previous one. A manual **Main and release** run can then report that the repository is up to date. If the original revision is still the intended release, rerun its failed jobs. If later fixes belong in the release, first confirm that the pending version has no crate, tag, or GitHub release. Prepare a replacement PR from current `main` on a `release-plz-` branch in this repository, update the release notes, and keep the pending version. Merging that PR triggers validation and publication of its revision.

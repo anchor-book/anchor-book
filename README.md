@@ -8,26 +8,26 @@ For the approach behind the artifact, see [Principles of Anchor Engineering](htt
 
 The `anchor-book` package contains the `anchor_book` Rust library and the `anchorbook` command. It requires Rust 1.88 or newer. Ordinary installation and use, including all published features, do not depend on Verus or `vstd`. The engine's own verifier is confined to an unpublished workspace in this repository. Rendering uses mdBook 0.5.4; verification needs the project's configured test or proof tools.
 
-Install the `0.1.0` release from crates.io:
+Install version `0.1.1` from crates.io.
 
 ```sh
-cargo install anchor-book --version "=0.1.0" --locked
+cargo install anchor-book --version "=0.1.1" --locked
 anchorbook --version
 anchorbook contract
 ```
 
-For library-based project checks, add the matching version to Cargo.toml:
+For library-based project checks, add the matching version to `Cargo.toml`.
 
 ```toml
 [dev-dependencies]
-anchor-book = "=0.1.0"
+anchor-book = "=0.1.1"
 ```
 
-Upgrade the CLI and library together; automatic version alignment and project creation are not implemented. Version `0.1.0` is a prototype release. Native proof-target success alone does not satisfy proof criteria; the remaining proof guards and other limitations are listed in the [changelog](CHANGELOG.md).
+Upgrade the CLI and library together. With `0.1.1`, write records with plain headings such as ``> **`A-example`**: **Title**``. Existing `(draft)` and `(accepted)` headings still work. After upgrading, remove the markers directly in the Book. Automatic version alignment and project creation remain planned. The [changelog](CHANGELOG.md) describes outstanding proof guards and other prototype limitations.
 
 For development from a selected checkout, install with `cargo install --path . --locked`.
 
-In this checkout, `anchorbook check --config anchorbook.toml` also shows the Book’s recorded project status, including the phase, open milestones, and links to their source chapters. It runs no tests or proofs. The status view and bootstrap installer are unreleased.
+`anchorbook check --config anchorbook.toml` shows the Book’s recorded project status, including the phase, open milestones, and links to their source chapters. It runs no tests or proofs.
 
 To install or update the engine-owned section of an existing project’s `AGENTS.md`, run
 
