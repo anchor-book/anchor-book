@@ -2,28 +2,7 @@
 
 ## [Unreleased]
 
-### Changed
-
-- Book records are part of the agreed design. Write headings as ``> **`A-example`**: **Title**``. Upgrade the engine before removing the old `(draft)` or `(accepted)` markers. Both are read as ordinary Book records, including when cited as authority. Keep proposals under review in the Book pull request. Version 1 verification JSON retains `status: "accepted"` for existing consumers. Criterion evidence and milestone progress keep their own states.
-
-## [0.1.1](https://github.com/anchor-book/anchor-book/compare/v0.1.0...v0.1.1) - 2026-12-01
-
-### Added
-
-- simplify Book startup and review design changes in pull requests
-- report project status, fix Book navigation, and manage AGENTS.md
-
-### Fixed
-
-- simplify contract startup and close mutation test gaps
-
-### Other
-
-- accept JUnit properties in suites and testcases
-- mutate only changed lines on pull requests
-- give concurrent mutation tests more time to finish
-- Validate nextest JUnit evidence against the runner outcome
-- Skip expensive CI campaigns when verification inputs are unchanged
+## [0.1.1](https://github.com/anchor-book/anchor-book/compare/v0.1.0...v0.1.1) - 2026-12-02
 
 ### Added
 
@@ -33,13 +12,15 @@
 
 ### Changed
 
+- Book records are part of the agreed design. Write headings as ``> **`A-example`**: **Title**``. Upgrade the CLI and library before removing `(draft)` or `(accepted)` from existing record headings. Both spellings still work, including in records cited as authority. The cleanup requires no change to `anchorbook.toml`. Version 1 verification JSON retains `status: "accepted"` for existing consumers. Criterion evidence and milestone progress keep their own states.
 - Session startup and “Read the Book” now give a concise orientation after the full Book read and structural check. The full readiness report is available on explicit request.
-- A pull request editing the Book is the design proposal. The separate Request for Discussion (RFD) format, templates, and proposed engine support have been retired.
-- Roadmap fields retain complete wrapped paragraphs and their source ranges, so outcomes and governing links remain available across source line breaks.
+- A pull request editing the Book is the design proposal. The separate Request for Discussion (RFD) format, templates, and proposed engine support have been retired. The working contract explains how anchors identify important guarantees and the detailed specifications they depend on.
+- Mutation CI scopes PR, main, and release runs to changed Rust lines, skips empty campaigns, and gives concurrent tests more time to finish.
 
 ### Fixed
 
-- `anchorbook verify` reports inconclusive test evidence when nextest writes malformed or inconsistent JUnit output or exits with a runner error. The command exits `1` when a completed milestone claims the affected criterion in full.
+- `anchorbook verify` accepts JUnit properties on suites and test cases. Malformed or inconsistent reports and runner errors yield inconclusive evidence. A Book, configuration, test-link, or Rust input that differs from the verification plan before or during nextest also yields inconclusive evidence. `verify` exits `1` when a completed milestone claims the affected criterion in full.
+- Roadmap fields retain complete wrapped paragraphs and their source ranges, so outcomes and governing links remain available across source line breaks.
 
 ## [0.1.0]
 
