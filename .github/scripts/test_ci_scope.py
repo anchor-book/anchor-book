@@ -10,11 +10,18 @@ from test_mutation_scope import GitFixture, MANIFEST
 
 
 SCRIPT = Path(__file__).with_name("ci_scope.py").resolve()
+PATCH_SCRIPT = SCRIPT.with_name("mutation_scope.py")
 
 
 class CampaignScopeTests(GitFixture):
     def scope(self, kind, event, before):
-        return campaign_scope(self.repo, kind, event, before)
+        return campaign_scope(self.repo, kind, event, before)[0]
+
+    def run_scope(self, kind, event, before="", manual_base="", head="HEAD"):
+        return subprocess.run([sys.executable, "-B", str(SCRIPT), kind],
+                              cwd=self.repo, capture_output=True, text=True,
+                              env={**os.environ, "GITHUB_EVENT_NAME": event, "PUSH_BEFORE": before,
+                                   "MUTATION_BASE": manual_base, "MUTATION_HEAD": head})
 
     def test_release_description_skips_before_and_after_merge(self):
         base = self.commit({"Cargo.toml": MANIFEST, "README.md": "before"})
@@ -27,21 +34,32 @@ class CampaignScopeTests(GitFixture):
                 with self.subTest(kind=kind, event=event):
                     self.assertEqual(self.scope(kind, event, base), "none")
 
-    def test_push_includes_code_in_earlier_commits(self):
-        base = self.commit({"src/lib.rs": "before"})
-        self.commit({"src/lib.rs": "after"})
-        self.commit({"CHANGELOG.md": "release notes"})
-        for kind in ("mutation", "proof"):
-            self.assertEqual(self.scope(kind, "push", base), "full")
-        # Looking only at the final commit would silently miss the source edit.
-        self.assertEqual(self.scope("mutation", "pull_request", base), "none")
+    def test_shard_patch_includes_code_in_earlier_commits(self):
+        base = self.commit({"src/lib.rs": "before\n", "src/untouched.rs": "same\n"})
+        self.commit({"src/lib.rs": "after\n"})
+        head = self.commit({"CHANGELOG.md": "release notes"})
+        result = self.run_scope("mutation", "push", base)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        outputs = dict(line.split("=", 1) for line in result.stdout.splitlines())
+        self.assertEqual(outputs, {"code": "true", "scope": "diff", "base": base, "head": head})
+        patch = subprocess.check_output([sys.executable, "-B", str(PATCH_SCRIPT),
+                                         outputs["base"], outputs["head"], "--patch"], cwd=self.repo)
+        self.assertIn(b"-before\n+after\n", patch)
+        self.assertNotIn(b"untouched.rs", patch)
+        self.assertNotIn(b"CHANGELOG.md", patch)
+        self.assertEqual(self.scope("proof", "push", base), "full")
 
-    def test_pr_diff_and_main_full_for_source_changes(self):
+    def test_pr_merge_uses_target_parent(self):
         base = self.commit({"src/lib.rs": "before"})
+        self.git("checkout", "-qb", "feature")
         self.commit({"src/lib.rs": "after"})
-        self.assertEqual(self.scope("mutation", "pull_request", base), "diff")
-        self.assertEqual(self.scope("mutation", "push", base), "full")
-        self.assertEqual(self.scope("proof", "pull_request", base), "full")
+        self.commit({"README.md": "notes"})
+        self.git("checkout", "--detach", base)
+        target = self.commit({"src/other.rs": "target branch addition"})
+        self.git("merge", "--no-ff", "-m", "test merge", "feature")
+        self.assertEqual(campaign_scope(self.repo, "mutation", "pull_request", ""),
+                         ("diff", target))
+        self.assertEqual(self.scope("proof", "pull_request", ""), "full")
 
     def test_selected_release_head_compares_to_previous_main(self):
         base = self.commit({"src/lib.rs": "before"})
@@ -49,19 +67,47 @@ class CampaignScopeTests(GitFixture):
         release_head = self.commit({"CHANGELOG.md": "notes"})
         self.git("checkout", "--detach", base)
         previous_main = self.commit({"src/lib.rs": "after"})
-        self.git("checkout", "--detach", release_head)
         # The caller can validate a release PR head distinct from the merge SHA.
-        # Comparing that selected tree with previous main detects the difference.
-        for kind in ("mutation", "proof"):
-            self.assertEqual(self.scope(kind, "push", previous_main), "full")
+        result = self.run_scope("mutation", "push", previous_main, head=release_head)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, f"code=true\nscope=diff\nbase={previous_main}\nhead={release_head}\n")
+        self.assertEqual(campaign_scope(self.repo, "proof", "push", previous_main, release_head)[0], "full")
 
-    def test_manual_and_initial_push_require_full_campaigns(self):
+    def test_version_only_release_skips_mutation(self):
+        base = self.commit({"Cargo.toml": MANIFEST, "Cargo.lock": "0.1.0", "src/lib.rs": "same"})
+        self.commit({"Cargo.toml": MANIFEST.replace("0.1.0", "0.1.1"), "Cargo.lock": "0.1.1",
+                     "CHANGELOG.md": "release notes"})
+        for event in ("pull_request", "push", "workflow_dispatch"):
+            with self.subTest(event=event):
+                self.assertEqual(self.scope("mutation", event, base), "none")
+                self.assertEqual(self.scope("proof", event, base), "full")
+
+    def test_proof_retains_full_scope_without_baseline(self):
         self.commit({"README.md": "only prose"})
-        for kind in ("mutation", "proof"):
-            for event, before in [("workflow_dispatch", ""), ("workflow_call", ""),
-                                  ("push", ""), ("push", "0" * 40)]:
-                with self.subTest(kind=kind, event=event, before=before):
-                    self.assertEqual(self.scope(kind, event, before), "full")
+        for event, before in [("workflow_dispatch", ""), ("workflow_call", ""),
+                              ("push", ""), ("push", "0" * 40)]:
+            with self.subTest(event=event, before=before):
+                self.assertEqual(self.scope("proof", event, before), "full")
+
+    def test_manual_mutation_uses_first_parent_or_requested_baseline(self):
+        base = self.commit({"src/lib.rs": "before"})
+        change = self.commit({"src/lib.rs": "after"})
+        self.assertEqual(campaign_scope(self.repo, "mutation", "workflow_dispatch", ""), ("diff", base))
+        head = self.commit({"README.md": "docs"})
+        self.assertEqual(campaign_scope(self.repo, "mutation", "workflow_dispatch", ""), ("none", change))
+        result = self.run_scope("mutation", "workflow_dispatch", manual_base=base)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, f"code=true\nscope=diff\nbase={base}\nhead={head}\n")
+
+    def test_mutation_without_a_usable_comparison_fails(self):
+        self.commit({"src/lib.rs": "first commit"})
+        for event, before, manual in [("push", "", ""), ("push", "0" * 40, ""),
+                                     ("workflow_dispatch", "", ""), ("workflow_dispatch", "", "main"),
+                                     ("workflow_call", "", "")]:
+            with self.subTest(event=event, before=before, manual=manual):
+                result = self.run_scope("mutation", event, before, manual)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, "")
 
     def test_prose_skips_but_record_chapters_still_require_proof(self):
         path = "book/design/example.md"
@@ -102,28 +148,34 @@ class CampaignScopeTests(GitFixture):
         self.commit({})
         self.assertEqual(self.scope("proof", "push", base), "full")
 
-    def test_build_changes_require_both_campaigns_even_with_prose(self):
+    def test_build_changes_still_require_proof(self):
         base = self.commit({"Cargo.toml": MANIFEST})
         self.commit({"Cargo.toml": MANIFEST.replace('serde = "1"', 'serde = "2"'),
                      "README.md": "new docs"})
         self.assertEqual(self.scope("proof", "pull_request", base), "full")
-        self.assertEqual(self.scope("mutation", "push", base), "full")
-        # A PR mutates only changed source lines; main's full campaign follows merge.
+        self.assertEqual(self.scope("mutation", "push", base), "none")
         self.assertEqual(self.scope("mutation", "pull_request", base), "none")
 
-    def test_pr_mutates_only_changed_lines_when_settings_change(self):
+    def test_settings_select_only_accompanying_rust_lines(self):
         for settings in ["Cargo.lock", ".cargo/mutants.toml", ".github/workflows/mutation.yml",
-                         ".github/scripts/ci_scope.py", "rust-toolchain.toml", "build.rs",
-                         "verification/helper.rs", "examples/example.rs"]:
+                         ".github/scripts/ci_scope.py", "rust-toolchain.toml", "contract/writing.md"]:
             with self.subTest(settings=settings):
                 base = self.commit({settings: "before", "src/lib.rs": "before"})
                 self.commit({settings: "after"})
                 self.assertEqual(self.scope("mutation", "pull_request", base), "none")
-                self.assertEqual(self.scope("mutation", "push", base), "full")
+                self.assertEqual(self.scope("mutation", "push", base), "none")
                 base = self.commit({settings: "again"})
                 self.commit({settings: "changed", "src/lib.rs": "changed"})
                 self.assertEqual(self.scope("mutation", "pull_request", base), "diff")
-                self.assertEqual(self.scope("mutation", "push", base), "full")
+                self.assertEqual(self.scope("mutation", "push", base), "diff")
+
+    def test_changed_rust_lines_outside_src_are_in_scope(self):
+        base = self.commit({"README.md": "initial"})
+        for path in ["build.rs", "verification/helper.rs", "examples/example.rs", "tests/test.rs"]:
+            with self.subTest(path=path):
+                head = self.commit({path: "fn example() {}\n"})
+                self.assertEqual(self.scope("mutation", "push", base), "diff")
+                base = head
 
     def test_actual_workflow_entrypoint_and_failed_comparisons(self):
         base = self.commit({"README.md": "before"})
@@ -131,9 +183,7 @@ class CampaignScopeTests(GitFixture):
         for kind in ("mutation", "proof"):
             for before in (base, "f" * 40, "not-a-sha"):
                 with self.subTest(kind=kind, before=before):
-                    result = subprocess.run([sys.executable, "-B", str(SCRIPT), kind],
-                        cwd=self.repo, capture_output=True, text=True,
-                        env={**os.environ, "GITHUB_EVENT_NAME": "push", "PUSH_BEFORE": before})
+                    result = self.run_scope(kind, "push", before)
                     if before == base:
                         self.assertEqual(result.returncode, 0, result.stderr)
                         self.assertEqual(result.stdout, "code=false\nscope=none\n")

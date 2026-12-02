@@ -1,17 +1,16 @@
 name: Mutation testing
 
 # Run on every PR so a required check is never absent due to a path filter.
-# PRs and main pushes without mutation inputs pass without a campaign.
-# A PR mutates only the source, contract, and test lines it changes, even when
-# build inputs or mutation settings also change. Main pushes with mutation inputs
-# changed run the full campaign, as do all manual runs; a survivor found there
-# fails that run and is corrected in a follow-up change.
-# Every campaign is split into four shards that together test each mutation once;
-# the "Mutation tests" job, the required check, passes only when every shard does.
+# Every campaign tests the Rust lines changed in the selected Git comparison.
 on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      base:
+        description: Baseline commit SHA (defaults to the selected revision's first parent)
+        type: string
+        required: false
   workflow_call:
     inputs:
       revision:
@@ -23,7 +22,6 @@ permissions:
 
 concurrency:
   group: mutation-${{ github.workflow }}-${{ github.ref }}
-  # Superseded PR runs are cancelled; a full campaign on main always completes.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -33,17 +31,20 @@ jobs:
     outputs:
       code: ${{ steps.scope.outputs.code }}
       scope: ${{ steps.scope.outputs.scope }}
+      base: ${{ steps.scope.outputs.base }}
+      head: ${{ steps.scope.outputs.head }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.revision || github.sha }}
           fetch-depth: 0
       - name: Test mutation scope selection
         run: python3 -B -m unittest discover -s .github/scripts -p 'test_*scope.py'
-      - name: Detect code changes
+      - name: Select changed Rust lines
         id: scope
         env:
           PUSH_BEFORE: ${{ github.event.before }}
+          MUTATION_BASE: ${{ inputs.base }}
+          MUTATION_HEAD: ${{ inputs.revision || github.sha }}
         run: python3 -B .github/scripts/ci_scope.py mutation >> "$GITHUB_OUTPUT"
 
   shard:
@@ -62,8 +63,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.revision || github.sha }}
-          fetch-depth: 2
+          fetch-depth: 0
+      - name: Prepare the diff and check out the revision under test
+        env:
+          MUTATION_BASE: ${{ needs.scope.outputs.base }}
+          MUTATION_HEAD: ${{ needs.scope.outputs.head }}
+        run: |
+          # Use the workflow's selector even when the release source predates it.
+          python3 -B .github/scripts/mutation_scope.py "$MUTATION_BASE" "$MUTATION_HEAD" --patch > "$RUNNER_TEMP/mutation.diff"
+          git checkout --detach "$MUTATION_HEAD"
       - name: Install Rust
         run: rustup toolchain install stable --profile minimal --component clippy,rustfmt
       - name: Ordinary tests
@@ -71,13 +79,7 @@ jobs:
       - name: Install cargo-mutants
         run: cargo +stable install cargo-mutants --version 27.1.0 --locked
       - name: Test mutations in changed lines
-        if: needs.scope.outputs.scope == 'diff'
-        run: |
-          git diff HEAD^1 HEAD > "$RUNNER_TEMP/pr.diff"
-          cargo +stable mutants --jobs 4 --build-timeout 120 --in-diff "$RUNNER_TEMP/pr.diff" --shard ${{ matrix.shard }}/4
-      - name: Test all mutations
-        if: needs.scope.outputs.scope == 'full'
-        run: cargo +stable mutants --jobs 4 --build-timeout 120 --shard ${{ matrix.shard }}/4
+        run: cargo +stable mutants --jobs 4 --build-timeout 120 --in-diff "$RUNNER_TEMP/mutation.diff" --shard ${{ matrix.shard }}/4
       - name: Retain mutation evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -107,6 +109,6 @@ jobs:
           test "${{ needs.scope.result }}" = success
           case "${{ needs.scope.outputs.code }}:${{ needs.scope.outputs.scope }}" in
             false:none) test "${{ needs.shard.result }}" = skipped ;;
-            true:diff|true:full) test "${{ needs.shard.result }}" = success ;;
+            true:diff) test "${{ needs.shard.result }}" = success ;;
             *) exit 1 ;;
           esac

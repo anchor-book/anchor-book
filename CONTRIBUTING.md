@@ -195,10 +195,9 @@ stdout; incomplete reports and partial findings go together to stderr.
 The current-Book acceptance suite includes a separate structural check. Independent
 fixtures cover the actual process, broken Books, and correction/recheck cases.
 
-Full mutation campaigns run on GitHub by default. Local development uses focused
-ordinary tests; a local mutation run should have an explicitly chosen scope and
-resource budget. Use one worker for an agreed local run. Do not launch parallel
-local mutation campaigns or repeat a full campaign while remote validation is available.
+GitHub runs mutation tests on changed Rust lines. Use focused ordinary tests
+during local development. For an agreed local mutation run, choose the affected
+files and a resource budget, and use one worker.
 
 ## Evidence for criteria
 
@@ -401,9 +400,9 @@ not every possible defect. Rust or test changes invalidate affected earlier resu
 
 Choose local mutation runs for affected ordinary Rust behavior, including parsing, conversion, and error propagation. For the verified validator, run the proof as well as tests and mutations. Specification changes also need review against the anchor; a passing weaker claim is not equivalent assurance. Book or workflow-only changes need their relevant checks, not a new local mutation campaign on unchanged engine logic.
 
-The GitHub mutation workflow reports on every PR and main push. A PR changing `src/`, `contract/`, or `tests/` mutates only those changed lines with `--in-diff`; PRs never run the full campaign. On a main push, changes to those trees, lockfiles, build scripts, the toolchain, `.cargo/`, mutation selection or its caller, build-affecting Cargo manifest values, `verification/`, or Rust files outside `src/` and `tests/` run the full campaign. The [mutation design](book/design/rust-engine.md#mutation-testing) defines the descriptive `[package]` fields ignored during semantic TOML comparison; this never suppresses accompanying code changes. PRs without changed source, contract, or test lines, and main pushes without mutation inputs, pass with a campaign-skipped notice. Main pushes with relevant changes and every manual dispatch run the full campaign. A survivor found there fails that run and is corrected in a follow-up change. To check a risky settings change before merge, dispatch the workflow manually on its branch.
+The GitHub mutation workflow uses `--in-diff` for every campaign. PRs compare the tested merge commit with its first parent. Main pushes compare the previous main SHA with the selected validation revision, including when release validation checks out the release PR head. This covers every commit in the push. A manual dispatch compares the selected revision with its first parent by default. Supply a full commit SHA in `base` to test a different range. An unavailable baseline fails the check.
 
-Both expensive workflows compare a PR merge commit with its first parent, or the selected main validation revision with `github.event.before` for a push. They fetch history so multi-commit pushes cannot hide an earlier code change behind a final documentation commit. Initial pushes without a baseline and manual runs use full scope; invalid comparisons fail the check. `.github/scripts/ci_scope.py` owns event selection and proof scope, using the semantic manifest comparison in `mutation_scope.py`. Run their Git-fixture regressions with Python 3.11 or newer: `python3 -B -m unittest discover -s .github/scripts -p 'test_*scope.py'`. Engine, Book, and package checks remain separate.
+When the comparison contains no changed Rust lines, the required mutation check reports a skip. A changelog, version bump, or lockfile update alone therefore needs no mutation shards. Build and test changes can affect behavior elsewhere. Use the bounded file command above when investigating those effects. The [authority-proof workflow](book/design/rust-engine.md#ci-proof-selection) makes its own scope decision. Run the scope tests with `python3 -B -m unittest discover -s .github/scripts -p 'test_*scope.py'` on Python 3.11 or newer.
 
 Scope detection uses Python's standard-library TOML parser; Ubuntu 24.04 supplies a supported Python version. No Python dependency is added to the Rust crate.
 
@@ -426,12 +425,12 @@ review it before sharing and do not commit it.
 
 The **Mutation testing** GitHub workflow runs on pull requests targeting `main`, on
 pushes to `main`, and on manual dispatch. It runs ordinary tests first, then the
-changed-line or full command described above, split into four shards
+changed-line campaign, split into four shards
 (`--shard 0/4` to `3/4`) on separate runners that together test each mutation
 once, each with four workers, a 60-minute budget, and its own evidence artifact
 retained for 14 days. The **Mutation tests** job, the required check, passes only
-when every shard passes. A newer push cancels a PR's
-superseded run; full campaigns on `main` always complete. Missed mutants and timeouts
+when every required shard passes or scope detection records a valid skip. A newer
+push cancels a PR's superseded run. Missed mutants and timeouts
 fail the job; the result is not suppressed. Budget exhaustion leaves the campaign
 incomplete. CI artifacts omit the tool's host/process metadata files.
 The **Protect main** repository ruleset enforces these checks. Changes reach

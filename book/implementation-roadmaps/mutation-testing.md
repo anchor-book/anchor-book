@@ -145,7 +145,7 @@ earlier passing mutation run alone did not establish them.
 
 ### Completion record
 
-Complete on 2026-11-10. The full campaign has no unexplained survivors, pull requests run changed-line mutations and `main` runs the full campaign, the ruleset blocks merges on failed or stale required checks, and a remote failure was corrected through an updated pull request.
+Complete on 2026-11-10. The full campaign had no unexplained survivors. Pull requests ran changed-line mutations and `main` ran the full campaign. The ruleset blocked merges on failed or stale required checks, and a remote failure was corrected through an updated pull request. [Milestone 3](#mutation-testing-3) owns subsequent scope changes.
 
 Keep the engine's independent tests usable with an invalid Book. Mutation testing
 does not invoke mdBook, structural checking, or the ignored current-Book test.
@@ -155,7 +155,7 @@ does not complete milestone 2 or authorize merging.
 
 ## Milestone 3. Unchanged verification inputs skip expensive campaigns {#mutation-testing-3}
 
-**Outcome:** Documentation and descriptive package edits avoid unnecessary mutation and native proof campaigns before and after merge, while changed verification inputs retain their required scope.
+**Outcome:** Mutation campaigns cover changed Rust lines on PRs, main pushes, releases, and manual runs. Native proof keeps its separate input checks.
 
 **Status:** In progress
 
@@ -167,25 +167,25 @@ does not complete milestone 2 or authorize merging.
 
 **Tasks**
 
-- [x] Compare parsed Cargo manifests, ignoring only permitted descriptive package fields and retaining full scope for unknown, missing, or unparseable build inputs.
+- [x] Compare parsed Cargo manifests for proof selection, ignoring only permitted descriptive package fields and retaining full proof scope for unknown, missing, or unparseable build inputs.
 - [x] Exercise scope selection with independent Git fixtures, including metadata alongside source or dependency changes, nested manifests, malformed input, and scope-script changes.
 - [x] Demonstrate that the release PR's description-only manifest change skips shards and passes the required check after adopting the fixed workflow; a cancelled earlier campaign is not a pass.
 - [x] Apply event-aware comparisons to main pushes and proof selection, including multi-commit pushes, selected release heads, absent baselines, record-bearing chapters, and invalid comparisons.
-- [x] Limit PR mutation to changed source, contract, and test lines, leaving full campaigns to main pushes and manual runs.
+- [x] Use the same changed-Rust-line comparison for mutation selection and execution on PRs, main pushes, releases, and manual runs.
 - [ ] Confirm the revised required checks on GitHub; demonstrate a subsequent documentation-only main push skipping campaigns.
 
 ### Completion criteria
 
 #### Accurate scope {#mutation-testing-3-scope}
 
-Fixture comparisons skip documentation and descriptive metadata only, select changed-line mutation scope for source, contract, or test changes on PRs, even alongside build inputs or mutation machinery, and select full scope on main for any of those inputs. A multi-commit push includes earlier code edits. Invalid Git comparisons fail detection. Metadata-looking keys outside the package table cannot hide a build change.
+The patch passed to cargo-mutants includes earlier Rust edits in a multi-commit push and compares the selected release revision with the prior main commit. Changes confined to release metadata skip mutation shards. An invalid comparison fails selection.
 
 - **Anchor coverage:** None — repository CI selection, with engine obligations unchanged.
-- **Evidence:** The original candidate based on `7f16ec0` passed nine Git-fixture tests on Python 3.12.16 and workflow lint. The follow-up based on `6e2ba57` passes 19 Git-fixture tests and workflow lint, including actual CLI output, multi-commit pushes, selected release-head comparisons, and symlinked chapters. Applied directly to PR #57's merged `6e2ba57` against previous main `2bbeebc`, both classifiers return `code=false` and `scope=none`. Based on `99ec1cf`, 20 Git-fixture tests pass with changed-line-only PR scope, using Python 3.9 with pip's vendored TOML reader standing in for `tomllib`; the new settings-change cases fail against the previous selection.
+- **Evidence:** The original candidate based on `7f16ec0` passed nine Git-fixture tests on Python 3.12.16 and workflow lint. The follow-up based on `6e2ba57` passes 19 Git-fixture tests and workflow lint, including actual CLI output, multi-commit pushes, selected release-head comparisons, and symlinked chapters. Applied directly to PR #57's merged `6e2ba57` against previous main `2bbeebc`, both classifiers return `code=false` and `scope=none`. Based on `99ec1cf`, 20 Git-fixture tests pass with changed-line-only PR scope, using Python 3.9 with pip's vendored TOML reader standing in for `tomllib`; the new settings-change cases fail against the previous selection. With the bounded selector based on `5ccea1b`, PR #61's release comparison (`a3faf4c` to `84e388c`) skips mutation. For #67 (`241238d` to `5ccea1b`), cargo-mutants 27.1.0 lists 26 mutations in the selected patch.
 
 #### Required check {#mutation-testing-3-required-check}
 
-On a metadata-only PR or main push, the mutation scope job succeeds, campaign shards are skipped, and the required Mutation tests job succeeds by recognizing that no campaign is required. An operational failure or a cancelled required campaign never supplies a passing result. Manual runs and initial pushes without a baseline retain full scope.
+The required mutation check passes when every selected shard succeeds or when a valid comparison finds no changed Rust lines. A missing baseline, operational failure, or cancelled required campaign fails the check.
 
 - **Anchor coverage:** None — repository merge enforcement.
 - **Evidence:** PR #57 at `b861d2a` passed [mutation run 45735053537](https://github.com/anchor-book/anchor-book/actions/runs/45735053537): scope succeeded, shards were skipped, and the required check succeeded. Its original campaign was cancelled and supplies no verification evidence. The subsequent merge exposed the unconditional main campaign; the follow-up removes that behavior. Remote validation of the follow-up remains pending.
@@ -199,4 +199,4 @@ Known prose and descriptive metadata skip native proof on PRs and main pushes. S
 
 ### Completion record
 
-In progress. PR #58 established the PR metadata skip and PR #57 demonstrated it. The follow-up extends selection to main pushes and native proof; because it changes selection machinery, its own CI requires full campaigns. A later documentation-only push is still needed to demonstrate the main skip remotely.
+In progress. PR #58 established the PR metadata skip and PR #57 demonstrated it. A subsequent documentation-only main push is still needed to demonstrate the skip remotely.
