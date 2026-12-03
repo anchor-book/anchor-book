@@ -83,9 +83,7 @@ Their milestone identifiers are retired here and will not be reused:
 - `engine-bootstrap-2`: a staged demonstration of fresh agent sessions taking up
   assigned work. Agents start from the contract, project guidance, and Book in
   ordinary sessions, so observing that is a review step rather than an outcome.
-  Contract retrieval and fresh sessions in other projects remain in
-  [Project Integration milestone 1](project-integration.md#project-integration-1-contract)
-  and [Symposium Integration milestone 3](symposium-integration.md#symposium-integration-3).
+  [Project Integration](project-integration.md#project-integration-1-contract) records contract retrieval in this Book and covers [fresh contributor setup](project-integration.md#project-integration-4-contributor-setup).
 
 <a id="engine-bootstrap-3"></a>
 

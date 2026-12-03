@@ -23,8 +23,6 @@ results and old review-method states are not current verification evidence;
 
 ## Sequence and scope
 
-The [development sequence](symposium-integration.md#first-major-milestone-symposium-adopts-anchor-book) starts with engine reporting, using the existing model, test runner, and CLI from milestones 4 and 1. Independent fixtures and this Book supply the first acceptance cases; new Symposium tests or coding trials are not prerequisites. Milestone 2's native proof runner and engine CI remain in place for their recorded scope; Symposium's work uses tests and requires no Verus.
-
 Milestone 3 exposes current results directly to agents through the library and
 CLI. Milestone 9 then exercises correction from those results and connects
 structural findings, criterion results, and completion claims to rendering.
@@ -32,11 +30,7 @@ Retention is separate: current-result transport needs no archive, and optional C
 artifacts need an explicit purpose and expiration policy. Durable completion
 summaries remain in the Book.
 
-Exercise each engine capability in this Book before Symposium relies on it.
-Symposium trials later assess adoption and return findings to the engine; new
-project tests and coding trials do not gate this reporting increment.
-
-[Milestone 11](#verification-evidence-11) removes judgments from verification; [milestone 12](#verification-evidence-12) owns executable checks for migrated review criteria. The proposed assessment reader in milestone 8 is retired. Broader programmatic proof guards and the brief remain in milestone 6; consumer proofs in milestone 5 also need [private Verus packaging](formal-verification.md#formal-verification-4). They are separate from Symposium's test workflow.
+[Milestone 11](#verification-evidence-11) removes judgments from verification. [Milestone 12](#verification-evidence-12) owns executable checks for migrated review criteria. The proposed assessment reader in milestone 8 is retired. Milestone 6 covers proof guards and the brief. Consumer proofs in milestone 5 also need [private Verus packaging](formal-verification.md#formal-verification-4).
 
 Milestone 4 records criteria/configuration identities and Git context; milestones
 1 and 2 add code/lockfile identities and current-run checks. Milestones 3 and 9
@@ -124,7 +118,7 @@ Complete on 2026-11-10; merged in PR #35 as `c07dbc5`. `verify` runs linked test
 
 **Identifier:** `verification-evidence-2`
 
-**Dependencies:** [Milestone 4](#verification-evidence-4) and the existing engine proof, both complete. The native compatibility experiment settled the supported configuration and CI interface in the design. This milestone precedes the next Symposium development trial.
+**Dependencies:** [Milestone 4](#verification-evidence-4) and the existing engine proof, both complete. The native compatibility experiment settled the supported configuration and CI interface.
 
 **Design basis:** [Verus runner](../design/verification-evidence.md#verus-runner), [authority proof](../design/rust-engine.md#authority-proof), and [A-project-verus-evidence](../design/project-integration.md#A-project-verus-evidence).
 
@@ -239,7 +233,7 @@ Complete locally on 2026-11-12. Native execution and the strict gate are integra
 
 **Identifier:** `verification-evidence-3`
 
-**Dependencies:** Milestones 1 and 4, complete. Use independent engine fixtures and this Book. New Symposium tests, project coding trials, proof guards, and report retention do not block the work.
+**Dependencies:** Milestones 1 and 4, both complete.
 
 **Design basis:** [Structured output and retention](../design/verification-evidence.md#structured-output-and-retention), [evidence states](../design/verification-evidence.md#evidence-states), and [claims of completion](../design/verification-evidence.md#claims-of-completion).
 
@@ -540,7 +534,7 @@ Complete on 2026-11-10. Every change is recorded and reproducible, the accepted-
 
 ## Milestone 9. The Book build returns current evidence to agents and readers {#verification-evidence-9}
 
-**Outcome:** Agents developing from this Book receive current structural findings, criterion evidence, and completion-claim results through a shared report, and the rendered Book presents the same evaluated state. This capability is exercised here before Symposium relies on it to complete the full development workflow; its earlier current-tools baseline can inform the implementation.
+**Outcome:** Agents developing from this Book receive current structural findings, criterion evidence, and completion-claim results through a shared report. The rendered Book presents the same evaluated state.
 
 **Status:** Proposed
 
@@ -553,12 +547,12 @@ Complete on 2026-11-10. Every change is recorded and reproducible, the accepted-
 **Tasks**
 
 - [x] Establish an initial coding-experience probe: use the current structured result to locate a deliberately failing criterion, correct its implementation or test from the Book definition, and rerun. Record where context, locations, or feedback need improvement before designing further integration.
-- [ ] Use independent engine fixtures and this Book to settle the native build configuration, report handoff, artifact compatibility, input identities, and actionable diagnostics. Existing Symposium findings can inform the work; a new project test or coding trial is not a prerequisite. Implement the test-only path using existing runner outcomes, reconcile design and fixtures, and keep the engine usable with a broken Book.
+- [ ] Use independent engine fixtures and this Book to settle the native build configuration, report handoff, artifact compatibility, input identities, and diagnostics. Implement the test-only path using existing runner outcomes, reconcile design and fixtures, and keep the engine usable with a broken Book.
 - [ ] Compose structural findings, evidence states, and completion-claim results through shared library models. Expose stable record and criterion identities, source locations, scope, and limits through the CLI and versioned artifact so agents can act without HTML or handwritten result labels.
 - [ ] Connect native project verification to rendering without duplicate test execution or recursive builds. Validate inputs before and after evaluation and rendering, including dirty working trees and specification changes; reject missing, invalid, unsupported, and mismatched handoffs.
 - [ ] Render the shared states beside criteria and link their evidence. Keep design acceptance, required methods, roadmap completion, and evaluated results distinct. Record-only rendering explicitly shows that verification was not evaluated.
 - [ ] Exercise independent fixtures through the real CLI and mdBook adapter, then pilot the complete workflow in this Book. Demonstrate a failure, agent correction from the report, and current results in both agent and rendered views.
-- [ ] Document the working commands and how agents use current reports alongside Markdown sources. Supply the tested integration for Symposium milestones 7 and 5; publication and completed milestones never imply that unevaluated methods passed.
+- [ ] Document the working commands and how agents use current reports alongside Markdown sources. Show which methods were evaluated when presenting results for a published Book or a completed milestone.
 
 ### Completion criteria
 
@@ -601,8 +595,7 @@ This establishes a small correction loop using current results, without retainin
 report history. It is not a fresh-session usability study or evidence for the
 renderer/build handoff. The result names the failing test but leaves detailed
 assertion output in the native log; assessing that feedback and how clearly it
-directs the next edit is the next coding-experience focus. The probe covered its
-three stated examples and required no Symposium change.
+directs the next edit is the next coding-experience focus.
 
 ### Completion record
 
@@ -818,8 +811,7 @@ remain engine responsibilities; internal execution semantics belong to projects.
 
 #### Repeated trial {#verification-evidence-10-repeated-trial}
 
-Retired as engine work. Symposium decides whether to change the no-agent test
-outcome and validates any change in its own tests.
+Retired. The [consumer trial](../research.md#symposium-test-outcomes) illustrated the project's responsibility for its test assertions.
 
 ### Criterion review records {#verification-evidence-8}
 

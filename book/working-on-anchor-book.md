@@ -104,11 +104,6 @@ Standard terminology delivery and automatic content synchronization remain
 [contributor setup and materialization work](implementation-roadmaps/project-integration.md#project-integration-4);
 the engine does not enforce or synchronize the terminology page.
 
-The test runner trusts project test outcomes as described in
-[Trusting project test results](design/verification-evidence.md#trusting-project-test-results).
-Symposium owns the semantics of its agent-mode tests. No additional execution
-report protocol or agent instrumentation is required by Anchor Book.
-
 Read `CONTRIBUTING.md` at the repository root for the supported Rust and mdBook
 versions and exact commands for tests, formatting, Clippy, builds, and previews.
 The [Rust Engine design](design/rust-engine.md) describes package and API boundaries.
@@ -189,16 +184,7 @@ runner supplies no guard results until milestone 6 implements the actual checks.
 
 ## Development priority
 
-The [current sequence](implementation-roadmaps/symposium-integration.md#first-major-milestone-symposium-adopts-anchor-book)
-centers on agents building Symposium from its Book's system definition. Direct
-structured verification results and conversational contract guidance are available.
-The coding experience remains the priority: understanding a proposed change, then using
-the Book and feedback to implement, correct, and reassess it. Shared rendering,
-reproducible commands, and CI remain work; durable retention is optional.
-New Symposium tests and coding trials belong
-to later project adoption and do not block this engine work. A readiness report
-and the earlier verification trial do not establish that the full development
-workflow has been demonstrated.
+An agent can use `anchorbook verify` to locate a failing test or a criterion that lacks evidence. Showing those same results in the rendered Book is proposed in [Verification Evidence milestone 9](implementation-roadmaps/verification-evidence.md#verification-evidence-9). [Project Integration milestone 4](implementation-roadmaps/project-integration.md#project-integration-4) covers reproducible contributor setup and consistent results across the library, CLI, and preprocessor.
 
 ## Review and project logistics {#public-content}
 
@@ -223,7 +209,7 @@ publication permission outside the repository.
 
 ## Registry release planning
 
-`anchor-book` 0.1.0 was published to crates.io on November 26, 2026. [Project Integration milestone 7](implementation-roadmaps/project-integration.md#project-integration-7-release-flow) records the registry checksum and source commit. Symposium committed a pin to that release, then used the local engine in its [November 28 trial](implementation-roadmaps/project-integration.md#project-integration-7-adoption) to try the unreleased changes. A fresh session using the registry-installed CLI, owner confirmation, trusted publishing, and release automation and recovery trials are still open.
+[Project Integration milestone 7](implementation-roadmaps/project-integration.md#project-integration-7) tracks registry publication, release recovery, and upgrades in a consuming project.
 
 `CONTRIBUTING.md` covers package tests, the private proof workspace, account setup, the automation switch, reusable validation jobs, and recovery. The [Sparkle assessment](research.md#registry-release-automation) records the background for the release workflow.
 

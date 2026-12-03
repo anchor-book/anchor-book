@@ -42,31 +42,11 @@ remains available. The chosen target arrangement now lives in
 That feasibility result did not establish automated drift rejection. The owning
 roadmap records the later private-workspace and source-audit work.
 
-## Symposium test outcomes
+## Symposium integration trial {#symposium-test-outcomes}
 
-Scope: Symposium `4e2158b89461d17496ff07c5d2a0ebf2619abfe3`, engine
-`b7bcd33d0035fdc6af9790e0fd8568394772afb9`, Linux x86_64, Rust 1.99.1,
-cargo-nextest 0.9.151. This was a disposable fork experiment, not upstream adoption.
+Symposium's maintainers own its Book and contributor workflow. The [upstream integration PR](https://github.com/symposium-dev/symposium/pull/536) tracks adoption. The [archived engine roadmap](https://github.com/anchor-book/anchor-book/blob/25401438fec5808014178c2a78c209e49d33c0ab/book/implementation-roadmaps/symposium-integration.md) preserves the original status, evidence, and gaps for all eight milestones.
 
-A disposable criterion about consuming the tokio-weather
-skill was linked to `agent_reads_tokio_skill_after_cargo_add`, not to an unrelated
-configuration criterion. With `SYMPOSIUM_ENABLE_AGENT_TESTING` absent, and again
-with it set to `1` and `test-agents.toml` containing `test-agents = []`, nextest
-and cargo test both report success. The direct command
-`cargo test --locked -p symposium --test hook_agent agent_reads_tokio_skill_after_cargo_add -- --exact --nocapture`
-prints `agent-only test ran no agent`; verify reports satisfied, matching the
-runner's passing result.
-No agent was started. The reports have identical criteria/configuration/code
-identities despite the different runtime settings. The temporary records and
-link were removed after the experiment. Symposium owns what this test outcome
-means and whether it needs correction. The engine trusts the project's current
-test result; its code/configuration identity does not claim to capture every
-runtime setting. No additional execution-report protocol is required.
-
-[Symposium Integration milestone 4](implementation-roadmaps/symposium-integration.md#symposium-integration-4-evidence)
-retains passing/failing/restored verification results, the coverage gaps, and the
-platform limits. The governing [project-test trust decision](authority/decisions.md#D-project-test-results-trusted)
-separates the engine's result mapping from the meaning of a project's assertions.
+In the Linux trial at Symposium `4e2158b8` and engine `b7bcd33`, `verify` reported a linked configuration test passing, failing after a deliberate change, and passing after the fix. A second test returned success without starting the agent it was meant to exercise. `verify` reported that pass too. The [project-test trust decision](authority/decisions.md#D-project-test-results-trusted) explains which parts of a result the engine can establish.
 
 ## Registry release automation
 

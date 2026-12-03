@@ -391,7 +391,7 @@ Part and chapter fixtures establish consistent membership across checking, rende
 The sidebar lists actual chapters directly below plain section headings. The Book builds and its records, milestones, and rendered links remain valid; moved prose retains its owning source and references.
 
 - **Anchor coverage:** None — application of the supported format to this Book.
-- **Evidence:** The structural check and all five current-Book/rendered-Book acceptance checks pass. Rendered acceptance uses an isolated build output while the live preview runs. Browser assertions confirm three unlinked section headings, 31 direct chapter links, and no index-page navigation in light, dark, and 390-pixel layouts; visual inspection confirms the layout. All 74 existing record identities and 46 existing milestone identities are retained; this milestone is the only added work identifier. Authoring rules moved to Roadmap Definitions, the adoption sequence to Symposium Integration, and deferred work to Project Integration.
+- **Evidence:** At the tested revision, the structural check and all five current-Book and rendered-Book acceptance checks passed. Browser assertions confirmed three unlinked section headings, 31 direct chapter links, and no index-page navigation in light, dark, and 390-pixel layouts. Visual inspection confirmed the layout. The change preserved all 74 existing record identities and 46 existing milestone identities and added this milestone.
 
 ### Completion record
 

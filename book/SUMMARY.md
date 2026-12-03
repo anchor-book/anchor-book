@@ -35,7 +35,6 @@
 
 - [Verification Evidence](implementation-roadmaps/verification-evidence.md)
 - [Project Integration](implementation-roadmaps/project-integration.md)
-- [Symposium Integration](implementation-roadmaps/symposium-integration.md)
 - [Engine Bootstrap](implementation-roadmaps/bootstrap.md)
 - [Record Line Grammar](implementation-roadmaps/record-line-grammar.md)
 - [Record Rendering](implementation-roadmaps/record-rendering.md)

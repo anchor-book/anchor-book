@@ -15,14 +15,7 @@ The earlier TOML syntax hid record identity and relationships from one-line
 searches. [Source observations](../research.md#record-syntax-observations) retain
 the original search measurements; milestone 1 owns the comparison and trials.
 
-## Timing
-
-The experiment was proposed on 2026-11-10 to decide before
-[Symposium Integration milestone 2](symposium-integration.md#symposium-integration-2),
-which writes most of Symposium's records, so those records would be written once in the chosen
-syntax. The decision and engine migration are complete below. A mechanical conversion of this Book's 54 records then measured the line
-grammar at 13% fewer bytes than TOML (about 2% of the Book); its larger benefit is
-one-line identity and one spelling for every reference, which milestone 1 measures.
+A mechanical conversion of this Book's 54 records used 13% fewer bytes than TOML (about 2% of the Book). Milestone 1 measures how reliably agents can find record identities and references in each syntax.
 
 ## Milestone 1. Measure how agents search each record syntax {#record-line-grammar-1}
 
