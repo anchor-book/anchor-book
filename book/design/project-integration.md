@@ -340,14 +340,7 @@ unsupported reports, and excluded integration boundaries.
 
 ## Projects as acceptance cases
 
-The engine's acceptance cases include independent fixture workspaces with
-different layouts, existing Books, multi-crate workspaces, pinned toolchains, and
-their own Verus versions. Trials in other projects use disposable copies or
-branches and record findings in this Book's roadmaps. Design chapters describe
-situations, not the projects they came from; the
-[Project Integration](../implementation-roadmaps/project-integration.md) and
-[Symposium Integration](../implementation-roadmaps/symposium-integration.md)
-roadmaps name the projects they integrate.
+The engine's acceptance cases include independent fixture workspaces with different layouts, existing Books, multi-crate workspaces, pinned toolchains, and their own Verus versions. Trials in consuming projects use disposable copies or branches. Engine findings belong in the relevant engine roadmap. Each project owns its design, tests, and adoption work.
 
 ## Open questions
 

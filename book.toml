@@ -20,6 +20,9 @@ edit-url-template = "https://github.com/anchor-book/anchor-book/edit/main/{path}
 enable = true
 level = 1
 
+[output.html.redirect]
+"implementation-roadmaps/symposium-integration.html" = "../research.html#symposium-test-outcomes"
+
 [preprocessor.mermaid]
 command = "mdbook-mermaid"
 

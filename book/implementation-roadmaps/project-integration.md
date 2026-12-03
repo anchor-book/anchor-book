@@ -4,44 +4,16 @@
 
 ## Goal
 
-This Book uses every mechanism an existing Rust project relies on to develop with
-an Anchor Book before any project adopts it: agents start from the contract and
-the project's Book, the project's ordinary commands check and render it, and a
-pinned engine revision runs it. The project roadmaps then apply that groundwork;
-the [Symposium Integration roadmap](symposium-integration.md) is the first.
-
-[Project Integration](../design/project-integration.md) defines the goal design. This roadmap owns the shared integration groundwork and the registry release workflow in [milestone 7](#project-integration-7). Other distribution work remains in [later work](project-integration.md#later-work-retained-from-the-design). Milestone 4 supplies the remaining native integration and setup needed for the [first major milestone](symposium-integration.md#first-major-milestone-symposium-adopts-anchor-book), upstream adoption in Symposium.
+An existing Rust project can use its ordinary commands to check and render its Book, and its agents can retrieve the contract from the same pinned engine. This roadmap covers the engine interfaces, contributor setup, and registry releases defined in [Project Integration](../design/project-integration.md).
 
 ## Sequence and scope
 
-**This Book first.** Every capability a project relies on is implemented and in
-use in this Book before a project adopts it, so this Book stays the primary
-acceptance case. Milestone 1 does that for locating `book.toml`, retrieving the
-contract, running a pinned engine revision, and the supported mdBook versions. A
-gap found in a project is fixed and exercised here before the project relies on
-the fix.
-
-Milestone 2, Symposium's own Anchor Book, moved to the
-[Symposium Integration roadmap](symposium-integration.md). Milestone 3, sage-dev,
-is deferred while its role is unclear; see
-[later work](project-integration.md#later-work-retained-from-the-design). Both identifiers are
-retired.
+Exercise each integration capability in this Book and in independent consumer fixtures. [Milestone 1](#project-integration-1) established pinned installation, contract retrieval, and mdBook compatibility. [Milestone 4](#project-integration-4) builds on that work with version alignment and reproducible setup. The project-specific milestone identifiers `project-integration-2` and `project-integration-3` are retired.
 
 Verus is optional for every project. A project that adds the engine as a Cargo
 dependency needs [repository-only engine verification](formal-verification.md#formal-verification-4)
 first, whether or not it verifies its own code; proofs in other projects are
 [deferred](verification-evidence.md#verification-evidence-5).
-
-[Verification Evidence milestone 2](verification-evidence.md#verification-evidence-2)
-records the engine's proof CI encapsulation and proof-state coverage. The
-[Symposium configuration-loading trial](symposium-integration.md#symposium-integration-4-evidence)
-has assessed the verification commands; later coding trials exercise
-implementation from the Book's definition. The next engine increment supplies
-direct structured verification results using engine fixtures and this Book, without waiting
-for new project tests. Symposium owns test semantics, and
-Anchor Book trusts current runner outcomes. Milestone 4 below uses those trials
-to settle the minimum setup for reproducible native-command and CI integration.
-[Milestone 7](#project-integration-7) records the first crates.io publication and tracks the remaining release automation and consumer trials.
 
 [Milestone 5](#project-integration-5) adds the Port phase and configuration-selected
 contract guidance while preserving common retrieval for diagnosis.
@@ -64,7 +36,7 @@ contract guidance while preserving common retrieval for diagnosis.
 - [x] **Contract:** Move the maintained contract source into the engine, add `anchorbook contract`, switch this repository's `AGENTS.md` to retrieve it, and remove the temporary Book copy and its navigation entry, as [contract delivery](../design/system-overview.md#contract-delivery) describes.
 - [x] **Running the engine:** Choose and document how a project installs a pinned engine revision before crate release, and exercise that path in this repository's CI against this Book.
 - [x] **Entry points:** Test that the library, the CLI, and the `anchorbook md` preprocessor report equivalent results for the same fixtures.
-- [x] **mdBook versions:** Decide which mdBook versions the preprocessor supports, including the version Symposium uses or a documented pin, and test each against this Book.
+- [x] **mdBook versions:** Declare the supported mdBook versions, document the pin for consumers, and test each supported version against this Book.
 
 ### Completion criteria
 
@@ -89,7 +61,7 @@ This fresh-session observation predates both the concise orientation and the ful
 A CI job installs the pinned engine revision the documented way and checks and renders this Book with it, with the same findings as the in-repository build; each declared mdBook version renders this Book, and an undeclared version is rejected with a diagnostic naming the supported ones.
 
 - **Anchor coverage:** [A-project-no-imposed-dependencies](../design/project-integration.md#A-project-no-imposed-dependencies) · `renderer-versions` — Full; [A-project-one-engine-version](../design/project-integration.md#A-project-one-engine-version) · `same-version-entry-points` — Partial: installed and in-repository builds of one revision.
-- **Evidence:** Partial, locally on branch `project-integration`: `cargo install --git file://<checkout> --rev <head> --locked anchor-book` installed the engine; its `anchorbook check` output and exit status and its `anchorbook contract` output were identical to the in-repository build's; `mdbook build` with `MDBOOK_PREPROCESSOR__ANCHORBOOK__COMMAND="anchorbook md"` rendered this Book through it, confirmed by a deliberately wrong command failing the build, and rendered-Book acceptance passed. On GitHub, the Book workflow's [Installed engine](https://github.com/anchor-book/anchor-book/actions/runs/42762907783/job/129653094417) job passed for PR #28 head `ccc7adb`, installing that revision with `cargo install --git ... --rev ... --locked`, matching the in-repository check and contract output, rendering this Book through the installed binary, and passing rendered-Book acceptance. The declared mdBook versions are `SUPPORTED_MDBOOK_VERSIONS` in `src/adapters/mdbook.rs`, currently 0.5.4, the newest release; it is the version both Book jobs use, and Symposium milestone 1 pins Symposium's mdBook to it. `tests/rendering.rs` `undeclared_mdbook_versions_are_rejected_naming_the_supported_ones` accepts each declared version through the actual `anchorbook md` process and rejects 0.5.5, 0.6.0, 0.5.3, and 0.4.52 with no Book JSON and a diagnostic naming the running and supported versions.
+- **Evidence:** At PR #28 head `ccc7adb`, the [Installed engine job](https://github.com/anchor-book/anchor-book/actions/runs/42762907783/job/129653094417) installed the pinned revision, matched its check status and output and its contract text against the in-repository build, and passed rendered-Book acceptance with mdBook 0.5.4. A deliberately wrong preprocessor command failed the local build. `undeclared_mdbook_versions_are_rejected_naming_the_supported_ones` in `tests/rendering.rs` exercised the declared version through `anchorbook md` and rejected 0.5.5, 0.6.0, 0.5.3, and 0.4.52 with a version diagnostic and no Book JSON.
 
 #### Equivalent entry points {#project-integration-1-entry-points}
 
@@ -104,13 +76,13 @@ Complete on 2026-11-10. This Book names its `book.toml`, its agents retrieve the
 
 ## Milestone 4. Projects use consistent engine entry points and reproducible setup {#project-integration-4}
 
-**Outcome:** This Book and independent consumer fixtures exercise the native entry points, version alignment, and contributor setup that Symposium needs, before its own Cargo and CI integration adopts them.
+**Outcome:** A contributor can set up a project with a pinned engine and obtain consistent results through its library, CLI, and mdBook preprocessor.
 
 **Status:** In progress
 
 **Identifier:** `project-integration-4`
 
-**Dependencies:** Milestone 1, complete; findings from the [development sequence](symposium-integration.md#first-major-milestone-symposium-adopts-anchor-book). The existing pinned installed-engine workflow supports early Symposium coding trials. This milestone supplies the version alignment and native contributor setup needed for ordinary-command and upstream adoption, not a prerequisite for that baseline. Settle the version and authoring-reference interfaces before implementation. Existing milestone identifiers 2 and 3 remain retired.
+**Dependencies:** [Milestone 1](#project-integration-1) established the pinned installation workflow. The version declaration and delivery of versioned authoring references still need design.
 
 **Design basis:** [Running the engine](../design/project-integration.md#running-the-engine), [agent bootstrap](../design/project-integration.md#agent-bootstrap), [project guidance and terminology](../design/project-guidance.md), [A-project-native-commands](../design/project-integration.md#A-project-native-commands), and [A-project-one-engine-version](../design/project-integration.md#A-project-one-engine-version).
 
@@ -185,7 +157,7 @@ these authoring checks do not verify materialization or consumer delivery.
 Setup installs a single marked section in `AGENTS.md` with the project's command for retrieving the configured contract. An update preserves surrounding instructions, handles a missing reference in an existing `CLAUDE.md`, and reports conflicts before replacing edited content.
 
 - **Anchor coverage:** [A-project-agent-bootstrap](../design/project-integration.md#A-project-agent-bootstrap) · `managed-section`, `managed-section-preservation` — Full.
-- **Evidence:** On November 28, 2026, the scoped test run with cargo-nextest 0.9.151 satisfied both managed-section criteria. `tests/bootstrap.rs` exercised missing files, migration, idempotence, project-text preservation, optional Claude imports, and conflicts. The installer updated the engine and Symposium checkouts using their own Cargo commands. A second `bootstrap --check` passed in both. The candidate CLI's stdout matched the published 0.1.0 crate's contract text in all four configured phases.
+- **Evidence:** On November 28, 2026, the scoped test run with cargo-nextest 0.9.151 satisfied both managed-section criteria. `tests/bootstrap.rs` exercised missing files, migration, idempotence, project-text preservation, optional Claude imports, and conflicts. The installer used each checkout's configured Cargo command, and `bootstrap --check` passed on a second run in both the engine and a consumer checkout. The candidate CLI's contract text matched the published 0.1.0 crate in all four phases.
 
 #### Project guidance integration {#project-integration-4-project-guidance}
 
@@ -197,13 +169,7 @@ Existing schema-1 configurations without the mapping keep their prior behavior.
 - **Anchor coverage:** [A-check-configuration-validity](../design/configuration.md#A-check-configuration-validity) · `schema-rejection`, `path-boundaries` — Partial: the additional guidance mapping; [A-check-navigation-conformance](../design/structural-checking.md#A-check-navigation-conformance) · `required-roles` — Partial: configured guidance; [A-check-observation-only](../design/structural-checking.md#A-check-observation-only) · `file-preservation` — Partial: guidance integration.
 - **Evidence:** On 2026-11-25, the guidance changes on `project-guidance-terminology`, based on `02945a9990de3481144edc8cd47808cdf231c135`, passed 189 ordinary and documentation tests. The 41 configuration, structural, contract, and guidance integration tests also passed on Rust 1.88. Formatting and all-target Clippy passed on stable and Clippy passed on Rust 1.88. The five independent guidance tests exercise compatibility, invalid types and paths, role collisions including symlinks, missing and nested navigation, read-only starter retrieval, and the actual mdBook preprocessor's failure and repair behavior. Four current-Book checks and rendered acceptance passed, with 68 records and 3,038 local links. Scoped verification using cargo-nextest 0.9.151 satisfied `required-roles` through its four linked tests with no link findings; the navigation anchor remains Partial because its independent `mdbook-compatibility` criterion is still unlinked.
 
-A disposable copy of Symposium's Book at `2c0e00e7` mapped `review.md` as project
-guidance and added a separate roadmap index. Structural checking and rendering
-passed. Assigning both guidance and roadmaps to `review.md` produced a located
-configuration error and exit 2. This trial changed no Symposium checkout or design
-and did not run its linked tests. Automatic content synchronization, standard
-terminology delivery, fresh-agent trials, mutation CI, and publication remain
-outside this local result.
+A disposable consumer Book passed checking and rendering with separate guidance and roadmap paths. Mapping both roles to `review.md` produced a located configuration error and exit 2. See the [tested revision](https://github.com/kwdev/symposium/tree/2c0e00e794756bfd859758ea3de9cc6a4f5015f4).
 
 The CI independence experiment at `22f2195` exposed an omitted compile-time
 asset in its temporary engine copy: `templates/project-guidance.md`. The fixture
@@ -268,13 +234,7 @@ its site-prefix and print obligations moved into the two explicit criteria.
 The guarantee is unchanged. Supported grammar tests do not establish every
 mdBook-parseable input form.
 
-[Research](../research.md) now owns source-format observations, packaging
-alternatives, and the Symposium no-agent experiment; roadmap results keep their
-revisions, limitations, and supporting references. [Open questions](../open-questions.md)
-owns unresolved guide, packaging, materialization, and integration choices.
-Milestones use the documented field order and current verification methods;
-completed delivery records identify merged PRs without relabeling old trials as
-fresh evidence. Diagram classes use the shared theme.
+[Research](../research.md) records observations about source formats, packaging, and project test outcomes. [Open questions](../open-questions.md) collects unresolved guide, packaging, materialization, and integration choices. Milestones use the documented field order and current verification methods. Completed delivery records identify merged PRs and the revisions tested. Diagram classes use the shared theme.
 
 Two existing completion claims were unsupported by their own evidence:
 [Formal Verification 4](formal-verification.md#formal-verification-4) requires
@@ -396,7 +356,7 @@ semantics. The Book's introduction and design navigation lead to the fuller guid
   the intended colors in light and navy themes. The diagrams retain their flow
   and labels. These checks do not establish conversational usefulness.
 
-On 2026-11-29 the `contract-assessment` working tree based on `e45b7d2` passed the six contract tests, 15 bootstrap tests, and five source and rendered Book acceptance checks. The managed startup commands in this checkout and the Symposium trial retrieved byte-identical configured contracts with the concise orientation and the explicitly requested full report. Both Books passed structural checking. The [conversation trials](#project-integration-6-conversation) record the two fresh sessions that followed.
+On 2026-11-29 the `contract-assessment` working tree based on `e45b7d2` passed six contract tests, 15 bootstrap tests, and five source and rendered Book acceptance checks. The managed startup commands in this checkout and a consumer checkout retrieved byte-identical configured contracts. See the [fresh-session observations](#project-integration-6-conversation).
 
 #### Contextual guidance {#project-integration-6-conversation}
 
@@ -426,20 +386,14 @@ they do not prove that every agent will follow the guide.
 
 On 2026-11-29 the engineer opened a fresh agent session in this Book on `contract-assessment` with the local orientation changes based on `e45b7d2` and asked it to “Read the Book.” The agent reported reading all 37 indexed chapters. Its structural check passed with no findings. Its final reply covered seven roadmaps with 18 unfinished milestones, identified the proposed handoff between agent verification and the rendered Book, and distinguished earlier proof and test evidence from the check it had just run. The session ended after the orientation. The pasted table shows roadmap names but does not establish whether those names were clickable. The agent version and elapsed time were not recorded.
 
-The engineer noted the wait. The transcript shows three invocations of the configured contract command, the last one to read a range of lines. After this trial, the bootstrap suggested capturing the first invocation when the host limits output.
-
-The engineer then tried “Read the Book” in a fresh Symposium session. The Symposium working tree based on `3737c5d0` used the sibling engine on `e45b7d2` with that capture suggestion. The agent reported reading all 27 indexed chapters. Its structural check passed. The reply explained how to approve a dependency plugin and install its skills, identified 54 draft design anchors and seven draft requirements, and stated that the roadmap had no implementation milestones. It ended with three open design decisions. The transcript shows no fresh verification or source edits. The agent version and elapsed time were not supplied.
-
-The reply attributed 95 passing criteria to 111 linked Symposium tests in an earlier run, distinguished the separate Linux suite and 2,119 unlinked audit entries, and identified live vendor-agent behavior as an evidence gap. It gave the current anchor count. Two details that would have put those numbers in context were the audit's expansion from 39 to 54 anchors and a concrete criterion, such as preserving an installed skill and MCP server registration after a plugin-manager crash.
-
-The Symposium agent ran the bare contract command once, then created a temporary file and ran the command again to capture it. It read the rest from that file. The bootstrap at `1f75baa` used a shell block to capture the first invocation. Running that block in each checkout returned the same complete contract. An independent shell fixture counted one invocation on success and one on failure, preserved the failing command's exit code, and found no partial file from the failed run. The [current bootstrap](../design/project-integration.md#agent-bootstrap) shows the project command directly. The named-assignment and explicit full-report cases remain open.
+A fresh session in a consumer checkout based on `3737c5d0` used engine `e45b7d2`. The agent reported reading all 27 indexed chapters, ran the structural check, and distinguished previously recorded test results from gaps in coverage. The agent version and elapsed time were unrecorded. The named-assignment and explicit full-report cases remain open. The [original observations](https://github.com/anchor-book/anchor-book/blob/25401438fec5808014178c2a78c209e49d33c0ab/book/implementation-roadmaps/project-integration.md?plain=1#L427-L435) record both sessions.
 
 ### Completion record
 
 Guide design and contract delivery merged in
 [PR #52](https://github.com/anchor-book/anchor-book/pull/52) as
 `7966c9fddb3e9b9a710444c365cd698550de9b5f`. The checks above retain their original
-tested revision. The [conversation trials](#project-integration-6-conversation) record fresh read-only openings in the engine and Symposium Books. The remaining cases are open.
+tested revision. The [conversation trials](#project-integration-6-conversation) cover fresh read-only openings. The remaining cases are open.
 
 ## Milestone 7. Projects install a versioned release from crates.io {#project-integration-7}
 
@@ -463,10 +417,10 @@ The [Sparkle assessment](../research.md#registry-release-automation) supplies so
 - [ ] Review the initial `0.1.0` release's public APIs, CLI/configuration/record compatibility, licenses, README install examples, documentation metadata, package contents, and changelog.
 - [ ] Exercise a fresh consumer and an installation from the packaged crate without Git or Verus. Check default dependency resolution, including a consumer selecting a different vstd version, runtime source identity, contract and template retrieval, structural checks, and rendering. Record unresolved package guarantees instead of inferring them from a successful build.
 - [ ] Add `release-plz.toml` and `.github/workflows/release-plz.yml`, with `release_always = false`, ordinary-feature publication, explicit GitHub job permissions, and a GitHub app token or appropriately scoped `RELEASE_PLZ_TOKEN`. Use standard library semver checking after isolating the verifier from every public feature. Generated release PRs must trigger the existing protected checks.
-- [ ] Add a package/install acceptance gate and require successful checks for the exact release revision before publication. Wire the existing separate workflows into a gate or reuse their validation; do not publish concurrently with unchecked main-branch runs.
+- [x] Gate publication on package installation and the existing validation jobs for the exact release revision.
 - [x] Publish the initial `anchor-book` crate to crates.io. The [registry evidence](#project-integration-7-release-flow) identifies the published version and source.
 - [ ] Confirm the intended crate owners, configure trusted publishing for this repository and workflow, and enable recurring release publication once authorized. Check that the initial version's crate, tag, changelog, and GitHub release agree.
-- [ ] Exercise the next release PR, publication, and a retry; document recovery from a partially completed registry/tag/GitHub-release sequence. Update consumer instructions to exact registry versions and run a real Symposium adoption trial after the release.
+- [ ] Exercise a release PR, publication, and retry. Document recovery after a partial publication and verify an upgrade in a consuming project using exact registry versions.
 
 ### Completion criteria
 
@@ -479,7 +433,7 @@ complete, verifier tools are unnecessary for ordinary use, and any intentionally
 unsupported scope is explicit in release notes.
 
 - **Anchor coverage:** [A-project-agent-bootstrap](../design/project-integration.md#A-project-agent-bootstrap) · `contract-retrieval` — Partial: registry-installed CLI; [A-project-no-imposed-dependencies](../design/project-integration.md#A-project-no-imposed-dependencies) · `independent-resolution`, `dependency-review` — Partial: release package and consumer fixtures.
-- **Evidence:** Initial packaging at `70355d4` and archive acceptance at `aaabda4` established the distribution path. The revision following `0ba3407` replaces that prototype script with `cargo test --test package -- --ignored`: archive installation, source identity, contract/template comparison, fixture Book checking/rendering, stable and Rust 1.88 builds, all-feature dependency isolation, and independent consumers. [Formal Verification 4](formal-verification.md#formal-verification-4) owns the private proof workspace and correspondence checks. Registry installation remains outstanding; package tests do not imply that every engine anchor is satisfied.
+- **Evidence:** Initial packaging at `70355d4` and archive acceptance at `aaabda4` established the distribution path. `cargo test --test package -- --ignored` exercises archive installation, source identity, contract and template retrieval, fixture Book checking and rendering, stable and Rust 1.88 builds, and dependency isolation with independent consumers. [Formal Verification 4](formal-verification.md#formal-verification-4) owns the private proof workspace and correspondence checks. The [consumer upgrade](#project-integration-7-adoption) covers installation from the registry.
 
 #### Controlled releases {#project-integration-7-release-flow}
 
@@ -493,22 +447,18 @@ and a non-release main-branch change do not publish a new version.
 - **Anchor coverage:** None: project release-workflow acceptance; publishing is not evidence that all engine anchors are satisfied.
 - **Evidence:** Cargo's cached crates.io index records publication of `anchor-book` 0.1.0 on November 26, 2026. The cached `.crate` archive matches the index SHA-256 `23911aca6bf961e7acdd5a9d8a85d09cf052aecec5ae7609e9000e803f4873e8`, and its `.cargo_vcs_info.json` identifies source commit `6e2ba57cc49541955d08b29f836b66b932567b3b`.
 
-The initial gate prototype at `aaabda4` passed seven local tests. The current revision replaces it with reusable validation jobs and GitHub Actions `needs` dependencies. It selects the source release-plz will publish before validation and supports merge and squash releases. The private verifier workspace allows standard release-plz API scanning again. Workflow lint passed. Live GitHub triggering, owner confirmation, OIDC publication, and interrupted-release recovery still need evidence.
+The initial gate prototype at `aaabda4` passed seven local tests. For 0.1.1, the [release workflow](https://github.com/anchor-book/anchor-book/actions/runs/46823575523) passed its package, engine, Book, proof, and mutation gates before publication. The [release tag](https://github.com/anchor-book/anchor-book/releases/tag/v0.1.1) identifies `5381b0a`, the head of release PR #70. Confirmation of the intended owners and an interrupted-release recovery trial remain open.
 
 #### Consumer adoption {#project-integration-7-adoption}
 
-A fresh Symposium session follows versioned registry setup and exercises the
-contract, guidance, Book checks, rendering, and configured verification with the
-same selected engine release. Record engine and tool versions, commands, results,
-and remaining evidence gaps. Verify the second-release upgrade and retain a
-working installation command for the prior release.
+A fresh session in a consuming project retrieves the contract, reads the guidance, checks and renders its Book, and runs configured verification with the same registry release. Verify an upgrade to a second release and retain a working installation command for the prior release. Record versions, commands, results, and remaining evidence gaps.
 
-- **Anchor coverage:** [A-project-agent-bootstrap](../design/project-integration.md#A-project-agent-bootstrap) · `fresh-session` — Partial: registry-based setup in Symposium.
-- **Evidence:** Symposium commit `3737c5d0` pins the `0.1.0` registry dependency. Its `Cargo.lock` records the same checksum as the published crate, and its Book workflow specifies the matching CLI install command. For the November 28 [Book status trial](#project-integration-8-validation), the working tree on top of that commit used the sibling engine checkout for the library, CLI commands, and mdBook preprocessor. A fresh session exercising the registry-installed CLI and a second-release upgrade still need recorded results.
+- **Anchor coverage:** [A-project-agent-bootstrap](../design/project-integration.md#A-project-agent-bootstrap) · `fresh-session` — Partial: setup with a registry release in a consuming project.
+- **Evidence:** Symposium pinned the 0.1.0 registry dependency at `3737c5d0` and updated its preview and deployment commands to CLI 0.1.1 on its integration branch. A fresh agent session running configured verification through the upgrade remains untested. See the [consumer upgrade](https://github.com/symposium-dev/symposium/pull/536/commits/8c9446a6f0874426187dd7b4c5a0d8ea3ee665c4).
 
 ### Completion record
 
-In progress. Release preparation merged in [PR #55](https://github.com/anchor-book/anchor-book/pull/55), and the shared adapter design and paragraph-per-line contract guidance merged in [PR #56](https://github.com/anchor-book/anchor-book/pull/56). The [published 0.1.0 crate](#project-integration-7-release-flow) supplies the first release baseline. Its changelog and README define the prototype scope, limits, and exact CLI/library versions. The remaining work covers registry CLI installation, owner and trusted-publisher setup, release automation and recovery, and the [Symposium session and upgrade trial](#project-integration-7-adoption).
+In progress. The first two releases are published. [Release recovery](#project-integration-7-release-flow) and a [fresh consumer session through an upgrade](#project-integration-7-adoption) still need evidence.
 
 Prebuilt macOS/Linux/Windows downloads are a separate follow-up after the crate path works. Offer downloads for validated targets. Automatic Book creation and terminology distribution remain separate work.
 
@@ -555,7 +505,7 @@ Passing, failing, and incomplete state collection changes no authored files or d
 
 ### Completion record {#project-integration-8-validation}
 
-Complete locally on November 28, 2026, on `contract-assessment` based on `9f1790f`. The scoped `verify --method test` run with cargo-nextest 0.9.151 satisfied all four `A-book-state-provenance` criteria. The 228 ordinary engine tests passed on stable and Rust 1.88.0. Both the engine Book and the Symposium trial Book passed structural checking and built. The engine reported its recorded milestones, and Symposium reported a complete inventory with zero milestones.
+Complete locally on November 28, 2026, on `contract-assessment` based on `9f1790f`. The scoped `verify --method test` run with cargo-nextest 0.9.151 satisfied all four `A-book-state-provenance` criteria. The 228 ordinary engine tests passed on stable and Rust 1.88.0. Both Books passed structural checking and built. The engine reported the milestones recorded in this Book and a complete inventory of zero milestones in the consumer Book.
 
 ## Later work retained from the design
 
@@ -573,7 +523,7 @@ These capabilities are part of the goal system but are outside the current roadm
 | Cross-Book authority | [Book concepts](../design/system-overview.md#what-a-book-describes) | Provider/consumer identity, revisions, distribution, change review, and conflict handling. Local authority validation does not require this. |
 | Automated phase and readiness checks | [Project phase](../design/configuration.md#project-phase) | Define what can establish design readiness or completion and how further iterations preserve a completed baseline. The first configuration reader only exposes the phase. |
 | Crate release | [Rust Engine](../design/rust-engine.md#rust-development-conventions), [Project Integration](../design/project-integration.md) | Registry naming, package contents including the contract, public API and schema compatibility, the declared engine, configuration, and record-syntax versions, and release verification. The package delivers what consuming Books need at run time, as it now does for the contract and the record and milestone presentation, and should leave out repository-only files such as workflows. Publishing is separate from local prototyping. |
-| Remaining project integration | [Project Integration](../design/project-integration.md) | [Project Integration milestone 4](project-integration.md#project-integration-4) now owns the library CLI entry point, exact engine-version declaration, and reproducible bootstrap and authoring references needed for Symposium. Broader adoption fixtures, other exact dependency pins, additional mdBook versions, and general release compatibility remain later work. sage-dev's integration is deferred while its role is unclear. Verus is optional through [Formal Verification milestone 4](formal-verification.md#formal-verification-4); consumer proof fixtures remain in [Verification Evidence milestone 5](verification-evidence.md#verification-evidence-5). |
+| Remaining project integration | [Project Integration](../design/project-integration.md) | [Milestone 4](#project-integration-4) covers the library CLI entry point, exact engine-version declaration, reproducible bootstrap, and versioned authoring references. Broader adoption fixtures, other dependency pins, additional mdBook versions, and general release compatibility remain later work. sage-dev's integration is deferred while its role is unclear. [Formal Verification milestone 4](formal-verification.md#formal-verification-4) covers optional Verus support. [Verification Evidence milestone 5](verification-evidence.md#verification-evidence-5) covers consumer proof fixtures. |
 
 The supported mdBook versions, HTML output, and limited inline Markdown in record fields remain documented constraints. Expanding them needs its own design and roadmap change; they are not implicit tasks in the current rendering milestone.
 
