@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.1.2](https://github.com/anchor-book/anchor-book/compare/v0.1.1...v0.1.2) - 2026-12-03
+
+### Added
+
+- organize the Book design and add a switchable Robot Rainbow theme
+
+### Other
+
+- retire the Symposium adoption roadmap
+
 ### Added
 
 - The mdBook preprocessor supports numbered navigation groups with empty link targets. The engine’s Book uses them to organize its design chapters and adds an optional Robot Rainbow theme for pages and diagrams.
