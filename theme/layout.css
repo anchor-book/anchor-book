@@ -12,4 +12,32 @@
     .nav-wrapper {
         display: block;
     }
+
+    .book-theme-select {
+        align-self: center;
+        max-width: 11em;
+        margin-inline-end: .6rem;
+        padding: .35em .45em;
+        border: 1px solid var(--icons);
+        border-radius: .45rem;
+        background: var(--bg);
+        color: var(--fg);
+        font: inherit;
+        font-size: 1.3rem;
+        cursor: pointer;
+    }
+
+    .book-theme-select:focus-visible {
+        outline: 2px solid var(--links);
+        outline-offset: 2px;
+    }
+
+    .right-buttons:has(.book-theme-select) {
+        display: flex;
+        align-items: center;
+    }
+}
+
+@media print {
+    .book-theme-select { display: none; }
 }

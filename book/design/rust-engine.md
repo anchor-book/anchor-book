@@ -1,4 +1,4 @@
-# Rust Engine
+# Engine Structure {#rust-engine}
 
 
 
@@ -201,7 +201,8 @@ authored order without implying verification results. Records retain typed ancho
 requirement, or decision data, definition and body byte ranges, and locations for
 authority references. The renderer
 replaces exactly those blocks and resolves links from the same inventory.
-Backlinks contain sorted, unique IDs of direct referring records.
+
+`RecordInventory` represents the [Anchor Graph](anchor-graph.md#engine-representation). Use `get(id)` to look up a vertex, `records()` to iterate in ID order, and `Record::references()` to read a vertex’s outgoing citations in authored order. `backlinks(id)` looks up the sorted, unique IDs of its direct referrers.
 
 Raw Serde deserialization types remain private. Public types use `Path` and
 `PathBuf` for filesystem paths, enums for finite states, borrowed inputs, owned

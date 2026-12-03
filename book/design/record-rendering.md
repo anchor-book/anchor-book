@@ -35,6 +35,8 @@ Record parsing and validation are separate from presentation. Canonical record
 definitions define record identities, authority relationships, and verification criteria.
 The shared library collects and validates that inventory before it can be rendered.
 
+The [Anchor Graph](anchor-graph.md) supplies the outgoing citations and backlinks shown on records.
+
 When [build evidence](verification-evidence.md#book-build-evidence) is configured, the adapter presents the shared report's states beside criteria, with evidence links, scope, input identity, and reasons for missing or unevaluated evidence. Required methods describe verification obligations. Milestone status records work progress. The agent report and rendered view use the same evaluated model and freshness checks, under [A-build-current-evidence](system-overview.md#A-build-current-evidence).
 
 mdBook invokes `anchorbook md` with chapter input. The adapter calls the library's
@@ -92,6 +94,8 @@ property, enforce project-phase transitions, or run verification criteria.
 
 ## Reader presentation
 
+[Book Themes](book-themes.md) defines how an author registers appearances and how readers switch between them while following record links.
+
 Use a consistent visual treatment that fits within chapter prose. Keep each title visible and the complete statement readable at normal text size when expanded. Identifiers remain visible but secondary.
 
 | Record | Always visible | Supporting detail |
@@ -136,6 +140,8 @@ preprocessor and before Mermaid. The adapter requires mdBook **0.5.4** and
 supports HTML only. The adapter uses `serde_json` to validate the needed protocol
 fields while preserving navigation and unknown metadata. It does not depend on
 the mdBook crate or launch a nested Book build.
+
+A numbered navigation group can have a title and children with an empty link target in `SUMMARY.md`. mdBook assigns the section and chapter numbers. The adapter preserves that metadata and renders the child chapters in order.
 
 `rendering::render_chapters` accepts supplied sources and output routes; it calls
 the shared record reader and returns transformed chapter strings or typed errors.

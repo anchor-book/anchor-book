@@ -54,6 +54,10 @@ These records express the checker goals. Their sources explain the product need.
 > Statement: Readers must be able to understand anchors, requirements, and decisions as formatted content in their Book chapters and navigate their declared authority relationships. Structured definitions remain the source. Invalid records or relationships must not be hidden by rendering, and presentation must not claim that a property has been implemented or verified.
 > Source: The prototyping goal of reviewing the Book's structured design and authority as readable, connected content while refining the model.
 
+> **`R-swappable-book-themes`**: **Authors and readers can choose a Book's appearance**
+> Statement: A Book author can register visual themes by name in TOML and choose the default. A reader can switch between those themes and the standard mdBook appearance while keeping their place and access to the same content.
+> Source: The engineer wants this Book to use the colors of the robot illustration and wants other themes to be interchangeable.
+
 ## Record syntax requirement
 
 > **`R-searchable-records`**: **Agents can find records and references with one text search**

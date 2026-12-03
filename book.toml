@@ -11,7 +11,13 @@ create-missing = false
 [output.html]
 site-url = "/anchor-book/"
 no-section-label = false
-additional-css = ["theme/layout.css", "theme/navigation.css", "theme/diagrams.css"]
+theme = "theme/books/robot-rainbow"
+additional-css = [
+    "theme/layout.css",
+    "theme/navigation.css",
+    "theme/diagrams.css",
+    "theme/books/robot-rainbow/style.css",
+]
 additional-js = ["mermaid.min.js", "mermaid-init.js"]
 git-repository-url = "https://github.com/anchor-book/anchor-book"
 edit-url-template = "https://github.com/anchor-book/anchor-book/edit/main/{path}"
@@ -21,6 +27,12 @@ enable = true
 level = 1
 
 [output.html.redirect]
+"design/index.html" = "system-overview.html"
+"design/index.html#design" = "system-overview.html#system-overview"
+"design/book-engine.html" = "system-overview.html"
+"design/book-engine.html#book-engine" = "system-overview.html#components"
+"design/rendering-content.html" = "record-rendering.html"
+"design/rendering-content.html#rendering-content" = "record-rendering.html#reader-presentation"
 "implementation-roadmaps/symposium-integration.html" = "../research.html#symposium-test-outcomes"
 
 [preprocessor.mermaid]

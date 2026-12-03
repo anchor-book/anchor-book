@@ -11,6 +11,9 @@ use url::Url;
 
 #[path = "support/book.rs"]
 mod book;
+#[allow(dead_code)]
+#[path = "support/checking.rs"]
+mod fixture;
 
 fn normalize(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
@@ -286,4 +289,93 @@ fn rendered_book_records_and_links() {
         "Rendered acceptance passed: {} complete records, unique print targets, {links} local links.",
         inventory.len()
     );
+}
+
+/// anchorbook: A-select-book-theme#configured-choices
+#[test]
+#[ignore = "native theme acceptance; requires mdBook on PATH and this Book's theme assets"]
+fn named_theme_assets_reach_nested_chapters() {
+    let book = fixture::Book::new();
+    let project = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let asset = |path: &str| fs::read_to_string(project.join(path)).unwrap();
+    book.write("docs/SUMMARY.md", "# Summary\n\n- [Chapter](sub/page.md)\n");
+    book.write("docs/sub/page.md", "# Chapter\n");
+    book.write(
+        "docs/assets/book-themes.js",
+        &asset("book/assets/book-themes.js"),
+    );
+    book.write("theme/head.hbs", &asset("theme/head.hbs"));
+    let robot_head = asset("theme/books/robot-rainbow/head.hbs");
+    book.write("theme/books/robot-rainbow/head.hbs", &robot_head);
+    book.write(
+        "theme/books/field-notes/head.hbs",
+        &robot_head.replace("robot-rainbow", "field-notes"),
+    );
+    let robot = "theme/books/robot-rainbow/style.css";
+    let notes = "theme/books/field-notes/style.css";
+    book.write(robot, &asset(robot));
+    book.write(
+        notes,
+        ":root[data-book-theme=field-notes] { --fg: maroon; }",
+    );
+
+    for (directory, default, styles) in [
+        ("theme", "mdbook", vec![]),
+        ("theme/books/robot-rainbow", "robot-rainbow", vec![robot]),
+        ("theme/books/field-notes", "field-notes", vec![robot, notes]),
+        ("theme", "mdbook", vec![robot, notes]),
+    ] {
+        book.write(
+            "book.toml",
+            &format!(
+                "{}\n[output.html]\ntheme = {directory:?}\nadditional-css = {styles:?}\n",
+                fixture::RENDERER
+            ),
+        );
+        let build = std::process::Command::new("mdbook")
+            .arg("build")
+            .arg(&book.root)
+            .output()
+            .unwrap();
+        assert!(
+            build.status.success(),
+            "{}",
+            String::from_utf8_lossy(&build.stderr)
+        );
+        let output = book.path("generated/site");
+        for file in ["index.html", "sub/page.html", "toc.html", "print.html"] {
+            let path = output.join(file);
+            let page = Page::read(&path);
+            let source_names: Vec<_> = page
+                .html
+                .select(&selector("meta[name=book-stylesheet]"))
+                .map(|m| m.attr("content").unwrap())
+                .collect();
+            assert_eq!(source_names, styles, "{file}");
+            let switcher = page
+                .html
+                .select(&selector("script[data-book-default]"))
+                .next()
+                .unwrap();
+            assert_eq!(switcher.attr("data-book-default"), Some(default), "{file}");
+            assert_eq!(
+                fs::canonicalize(path.parent().unwrap().join(switcher.attr("src").unwrap()))
+                    .unwrap(),
+                output.join("assets/book-themes.js")
+            );
+            let sheets: Vec<_> = page
+                .html
+                .select(&selector("link[rel=stylesheet]"))
+                .filter_map(|link| link.attr("href"))
+                .filter(|href| href.contains("theme/books/"))
+                .collect();
+            assert_eq!(sheets.len(), styles.len(), "{file}");
+            for href in sheets {
+                assert!(
+                    path.parent().unwrap().join(href).is_file(),
+                    "{file}: {href}"
+                );
+            }
+        }
+    }
 }

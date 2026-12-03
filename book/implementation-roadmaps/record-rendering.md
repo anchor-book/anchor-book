@@ -338,6 +338,44 @@ The [initial PR campaign](https://github.com/anchor-book/anchor-book/actions/run
 
 Complete locally on 2026-11-12 in the working tree based on `15177478934198254815784fb077e169c3ad5508`. The shared renderer supplies the disclosure; independent adapter tests, supported-toolchain checks, Book acceptance, and the browser checks above pass. Commands: `cargo fmt --all -- --check`, `cargo clippy --all-targets --locked -- -D warnings`, `cargo test --locked` (Clippy and tests also with `+1.88.0`), `cargo run --quiet --locked --bin anchorbook -- check --config anchorbook.toml`, `mdbook build`, and `cargo test --locked --test current_book --test rendered_book -- --ignored`. Rendered acceptance used a separate build destination to avoid the live preview rebuilding its output during the check. The work subsequently merged in [PR #39](https://github.com/anchor-book/anchor-book/pull/39) as `e5edca6383c2f4a4c1996e10a1206f1300e34900`. The local results retain their tested revision; merge does not constitute a rerun. No local mutation campaign was run; GitHub checks are recorded on the PR.
 
+## Milestone 6. Readers can choose a Book theme {#record-rendering-6}
+
+**Outcome:** This Book opens in Robot Rainbow and its readers can switch designs in place. A second named theme can be registered and selected in TOML using the same switcher.
+
+**Status:** Complete — local Book theme prototype
+
+**Identifier:** `record-rendering-6`
+
+**Dependencies:** The existing mdBook rendering and the record presentation from milestone 5.
+
+**Design basis:** [Book Themes](../design/book-themes.md) and the [swappable themes requirement](../authority/requirements.md#R-swappable-book-themes).
+
+**Tasks**
+
+- [x] Apply the robot illustration’s palette to the reading surface, navigation, records, and Mermaid diagrams in light and dark modes.
+- [x] Register themes through mdBook’s TOML settings and preserve the reader’s choice within each Book.
+- [x] Exercise an additional theme in a disposable Book and inspect the rendered reading controls.
+
+### Completion criteria
+
+#### Named configuration {#record-rendering-6-configuration}
+
+An author can change the default independently of the registered stylesheet order. The same switcher offers the configured designs and mdBook, and recovers when a saved choice disappears.
+
+- **Anchor coverage:** [A-select-book-theme](../design/book-themes.md#A-select-book-theme) · `configured-choices` — Full
+- **Evidence:** `named_theme_assets_reach_nested_chapters` builds four native mdBook configurations with zero, one, and two themes. It checks the default and published assets in the index, nested chapter, table of contents, and print view. Chromium also applied a second theme registered after Robot Rainbow as the default and recovered the configured default after a saved theme was removed.
+
+#### Reading continuity {#record-rendering-6-reading}
+
+The reader can switch appearance by keyboard without losing the current fragment, focus, or disclosure state. A saved choice follows chapter navigation within one Book and has independent scope on another Book under the same host.
+
+- **Anchor coverage:** [A-select-book-theme](../design/book-themes.md#A-select-book-theme) · `reading-continuity` — Partial: local Chromium coverage of keyboard switching, persistence, fallbacks, and print.
+- **Evidence:** A local Chromium run exercised the keyboard selector, record fragment, open disclosure, repeat visits, and two Book roots on one origin. All 14 diagrams rendered in Light and Coal at 1440 and 390 pixels. Wide diagrams scrolled inside their panels, and switching to mdBook and back updated the colors on the same SVGs. With storage denied the reader could still switch. With scripting disabled the configured appearance applied to the chapter and contents. The print view retained its expanded records.
+
+### Completion record
+
+The checked-in mdBook acceptance test covers the published configuration and assets. Interaction and diagram measurements come from a separate local Chromium run.
+
 ## Handoff and later work
 
 Reconcile prototype findings with design and records under the

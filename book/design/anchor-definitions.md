@@ -1,8 +1,6 @@
-# Anchor Definitions
+# Record Line Grammar {#anchor-definitions}
 
-This chapter defines the record syntax, a strict line grammar.
-
-
+The record reader parses one physical line at a time. This chapter defines the common heading and the anchor fields. [Requirement and Decision Records](authority-definitions.md) defines the fields for the two kinds of authority.
 
 An anchor names a guarantee of the goal system. The engine reads the property, its authority, and its verification criteria from the anchor record. The surrounding design specifies the syntax the parser enforces and explains why it was chosen.
 
@@ -51,7 +49,7 @@ records:
 
 | Part | Constraint |
 | --- | --- |
-| Identifier | An [identifier](#identifiers), unique across this Book's records; its kind code states the record's kind |
+| Identifier | An [identifier](anchor-ids.md), unique across this Book's records; its kind code states the record's kind |
 | Title | Nonempty, for display |
 
 Older engines required `(draft)` or `(accepted)` between the identifier and colon. The reader accepts both legacy spellings as ordinary Book records. Upgrade the engine before removing the markers.
@@ -61,50 +59,7 @@ is an invalid definition, not prose.
 
 ### Identifiers
 
-An identifier states its record's kind and names what the record means: the
-property an anchor guarantees, the outcome a requirement demands, or the choice
-a decision makes. It appears without the record in references, evidence links,
-link fragments, diagnostics, and search results, so an engineer or agent must be
-able to recognize the record from the identifier alone. The identifier is the
-only place a record's kind is stated.
-
-An identifier is a kind code, a hyphen, and a name:
-
-| Kind | Code | Name states | Example |
-| --- | --- | --- | --- |
-| Anchor | `A` | The guaranteed property, led by its capability word; not its test or implementation | `A-check-observation-only` |
-| Requirement | `R` | The required outcome or constraint | `R-observation-only` |
-| Decision | `D` | The selected approach, not the problem it addresses | `D-separate-check-and-repair` |
-
-The name consists of lowercase ASCII letters and digits in hyphen-separated
-words, starts with a letter, and has no trailing hyphen; the whole identifier
-matches `^[ARD]-[a-z][a-z0-9]*(-[a-z0-9]+)*$`. Because the name starts with a
-letter, an identifier cannot be a sequence number: `D-12` and `R-2026-01` are
-invalid, while digits inside a word, as in `D-utf8-paths`, are allowed.
-
-The capability word is shared by the anchors that constrain the same engine or
-system capability, such as `check`, `records`, `render`, or `verify`. The
-project's design chapters establish its capability words. It is not the chapter
-path, so moving a chapter does not rename its anchors.
-
-A criterion identifier has no kind code: it is a name, unique within its anchor,
-stating what the verification establishes, such as `file-preservation`. It does
-not repeat its anchor's capability word, because evidence links join them as
-`<anchor-id>#<criterion-id>`.
-
-Keep names precise and concise: as short as they can be while unambiguous, most
-of them two to five words. Do not encode dates, version numbers, statuses,
-owners, or chapter locations.
-
-**Writing identifiers.** Write an identifier in a code span wherever it appears,
-in records and prose alike, so that a search for `` `D- `` finds every intended
-mention and ordinary words such as "R-squared" never match.
-
-**Stability.** Identity does not depend on a record's title, file, or position. Retitling or moving a record keeps its identifier. A proposed identifier that misdescribes its record can be corrected during review together with every reference, evidence link, and link to its fragment. When a record's meaning changes, it becomes a new record with a new identifier rather than a reworded old one. An identifier is never reused for a different property, outcome, or choice.
-
-**What the engine checks.** The reader rejects an identifier that does not match
-the form above, and a reference whose kind code its field does not accept.
-Whether a name accurately describes its record remains a review responsibility.
+[Anchor IDs](anchor-ids.md) defines the syntax, naming conventions, and stability rules for record and criterion identifiers.
 
 ### Anchor fields
 

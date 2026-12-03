@@ -1,4 +1,4 @@
-# Authority Definitions
+# Requirement and Decision Records {#authority-definitions}
 
 Authority establishes why an anchor's property must hold. An anchor can be based on a requirement, a decision, or both:
 
@@ -28,7 +28,7 @@ infer data from surrounding prose.
 Identity does not depend on a record's file, heading position, or title. Moving a
 record must preserve its identifier; changing a title does not require updating
 authority references. Do not reuse an identifier for a different obligation or choice.
-Requirement and decision identifiers follow the [identifier rules](anchor-definitions.md#identifiers):
+Requirement and decision identifiers follow the [identifier rules](anchor-ids.md):
 `R-<outcome>` and `D-<choice>`, named for their meaning and never numbered.
 
 ## Requirement fields
@@ -80,18 +80,7 @@ resolve references. Use the reader shared with anchor definitions and retain
 source locations for diagnostics. This is independent of chapter order, rendered
 HTML, and manually maintained navigation links.
 
-The defined relationships are:
-
-| Source | Reference field | Required target |
-| --- | --- | --- |
-| Anchor | `Authority:` reference with code `R` | Requirement with the given identifier |
-| Anchor | `Authority:` reference with code `D` | Decision with the given identifier |
-| Decision | `Requirements:` reference with code `R` | Requirement with the given identifier |
-
-Requirements have no outgoing authority-reference field. Anchors still need at
-least one direct authority reference. A decision's referenced requirements are
-additional traceable relationships, not a reason to infer or rewrite the anchor's
-authored references.
+The [Anchor Graph](anchor-graph.md#records-and-citations) defines the permitted edges and the direct and indirect paths they form. Validation preserves each record’s authored citations.
 
 Validate the whole inventory, including unreferenced definitions:
 

@@ -23,6 +23,6 @@ working contract and applies it to the current Book.
 [Working on Anchor Book](working-on-anchor-book.md) identifies this repository's
 phase, source locations, authoring references, and development instructions.
 
-- [Design](design/system-overview.md) defines the intended system and its behavior.
+- [System Overview](design/system-overview.md) introduces the design. The [Anchor Graph](design/anchor-graph.md) shows how to trace an anchor to its requirements and decisions.
 - Authority contains the governing [requirements](authority/requirements.md) and [decisions](authority/decisions.md).
 - The implementation roadmaps record remaining work and completion evidence. [Verification Evidence](implementation-roadmaps/verification-evidence.md) covers how the engine checks criteria, and [Project Integration](implementation-roadmaps/project-integration.md) covers how projects use the engine. [Roadmap Definitions](design/roadmap-definitions.md) explains the format.
