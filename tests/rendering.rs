@@ -307,6 +307,35 @@ fn nested_chapters_routes_and_metadata_survive_process_boundary() {
     assert_eq!(actual, input[1]);
     assert_eq!(input.to_string(), original);
 }
+
+/// anchorbook: A-render-validated-records#protocol-and-independence
+#[test]
+fn targetless_heading_preserves_numbering_and_renders_its_children() {
+    let mut child = chapter("anchors.md", "anchors.md", RECORDS);
+    child["Chapter"]["number"] = json!([4, 1]);
+    let section = json!({"Chapter": {
+        "name": "Section", "number": [4], "content": "", "source_path": null, "path": null,
+        "parent_names": [], "sub_items": [child]
+    }});
+    let input = request(vec![section, chapter("after.md", "after.md", "After\n")]);
+    let output = run(&["md"], &input.to_string());
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let mut actual: Value = serde_json::from_slice(&output.stdout).unwrap();
+    let content = &mut actual["items"][0]["Chapter"]["sub_items"][0]["Chapter"]["content"];
+    assert!(
+        content
+            .as_str()
+            .unwrap()
+            .contains("id=\"A-immutable-input\"")
+    );
+    *content = json!(RECORDS);
+    assert_eq!(actual, input[1]);
+}
+
 #[test]
 fn protocol_failure_has_no_partial_output() {
     let valid = request(vec![chapter("a.md", "a.md", RECORDS)]);
@@ -325,6 +354,16 @@ fn protocol_failure_has_no_partial_output() {
         let mut input = valid.clone();
         *input.pointer_mut(pointer).unwrap() = Value::Null;
         cases.push(input.to_string());
+    }
+    let mut content_without_paths = valid.clone();
+    content_without_paths[1]["items"][0]["Chapter"]["source_path"] = Value::Null;
+    content_without_paths[1]["items"][0]["Chapter"]["path"] = Value::Null;
+    cases.push(content_without_paths.to_string());
+    for field in ["source_path", "path"] {
+        let mut partial = valid.clone();
+        partial[1]["items"][0]["Chapter"]["content"] = json!("");
+        partial[1]["items"][0]["Chapter"][field] = Value::Null;
+        cases.push(partial.to_string());
     }
     for version in ["0.4.52", "0.5.2"] {
         let mut wrong_version = valid.clone();

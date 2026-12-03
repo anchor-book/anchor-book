@@ -9,7 +9,7 @@ Book, and they use its design and agreed roadmaps to build the system. The engin
 checks the deterministic rules and makes evidence and gaps available to that
 work. mdBook presents the same Book and results for people to inspect.
 
-These design chapters describe the agreed system. Start here and with [Using Anchor Book with an Agent](user-guidance.md), then read the capabilities relevant to the work. Navigation lists those chapters directly. The roadmaps record progress and evidence.
+These design chapters describe the agreed system. Start here and with [Using Anchor Book with an Agent](user-guidance.md), then read the capabilities relevant to the work. The Design part groups the remaining chapters under Book Engine, Authoring and Maintaining a Book, Verification, Build Application and CLI, and Rendering Content. The [Anchor Graph](anchor-graph.md) describes how the engine connects an anchor to its authority. The roadmaps record progress and evidence.
 
 Propose a design change by editing the chapters that own it. The Book pull request is the proposal. Reviewers can see how the change affects the design, its guarantees, and the work needed to implement it. After merge, the chapters describe the revised goal. Git history preserves earlier designs.
 

@@ -1,0 +1,310 @@
+/* The first selector serves readers' choices. The second serves the TOML default
+   when scripting is off, including mdBook's standalone table of contents. */
+@media screen {
+    :root[data-book-theme="robot-rainbow"],
+    :root:not([data-book-theme]):has(script[data-book-default="robot-rainbow"]) {
+        --sky: #409cf3;
+        --turquoise: #32d6ee;
+        --gold: #ffc43f;
+        --coral: #f1532d;
+        --rose: #db4c91;
+        --orchid: #9145b9;
+        --spectrum: linear-gradient(100deg, var(--gold), var(--coral) 20%, var(--rose) 39%, var(--orchid) 58%, var(--sky) 80%, var(--turquoise));
+        --book-serif: "STIX Two Text", "Iowan Old Style", Palatino, Georgia, serif;
+
+        --bg: light-dark(#fffcf6, #111e30);
+        --fg: light-dark(#283749, #e1e7ef);
+        --ink: light-dark(#102b49, #fff1dc);
+        --muted: light-dark(#4f6173, #afc2d5);
+        --sheet: light-dark(#fffefa, #192a40);
+        --links: light-dark(#12598c, #82ccff);
+        --inline-code-color: light-dark(#713b80, #f0b3e6);
+        --edge: light-dark(#d5d9dc, #3b4b60);
+        --blue-wash: light-dark(#eaf3f9, #21374a);
+        --gold-wash: light-dark(#fff2d5, #403725);
+
+        --sidebar-bg: #162e4b;
+        --sidebar-fg: #eaf1fc;
+        --sidebar-active: #fff1c9;
+        --sidebar-spacer: #3c536e;
+        --sidebar-non-existant: var(--sidebar-fg);
+        --sidebar-header-border-color: var(--turquoise);
+        --icons: var(--muted);
+        --icons-hover: var(--links);
+        --table-border-color: var(--edge);
+        --table-header-bg: var(--blue-wash);
+        --table-alternate-bg: var(--sheet);
+        --theme-popup-bg: var(--sheet);
+        --theme-popup-border: var(--edge);
+        --theme-hover: var(--blue-wash);
+        --quote-bg: var(--gold-wash);
+        --quote-border: var(--gold);
+        --searchbar-bg: var(--sheet);
+        --searchbar-fg: var(--fg);
+        --searchbar-border-color: var(--muted);
+        --searchresults-header-fg: var(--muted);
+        --searchresults-border-color: var(--edge);
+        --searchresults-li-bg: var(--blue-wash);
+        --search-mark-bg: var(--gold-wash);
+
+        --page-padding: clamp(1.7rem, 4.4vw, 7.2rem);
+        --menu-bar-height: 5.6rem;
+        --content-max-width: 94rem;
+        --sidebar-target-width: 31rem;
+
+        &.rust { color-scheme: light; }
+        & ::selection { background: var(--gold); color: #162e4b; }
+        & :focus-visible { outline: 2px solid var(--links); outline-offset: 3px; }
+        & .sidebar :focus-visible { outline-color: var(--turquoise); }
+
+        & .sidebar, & .sidebar-iframe-inner {
+            background: linear-gradient(155deg, #234769 0, var(--sidebar-bg) 24rem, #11243c 100%);
+            scrollbar-color: #627f98 var(--sidebar-bg);
+        }
+        & .sidebar .sidebar-scrollbox, & .sidebar-iframe-inner {
+            box-sizing: border-box;
+            padding: 2.2rem 1.6rem;
+        }
+        & .chapter { margin: 0; font-size: 1.41rem; }
+        & .chapter li.chapter-item { margin-block-start: .12rem; }
+        & .chapter-link-wrapper { align-items: baseline; }
+        & .chapter-link-wrapper > :first-child {
+            flex: 1;
+            min-width: 0;
+            padding: .44rem .85rem;
+            border-radius: .35rem;
+        }
+        & .chapter strong {
+            margin-inline-end: .25em;
+            color: #9ac7e9;
+            font-variant-numeric: tabular-nums;
+        }
+        & .chapter li a.active {
+            background: #304b65;
+            box-shadow: inset 3px 0 var(--gold);
+        }
+        & .chapter li a.active strong { color: var(--gold); }
+        & .chapter .part-title {
+            margin: 1.5rem .85rem .4rem;
+            padding-block-start: 1.5rem;
+            border-top: 1px solid var(--sidebar-spacer);
+            color: #9ed8ee;
+            font: 600 1.12rem/1.5 "Open Sans", sans-serif;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+
+        & #mdbook-menu-bar {
+            flex-wrap: nowrap;
+            align-items: center;
+            border-block-end-color: var(--edge);
+            background: var(--sheet);
+        }
+        & .menu-title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .75rem;
+            color: var(--ink);
+            font: 700 2rem/1 var(--book-serif);
+            letter-spacing: -.035em;
+        }
+        & .menu-title::before {
+            content: "";
+            flex: none;
+            width: 1.7rem;
+            height: 1.7rem;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--sheet) 25%, transparent 29%), conic-gradient(var(--sky), var(--turquoise), var(--gold), var(--coral), var(--orchid), var(--sky));
+        }
+        & .book-theme-select {
+            color: var(--ink);
+            border-color: var(--edge);
+            border-radius: 2rem;
+            background-color: var(--bg);
+            padding: .45rem .8rem;
+            font-weight: 600;
+        }
+        & .theme-popup { border-radius: .7rem; box-shadow: 0 .5rem 2rem #101d3220; }
+
+        & .content { padding: 0 0 5rem; }
+        & .content main { font-size: 1.66rem; }
+        & main > :is(p, ul, ol, blockquote) { max-width: 74ch; }
+        /* Mermaid measures its labels once, even when the reader switches themes. */
+        & .content :is(p, ul, ol):not(.mermaid *) { line-height: 1.7; }
+        & main > h1:first-child {
+            position: relative;
+            isolation: isolate;
+            margin: 0;
+            padding: clamp(3.4rem, 5vw, 6.8rem) 0 2.8rem;
+            border-block-end: 1px solid var(--edge);
+            color: var(--ink);
+            font: 500 clamp(3.8rem, 5vw, 6.4rem)/1.07 var(--book-serif);
+            letter-spacing: -.045em;
+            text-wrap: balance;
+        }
+        & main > h1:first-child::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 0 0 0 auto;
+            width: 48%;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse at 79% 18%, color-mix(in srgb, var(--sky) 32%, transparent), transparent 54%),
+                radial-gradient(ellipse at 61% 39%, color-mix(in srgb, var(--turquoise) 32%, transparent), transparent 46%),
+                radial-gradient(ellipse at 93% 56%, color-mix(in srgb, var(--orchid) 24%, transparent), transparent 52%),
+                radial-gradient(ellipse at 69% 73%, color-mix(in srgb, var(--rose) 18%, transparent), transparent 43%),
+                radial-gradient(ellipse at 36% 62%, color-mix(in srgb, var(--gold) 29%, transparent), transparent 45%);
+            mask-image: radial-gradient(ellipse 55% 60% at 54% 50%, black 24%, transparent 92%);
+        }
+        & main > h1:first-child::after {
+            content: "";
+            position: absolute;
+            inset-inline-start: 0;
+            bottom: -2px;
+            width: 8rem;
+            height: 4px;
+            background: var(--spectrum);
+        }
+        & main > h1:first-child + p {
+            max-width: 67ch;
+            margin-block: 2.4rem;
+            color: var(--ink);
+            font-size: 1.12em;
+        }
+        & main > h2 {
+            margin-block: 1.55em .45em;
+            color: var(--ink);
+            font: 600 clamp(2.6rem, 3.3vw, 3.4rem)/1.15 var(--book-serif);
+            letter-spacing: -.035em;
+        }
+        & main > h3 { margin-block-start: 1.7em; color: var(--ink); }
+        & .content .header:link, & .content .header:visited { color: inherit; }
+        & main :is(p, li, dd, td) a:not(.header) {
+            text-decoration: underline;
+            text-decoration-thickness: 1px;
+            text-underline-offset: .16em;
+        }
+        & main :is(p, li, dd, td) a:hover { text-decoration-thickness: 2px; }
+        & :not(pre) > code {
+            background: var(--blue-wash);
+            border-radius: .35rem;
+            padding: .08em .28em;
+        }
+        & pre:not(.mermaid) { border: 1px solid var(--edge); border-radius: .65rem; overflow: auto; }
+        /* Mermaid's embedded SVG styles are scoped to an ID on each diagram. */
+        & #mdbook-content .mermaid {
+            --diagram-accent: var(--sky);
+            --diagram-ink: var(--ink);
+            --diagram-surface: var(--sheet);
+            --diagram-line: color-mix(in srgb, var(--turquoise) 40%, var(--ink));
+            --diagram-group: color-mix(in srgb, var(--orchid) 60%, var(--ink));
+            padding: clamp(.8rem, 1.4vw, 1.6rem);
+            background: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--sky) 14%, transparent) .8px, transparent 1px) 0 0 / 1.6rem 1.6rem var(--sheet);
+            border: 1px solid var(--edge);
+            border-radius: .65rem;
+            scrollbar-color: var(--edge) var(--sheet);
+
+            /* Keep Mermaid's explicit diagram widths so large charts scroll inside the panel. */
+            & > svg {
+                display: block;
+                margin-inline: auto;
+                height: auto;
+                max-width: none;
+            }
+            & > svg[width="100%"] { width: max(100%, 90rem); }
+
+            & .node > polygon, & .note { --diagram-accent: var(--gold); }
+            & .guide-context { --diagram-accent: var(--sky); }
+            & .guide-design { --diagram-accent: var(--turquoise); }
+            & .guide-build { --diagram-accent: var(--orchid); }
+            & .guide-choice { --diagram-accent: var(--gold); }
+            & .record-anchor > .label-container { --diagram-accent: var(--sky); }
+            & .record-decision > .label-container, & .labelBox { --diagram-accent: var(--orchid); }
+            & .record-requirement > .label-container { --diagram-accent: var(--rose); }
+            & .actor-man circle { --diagram-accent: var(--turquoise); }
+            & :is(.node > .label-container, rect.actor, .actor-man circle, .note, .labelBox) {
+                --node-surface: color-mix(in srgb, var(--diagram-accent) 19%, var(--sheet));
+                --node-outline: color-mix(in srgb, var(--diagram-accent) 58%, var(--ink));
+                fill: var(--node-surface);
+                stroke: var(--node-outline);
+                stroke-width: 1.7px;
+            }
+            & :is(.node > rect.label-container, rect.actor, rect.note, .cluster > rect) {
+                rx: 7px;
+                ry: 7px;
+            }
+            & .cluster > rect {
+                fill: color-mix(in srgb, var(--orchid) 6%, var(--sheet));
+                stroke: var(--diagram-group);
+            }
+            & .nodeLabel { color: var(--ink); }
+            & .cluster-label .nodeLabel { --diagram-ink: var(--diagram-group); }
+
+            & :is(.flowchart-link, .messageLine0, .messageLine1, .actor-man line) {
+                stroke: var(--diagram-line);
+                stroke-linecap: round;
+            }
+            & .flowchart-link.edge-thickness-normal { stroke-width: 1.7px; }
+            & .marker, & #arrowhead path {
+                fill: var(--diagram-line);
+                stroke: var(--diagram-line);
+            }
+            & .edgeLabel, & .edgeLabel p { background: transparent; color: var(--diagram-line); }
+            & .edgeLabel foreignObject { overflow: visible; }
+            & .edgeLabel .labelBkg {
+                background: var(--sheet);
+                box-shadow: 0 0 0 3px var(--sheet);
+            }
+
+            & .actor-line {
+                stroke: color-mix(in srgb, var(--diagram-line) 62%, var(--sheet));
+                stroke-width: 1.25px;
+                stroke-dasharray: 4 5;
+            }
+            & .loopLine { stroke: var(--diagram-group); stroke-width: 1.5px; }
+            & :is(text.actor, .labelText, .loopText, .noteText, .messageText),
+            & :is(text.actor, .labelText, .loopText, .noteText) > tspan {
+                fill: var(--ink);
+                stroke: none;
+            }
+            & .messageText, & .loopText > tspan {
+                paint-order: stroke;
+                stroke: var(--sheet);
+                stroke-width: 3px;
+                stroke-linejoin: round;
+            }
+        }
+        & blockquote { border: 0; border-inline-start: 3px solid var(--gold); padding: .3rem 1.6rem; }
+        & table { margin-inline: 0; font-size: .94em; line-height: 1.5; }
+        & table :is(th, td) { text-align: start; padding: .8rem 1.15rem; }
+        & .ab-record, & .ab-milestone {
+            background: var(--sheet);
+            border-color: var(--edge);
+            border-inline-start-color: var(--sky);
+            border-radius: .8rem;
+            padding: 1.5rem clamp(1.2rem, 2vw, 2.2rem);
+            box-shadow: 0 2px 5px #142b4b09;
+        }
+        & .ab-requirement { border-inline-start-color: var(--rose); }
+        & .ab-decision { border-inline-start-color: var(--orchid); }
+        & .ab-milestone { border-inline-start-color: var(--gold); }
+        & .ab-anchor-title, & .ab-record-header h3 { color: var(--ink); line-height: 1.35; }
+        & .mobile-nav-chapters { background: var(--blue-wash); color: var(--links); }
+        & .nav-wrapper { max-width: var(--content-max-width); margin-inline: auto; }
+
+        @media (max-width: 650px) {
+            --menu-bar-height: 5rem;
+            & .right-buttons { margin-inline: .3rem; }
+            & .book-theme-select { max-width: 13rem; font-size: 1.2rem; }
+            & .menu-title { font-size: 1.6rem; }
+            & .menu-title::before { display: none; }
+            & .content main { font-size: 1.58rem; }
+        }
+        @media (max-width: 440px) {
+            & .menu-title { display: none; }
+            & .left-buttons { margin-inline-end: auto; }
+        }
+    }
+}

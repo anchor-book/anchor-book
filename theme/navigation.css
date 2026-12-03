@@ -1,4 +1,4 @@
-/* Only section headings are bold in the sidebar. */
+/* Keep linked chapter titles regular and emphasize their native section numbers. */
 .chapter .part-title {
     font-weight: 700;
 }
@@ -8,5 +8,15 @@
 }
 
 .chapter .chapter-link-wrapper > a:first-child strong {
-    font-weight: inherit;
+    font-weight: 700;
+}
+
+/* Align the numbered groups with the chapters they contain. */
+.chapter > .chapter-item > .chapter-link-wrapper > span {
+    color: var(--sidebar-fg);
+    font-weight: 700;
+}
+
+.chapter > .chapter-item > .chapter-link-wrapper:has(> span) + .section {
+    padding-inline-start: 0;
 }

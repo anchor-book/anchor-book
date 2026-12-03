@@ -79,6 +79,16 @@ fn collect(
             .get("content")
             .and_then(Value::as_str)
             .ok_or_else(|| input("chapter content must be a string"))?;
+        if content.is_empty()
+            && chapter.get("source_path") == Some(&Value::Null)
+            && chapter.get("path") == Some(&Value::Null)
+        {
+            let children = chapter
+                .get("sub_items")
+                .ok_or_else(|| input("navigation heading needs sub_items"))?;
+            collect(children, roadmaps, selected, within, sources)?;
+            continue;
+        }
         let source = chapter
             .get("source_path")
             .and_then(Value::as_str)
@@ -112,7 +122,10 @@ fn collect(
 fn replace(items: &mut Value, rendered: &mut impl Iterator<Item = String>) {
     for item in items.as_array_mut().expect("validated items") {
         if let Some(chapter) = item.get_mut("Chapter") {
-            chapter["content"] = Value::String(rendered.next().expect("one result per chapter"));
+            if !chapter["path"].is_null() {
+                chapter["content"] =
+                    Value::String(rendered.next().expect("one result per chapter"));
+            }
             replace(&mut chapter["sub_items"], rendered);
         }
     }

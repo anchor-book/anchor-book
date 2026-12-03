@@ -33,9 +33,10 @@ engine does not synchronize a consumer's copy.
 | Verification method | `test` or `proof`; every method a criterion lists is required. See [verification methods](design/anchor-definitions.md#verification-methods) and [Methods](design/verification.md#methods). |
 | Proof scope | A proof criterion's claim, domain, boundary, assumptions, and exclusions; see [required scope](design/anchor-definitions.md#required-scope-of-a-proof-criterion). |
 | Authority | The requirements and decisions that explain why a property must hold; see [Authority](design/authority-definitions.md). |
+| Anchor graph | The directed graph of anchors, decisions, and requirements linked by their authored authority citations. See [Anchor Graph](design/anchor-graph.md). |
 | Requirement | A required outcome or constraint, with its source; see [requirement fields](design/authority-definitions.md#requirement-fields). |
 | Decision | A choice that governs the system, with its rationale and alternatives; see [decision fields](design/authority-definitions.md#decision-fields). |
-| Record identifier | A record's stable name: a kind code and a name stating its meaning, never a number. Criteria have local identifiers within their anchors. See [Identifiers](design/anchor-definitions.md#identifiers). |
+| Record identifier | A record's stable name: a kind code and a name stating its meaning, never a number. Criteria have local identifiers within their anchors. See [Anchor IDs](design/anchor-ids.md). |
 | Book record | An anchor, requirement, or decision in the agreed design. See [Record syntax](design/anchor-definitions.md#record-syntax). |
 | Phase | The project's working expectations: port, prototyping, building, or complete; see [Project phase](design/configuration.md#project-phase). |
 | Implementation roadmap | Planned work toward the goal system, divided into milestones that distinguish proposals from agreed and completed work; see [Defining the work](design/roadmap-definitions.md#defining-the-work). |

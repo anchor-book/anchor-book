@@ -18,14 +18,12 @@ sections for this engine's verification and development needs. The
 
 `book/SUMMARY.md` is the chapter map for this checkout. Edit the Markdown sources under `book/`. Rendered output belongs in `target/anchorbook/`.
 
-Design, Authority, and Implementation Roadmaps use plain part headings with actual chapters directly underneath. `anchorbook.toml` maps each role to its first chapter with `scope = "part"`; keep the mapping aligned when changing that first chapter. [Configuration](design/configuration.md#navigation-groups-without-index-pages) defines the boundaries. No section index pages or separate chapter lists are needed.
+Design, Authority, and Implementation Roadmaps use plain part headings. Design opens with System Overview, followed by five numbered navigation groups. `anchorbook.toml` maps each role to its first chapter with `scope = "part"`; keep the mapping aligned when changing that first chapter. [Configuration](design/configuration.md#navigation-groups-without-index-pages) defines the boundaries. No section index pages or separate chapter lists are needed.
 
 Use these definitions and conventions while authoring this Book:
 
-- [Anchor Definitions](design/anchor-definitions.md) defines the goal record syntax
-  and anchor fields.
-- [Authority Definitions](design/authority-definitions.md) defines requirements,
-  decisions, and authority-reference rules.
+- [Record Line Grammar](design/anchor-definitions.md) defines the record syntax and anchor fields. [Anchor IDs](design/anchor-ids.md) defines their names, and [Anchor Graph](design/anchor-graph.md) defines the citations between records.
+- [Requirement and Decision Records](design/authority-definitions.md) defines the fields and citation rules for both kinds of authority.
 - [Terminology](glossary.md) separates standard Anchor Book terms from this
   project's vocabulary. Maintain project terms from agreed design, surface new
   meanings or conflicts, and preserve the ownership of both tables. This engine's

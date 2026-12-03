@@ -10,7 +10,7 @@ pub fn load() -> Vec<(PathBuf, String)> {
     let summary = fs::read_to_string(root.join("SUMMARY.md")).expect("read Book summary");
     Parser::new(&summary)
         .filter_map(|event| match event {
-            Event::Start(Tag::Link { dest_url, .. }) => {
+            Event::Start(Tag::Link { dest_url, .. }) if !dest_url.is_empty() => {
                 let path = PathBuf::from(dest_url.as_ref());
                 let text = fs::read_to_string(root.join(&path))
                     .unwrap_or_else(|error| panic!("read chapter {}: {error}", path.display()));

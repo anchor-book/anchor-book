@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- The mdBook preprocessor supports numbered navigation groups with empty link targets. The engine’s Book uses them to organize its design chapters and adds an optional Robot Rainbow theme for pages and diagrams.
+
 ## [0.1.1](https://github.com/anchor-book/anchor-book/compare/v0.1.0...v0.1.1) - 2026-12-02
 
 ### Added
