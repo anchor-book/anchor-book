@@ -226,14 +226,18 @@ fn check_links(pages: &BTreeMap<PathBuf, Page>) -> usize {
     checked
 }
 
-#[test]
-#[ignore = "rendered-Book acceptance; run mdbook build, then this test with --ignored"]
-fn rendered_book_records_and_links() {
-    let output = std::env::var_os("ANCHORBOOK_TEST_OUTPUT")
+fn built_book() -> PathBuf {
+    std::env::var_os("ANCHORBOOK_TEST_OUTPUT")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/anchorbook"))
         .canonicalize()
-        .expect("rendered Book directory; run mdbook build first");
+        .expect("rendered Book directory; run mdbook build first")
+}
+
+#[test]
+#[ignore = "rendered-Book acceptance; run mdbook build, then this test with --ignored"]
+fn rendered_book_records_and_links() {
+    let output = built_book();
     let sources = book::load();
     let chapters = book::chapters(&sources);
     let inventory = read_records(&chapters).expect("valid Book records");
@@ -289,6 +293,39 @@ fn rendered_book_records_and_links() {
         "Rendered acceptance passed: {} complete records, unique print targets, {links} local links.",
         inventory.len()
     );
+}
+
+/// anchorbook: A-render-navigable-anchor-graph#record-navigation
+/// anchorbook: A-render-navigable-anchor-graph#text-navigation
+#[test]
+#[ignore = "rendered-Book acceptance; run mdbook build first"]
+fn readers_can_find_the_graph_and_follow_every_definition_in_print() {
+    let output = built_book();
+    let route = "explore/anchor-graph.html";
+    for entry in ["index.html", "toc.html"] {
+        let page = Page::read(&output.join(entry));
+        assert!(
+            page.html
+                .select(&selector(&format!("a[href='{route}']")))
+                .any(|a| text(a).contains("Explore the Anchor Graph")),
+            "{entry}"
+        );
+    }
+    let page = Page::read(&output.join("print.html"));
+    let records = page.records();
+    let entries: Vec<_> = page.html.select(&selector(".graph-entry")).collect();
+    assert_eq!(entries.len(), records.len());
+    for entry in entries {
+        let target = entry.attr("id").unwrap();
+        let id = target.strip_prefix("ab-graph-").unwrap();
+        let card = records.get(id).expect("graph record has a definition");
+        assert_eq!(page.ids[target], 1);
+        assert_eq!(page.ids[&format!("ab-graph-text-{id}")], 1);
+        let definition = entry.select(&selector(".graph-definition")).next().unwrap();
+        let graph = card.select(&selector(".ab-graph-link")).next().unwrap();
+        assert_eq!(definition.attr("href").unwrap(), format!("#{id}"));
+        assert_eq!(graph.attr("href").unwrap(), format!("#{target}"));
+    }
 }
 
 /// anchorbook: A-select-book-theme#configured-choices

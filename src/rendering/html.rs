@@ -12,7 +12,7 @@ struct Context<'a> {
     routes: &'a BTreeMap<&'a Path, Vec<String>>,
 }
 
-fn escape(text: &str) -> String {
+pub(super) fn escape(text: &str) -> String {
     text.replace('&', "&amp;")
         .replace('<', "&lt;")
         .replace('>', "&gt;")
@@ -144,6 +144,7 @@ pub(super) fn record(
     record: &Record,
     inventory: &RecordInventory,
     routes: &BTreeMap<&Path, Vec<String>>,
+    graph_route: Option<&[String]>,
 ) -> String {
     let kind = match record.kind() {
         RecordKind::Anchor => "Anchor",
@@ -289,6 +290,19 @@ pub(super) fn record(
     }
     if record.kind() == RecordKind::Anchor {
         out.push_str("</details>");
+    }
+    if let Some(route) = graph_route {
+        let href = links::relative(
+            &routes[record.location().path()],
+            route,
+            &super::graph::fragment(record.id()),
+        );
+        write!(
+            out,
+            "<a class=\"ab-graph-link\" href=\"{}\">View in graph</a>",
+            escape(&href)
+        )
+        .expect("writing to String");
     }
     out.push_str("</section>\n\n");
     out

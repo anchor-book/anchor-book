@@ -611,3 +611,173 @@ fn only_chapters_with_records_or_milestones_carry_the_presentation() {
     assert_presentation(split_presentation(&output[0]).1);
     assert_eq!(output[1], plain);
 }
+
+/// anchorbook: A-render-navigable-anchor-graph#graph-fidelity
+/// anchorbook: A-render-navigable-anchor-graph#record-navigation
+/// anchorbook: A-render-navigable-anchor-graph#text-navigation
+#[test]
+fn viewer_and_record_cards_share_the_validated_citations_and_output_routes() {
+    use scraper::{Html, Selector};
+
+    let records = RECORDS.replace("Inputs do not change", "Inputs & <em>stay</em> intact").replace(
+        "> - Criterion `source-comparison` [test]: Compare input before and after validation.",
+        "> - Criterion `source-comparison` [proof]: Compare input before and after validation.\n\
+         >   - Domain: Inputs.\n>   - Boundary: The reader.\n>   - Assumptions: None.\n\
+         >   - Exclusions: Shared behavior, covered by `A-another#same`.",
+    );
+    let extra = "> **`A-another`**: **Another anchor**\n> Property: Read input.\n\
+                 > Authority: `D-pure-reader`\n> - Criterion `same` [test]: Compare.\n\n\
+                 > **`R-isolated`**: **Independent requirement**\n> Statement: It stands alone.\n> Source: Fixture.\n";
+    let mut input = request(vec![
+        chapter("engine/records.md", "rendered/a b.md", &records),
+        chapter("more.md", "other.md", extra),
+        chapter("explore/README.md", "visitor/map/index.md", "# Our map\n"),
+    ]);
+    input[1]["items"][0]["Chapter"]["name"] = json!("Renamed chapter");
+    let content = |book: &Value, index: usize| {
+        Html::parse_fragment(book["items"][index]["Chapter"]["content"].as_str().unwrap())
+    };
+    let output = |value: &Value| -> Value {
+        serde_json::from_str(&preprocess(&value.to_string()).unwrap()).unwrap()
+    };
+    let selector = |s: &str| Selector::parse(s).unwrap();
+    let without = output(&input);
+    assert_eq!(without["items"][2]["Chapter"]["content"], "# Our map\n");
+    assert_eq!(
+        content(&without, 0)
+            .select(&selector("a.ab-graph-link"))
+            .count(),
+        0
+    );
+    input[0]["config"]["preprocessor"]["anchorbook"]["anchor-graph-page"] =
+        json!("explore/README.md");
+    let with = output(&input);
+    let viewer = content(&with, 2);
+    let roots: Vec<_> = viewer
+        .select(&selector(".graph-entry"))
+        .map(|e| e.attr("id").unwrap())
+        .collect();
+    assert_eq!(
+        roots,
+        [
+            "ab-graph-A-another",
+            "ab-graph-A-immutable-input",
+            "ab-graph-D-pure-reader",
+            "ab-graph-R-isolated",
+            "ab-graph-R-preserve-input"
+        ]
+    );
+    let targets = |id: &str, class: &str| -> Vec<String> {
+        viewer
+            .select(&selector(&format!("#ab-graph-{id} .{class} a")))
+            .map(|a| {
+                a.attr("href")
+                    .unwrap()
+                    .strip_prefix("#ab-graph-text-")
+                    .unwrap()
+                    .to_owned()
+            })
+            .collect()
+    };
+    for (id, outgoing, incoming) in [
+        (
+            "A-immutable-input",
+            vec!["R-preserve-input", "D-pure-reader"],
+            vec![],
+        ),
+        ("A-another", vec!["D-pure-reader"], vec![]),
+        (
+            "D-pure-reader",
+            vec!["R-preserve-input"],
+            vec!["A-another", "A-immutable-input"],
+        ),
+        (
+            "R-preserve-input",
+            vec![],
+            vec!["A-immutable-input", "D-pure-reader"],
+        ),
+        ("R-isolated", vec![], vec![]),
+    ] {
+        assert_eq!(targets(id, "graph-cites"), outgoing);
+        assert_eq!(targets(id, "graph-cited-by"), incoming);
+    }
+    let anchor = viewer
+        .select(&selector("#ab-graph-A-immutable-input"))
+        .next()
+        .unwrap();
+    assert_eq!(
+        anchor
+            .select(&selector(".graph-chapter"))
+            .next()
+            .unwrap()
+            .text()
+            .collect::<String>(),
+        "Renamed chapter"
+    );
+    assert_eq!(
+        anchor
+            .select(&selector("h3 span"))
+            .next()
+            .unwrap()
+            .text()
+            .collect::<String>(),
+        "Inputs & <em>stay</em> intact"
+    );
+    assert!(anchor.select(&selector("em")).next().is_none());
+    assert_eq!(
+        anchor
+            .select(&selector(".graph-definition"))
+            .next()
+            .unwrap()
+            .attr("href"),
+        Some("../../rendered/a%20b.html#A-immutable-input")
+    );
+    let cards = content(&with, 0);
+    assert_eq!(
+        cards
+            .select(&selector("#A-immutable-input .ab-graph-link"))
+            .next()
+            .unwrap()
+            .attr("href"),
+        Some("../visitor/map/index.html#ab-graph-A-immutable-input")
+    );
+
+    input[1]["items"][1]["Chapter"]["content"] =
+        json!(extra.replace("`D-pure-reader`", "`D-missing`"));
+    assert!(
+        preprocess(&input.to_string())
+            .unwrap_err()
+            .to_string()
+            .contains("D-missing")
+    );
+}
+
+/// anchorbook: A-render-navigable-anchor-graph#graph-fidelity
+#[test]
+fn viewer_selection_requires_a_local_chapter_and_handles_an_empty_inventory() {
+    let mut input = request(vec![chapter(
+        "graph.md",
+        "map.md",
+        "# A Book without records",
+    )]);
+    for setting in [
+        json!(false),
+        Value::Null,
+        json!(""),
+        json!("../graph.md"),
+        json!("/graph.md"),
+        json!("missing.md"),
+        json!("map.md"),
+    ] {
+        input[0]["config"]["preprocessor"]["anchorbook"]["anchor-graph-page"] = setting;
+        assert!(preprocess(&input.to_string()).is_err());
+    }
+    input[0]["config"]["preprocessor"]["anchorbook"]["anchor-graph-page"] = json!("graph.md");
+    let result: Value = serde_json::from_str(&preprocess(&input.to_string()).unwrap()).unwrap();
+    assert!(
+        result["items"][0]["Chapter"]["content"]
+            .as_str()
+            .unwrap()
+            .contains("no anchors, decisions, or requirements")
+    );
+}

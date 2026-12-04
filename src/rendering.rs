@@ -1,4 +1,5 @@
 //! Readable HTML presentation of validated Book records.
+mod graph;
 mod html;
 mod links;
 
@@ -77,6 +78,18 @@ const PRESENTATION: &str = concat!(
 /// identities, or unusable/colliding output routes. Never returns partial
 /// rendered chapters.
 pub fn render_chapters(chapters: &[RenderChapter<'_>]) -> Result<Vec<String>, RenderError> {
+    render_chapters_with_graph(chapters, None)
+}
+
+pub(crate) struct GraphPage<'a> {
+    pub source: &'a Path,
+    pub names: BTreeMap<&'a Path, &'a str>,
+}
+
+pub(crate) fn render_chapters_with_graph(
+    chapters: &[RenderChapter<'_>],
+    graph: Option<&GraphPage<'_>>,
+) -> Result<Vec<String>, RenderError> {
     let sources: Vec<_> = chapters.iter().map(|c| c.source).collect();
     let inventory = read_records(&sources).map_err(RenderError::Records)?;
     let roadmap_sources: Vec<_> = chapters
@@ -97,6 +110,18 @@ pub fn render_chapters(chapters: &[RenderChapter<'_>]) -> Result<Vec<String>, Re
         }
         routes.insert(chapter.source.path, route);
     }
+    let graph_route = graph
+        .map(|page| {
+            // Another preprocessor may have renamed the output (for example README.md to index.md).
+            links::route(page.source)?;
+            routes.get(page.source).map(Vec::as_slice).ok_or_else(|| {
+                RenderError::InvalidInput(format!(
+                    "anchor-graph-page `{}` must name a source chapter in SUMMARY.md",
+                    page.source.display()
+                ))
+            })
+        })
+        .transpose()?;
     let mut rendered = Vec::with_capacity(chapters.len());
     for chapter in chapters {
         let mut records: Vec<_> = inventory
@@ -114,7 +139,7 @@ pub fn render_chapters(chapters: &[RenderChapter<'_>]) -> Result<Vec<String>, Re
                     range.start,
                     range.end,
                     4,
-                    html::record(record, &inventory, &routes),
+                    html::record(record, &inventory, &routes, graph_route),
                 )
             })
             .collect();
@@ -133,6 +158,9 @@ pub fn render_chapters(chapters: &[RenderChapter<'_>]) -> Result<Vec<String>, Re
         content.push_str(&chapter.source.content[cursor..]);
         if presented {
             content.push_str(PRESENTATION);
+        }
+        if let Some(page) = graph.filter(|page| page.source == chapter.source.path) {
+            content.push_str(&graph::viewer(page, &inventory, &routes));
         }
         rendered.push(content);
     }

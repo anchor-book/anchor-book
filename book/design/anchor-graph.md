@@ -2,6 +2,8 @@
 
 The anchor graph identifies the authority behind each anchor. Reading it in reverse answers which anchors depend on a requirement or decision.
 
+[Explore this Book’s graph](../explore/anchor-graph.md) to trace the citations around a record. The [viewer design](anchor-graph-viewer.md) describes how readers navigate those relationships.
+
 ## Records and citations
 
 Every anchor, decision, and requirement in the Book is a vertex identified by its Book-wide record ID. Each directed edge goes from the record that owns a citation to the authority it cites.

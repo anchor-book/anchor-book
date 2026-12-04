@@ -41,5 +41,6 @@ command = "mdbook-mermaid"
 [preprocessor.anchorbook]
 command = "cargo run --quiet --locked --bin anchorbook -- md"
 config = "anchorbook.toml"
+anchor-graph-page = "explore/anchor-graph.md"
 after = ["links"]
 before = ["mermaid"]
