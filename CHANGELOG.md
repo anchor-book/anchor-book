@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Books can set `anchor-graph-page` under `[preprocessor.anchorbook]` in `book.toml` to generate an interactive map and a linked text index from their records. Readers can trace citations in either direction and open individual verification criteria from an anchor.
+
 ## [0.1.2](https://github.com/anchor-book/anchor-book/compare/v0.1.1...v0.1.2) - 2026-12-03
 
 ### Added

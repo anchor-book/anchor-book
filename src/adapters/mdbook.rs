@@ -1,7 +1,7 @@
 //! mdBook 0.5.4 JSON protocol adapter. Does not read files or invoke mdBook.
 use crate::{
     records::Chapter,
-    rendering::{RenderChapter, RenderError, render_chapters},
+    rendering::{GraphPage, RenderChapter, RenderError, render_chapters_with_graph},
 };
 use serde_json::Value;
 use std::{
@@ -44,6 +44,7 @@ fn input(message: impl Into<String>) -> PreprocessError {
 struct Source {
     path: PathBuf,
     output: PathBuf,
+    name: String,
     content: String,
     roadmap: bool,
 }
@@ -104,6 +105,11 @@ fn collect(
         sources.push(Source {
             path: source.into(),
             output: output.into(),
+            name: chapter
+                .get("name")
+                .and_then(Value::as_str)
+                .unwrap_or(source)
+                .into(),
             content: content.into(),
             roadmap,
         });
@@ -244,7 +250,20 @@ fn transform(
             roadmap: s.roadmap,
         })
         .collect();
-    let rendered = render_chapters(&chapters).map_err(PreprocessError::Render)?;
+    let graph = context
+        .pointer("/config/preprocessor/anchorbook/anchor-graph-page")
+        .map(|value| {
+            let path = value.as_str().filter(|s| !s.trim().is_empty()).ok_or_else(|| {
+                input("[preprocessor.anchorbook] anchor-graph-page must name a source chapter in SUMMARY.md")
+            })?;
+            Ok(GraphPage {
+                source: Path::new(path),
+                names: sources.iter().map(|s| (s.path.as_path(), s.name.as_str())).collect(),
+            })
+        })
+        .transpose()?;
+    let rendered =
+        render_chapters_with_graph(&chapters, graph.as_ref()).map_err(PreprocessError::Render)?;
     replace(&mut book["items"], &mut rendered.into_iter());
     serde_json::to_string(&book).map_err(PreprocessError::Json)
 }

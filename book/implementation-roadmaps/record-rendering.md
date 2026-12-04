@@ -376,6 +376,51 @@ The reader can switch appearance by keyboard without losing the current fragment
 
 The checked-in mdBook acceptance test covers the published configuration and assets. Interaction and diagram measurements come from a separate local Chromium run.
 
+## Milestone 7. Readers can explore the Anchor Graph {#record-rendering-7}
+
+**Outcome:** A reader can find a record in the context of the whole Book, follow its authority in either direction, and read the connected definitions in their chapters.
+
+**Status:** Complete — local Book integration
+
+**Identifier:** `record-rendering-7`
+
+**Dependencies:** The validated record inventory and chapter routes from milestones 1 and 2.
+
+**Design basis:** [Anchor Graph Viewer](../design/anchor-graph-viewer.md), the [Anchor Graph](../design/anchor-graph.md), and the [shared rendering decision](../authority/decisions.md#D-shared-record-rendering).
+
+**Tasks**
+
+- [x] Resolve the configured viewer chapter and generate its text index, adjacency lists, and links from record cards.
+- [x] Add the whole-Book map, search, record focus, tracing through decisions, and links from each anchor to its individual verification criteria.
+- [x] Exercise the same reading paths in an independent fixture and this Book, including narrow layouts, keyboard navigation, and print.
+
+### Completion criteria
+
+#### Faithful map {#record-rendering-7-map}
+
+The rendered overview and focused paths match the fixture's authored records and citations, including shared authority and isolated records. The build reports an invalid viewer chapter or invalid inventory.
+
+- **Anchor coverage:** [A-render-navigable-anchor-graph](../design/anchor-graph-viewer.md#A-render-navigable-anchor-graph) · `graph-fidelity` — Full
+- **Evidence:** The `rendering` fixture compares both directions for every record, including a direct and an indirect citation to the same requirement, shared authority, a cross-anchor proof exclusion, and an isolated requirement. Invalid inventory and viewer selections fail. Chromium displayed all 68 records and 89 citations in this Book and retained a single node for an anchor reached by both paths.
+
+#### Trace and return {#record-rendering-7-navigation}
+
+A reader can start in a chapter or the overview, distinguish both paths in the worked example, open a record or one of its criteria in the defining chapter, and return to the selected record.
+
+- **Anchor coverage:** [A-render-navigable-anchor-graph](../design/anchor-graph-viewer.md#A-render-navigable-anchor-graph) · `record-navigation` — Full
+- **Evidence:** `tests/browser/anchor_graph.py` follows the Introduction link, searches by title and ID, follows citations in both directions, and returns from a nested definition using **View in graph**. It opens `formal-authority` from the graph, reads its proof scope, and returns with Back, with scripting enabled and disabled. Reload, Forward, and a missing selection passed. The independent fixture resolves criteria with the same name on different anchors through renamed and percent-encoded routes.
+
+#### Text reading paths {#record-rendering-7-text}
+
+Keyboard, script-disabled, narrow, and print readers can identify each related record and follow its definition through the text presentation.
+
+- **Anchor coverage:** [A-render-navigable-anchor-graph](../design/anchor-graph-viewer.md#A-render-navigable-anchor-graph) · `text-navigation` — Full
+- **Evidence:** With JavaScript disabled, Chromium followed the requirement through a decision to an anchor and opened its definition using the keyboard at 390 pixels wide. The combined print page linked all 68 entries to their definitions and back. The narrow interactive view and Book theme switch also passed.
+
+### Completion record
+
+Tested on 2026-12-04 on `design/anchor-graph-viewer` based on `2fb3a64`. Structural checking, `mdbook build`, current and rendered Book acceptance, the Chromium reading paths, and the independent Rust tests and Clippy on stable and 1.88.0 passed locally. [Verification Evidence milestone 9](verification-evidence.md#verification-evidence-9-receipts) owns the remaining path from criterion definitions to execution receipts.
+
 ## Handoff and later work
 
 Reconcile prototype findings with design and records under the

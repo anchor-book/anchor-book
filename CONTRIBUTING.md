@@ -31,6 +31,8 @@ The Mermaid installer supplies `mermaid.min.js` and `mermaid-init.js`; these
 reproducible assets are ignored by Git and generated in CI. Rerun the installer
 when upgrading the pinned diagram preprocessor.
 
+After building, `python tests/browser/anchor_graph.py` exercises the reader’s path from the Introduction through the graph to a definition and back. This optional browser check uses Python Playwright and its Chromium installation.
+
 ## Working on the engine
 
 The crate uses Rust 2024 with a minimum supported Rust version of **1.88**.

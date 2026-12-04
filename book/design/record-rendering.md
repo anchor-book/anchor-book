@@ -35,7 +35,7 @@ Record parsing and validation are separate from presentation. Canonical record
 definitions define record identities, authority relationships, and verification criteria.
 The shared library collects and validates that inventory before it can be rendered.
 
-The [Anchor Graph](anchor-graph.md) supplies the outgoing citations and backlinks shown on records.
+The [Anchor Graph](anchor-graph.md) supplies the outgoing citations and backlinks shown on records. In a Book with an [Anchor Graph Viewer](anchor-graph-viewer.md), each record also links to its place in the graph.
 
 When [build evidence](verification-evidence.md#book-build-evidence) is configured, the adapter presents the shared report's states beside criteria, with evidence links, scope, input identity, and reasons for missing or unevaluated evidence. Required methods describe verification obligations. Milestone status records work progress. The agent report and rendered view use the same evaluated model and freshness checks, under [A-build-current-evidence](system-overview.md#A-build-current-evidence).
 

@@ -542,7 +542,7 @@ Complete on 2026-11-10. Every change is recorded and reproducible, the accepted-
 
 **Dependencies:** Milestone 3's structured current-result interface and the existing structural checker and record renderer. Report retention is optional. Unsupported runners and unchecked claims remain explicit. The engine's proof gate remains separate.
 
-**Design basis:** [Agent workflow](../design/system-overview.md#working-through-agents), [Book build evidence](../design/verification-evidence.md#book-build-evidence), and [Record Rendering](../design/record-rendering.md).
+**Design basis:** [Agent workflow](../design/system-overview.md#working-through-agents), [Book build evidence](../design/verification-evidence.md#book-build-evidence), [Record Rendering](../design/record-rendering.md), and [the path from a criterion to its evidence](../design/anchor-graph-viewer.md#from-a-criterion-to-its-evidence).
 
 **Tasks**
 
@@ -551,6 +551,7 @@ Complete on 2026-11-10. Every change is recorded and reproducible, the accepted-
 - [ ] Compose structural findings, evidence states, and completion-claim results through shared library models. Expose stable record and criterion identities, source locations, scope, and limits through the CLI and versioned artifact so agents can act without HTML or handwritten result labels.
 - [ ] Connect native project verification to rendering without duplicate test execution or recursive builds. Validate inputs before and after evaluation and rendering, including dirty working trees and specification changes; reject missing, invalid, unsupported, and mismatched handoffs.
 - [ ] Render the shared states beside criteria and link their evidence. Keep design acceptance, required methods, roadmap completion, and evaluated results distinct. Record-only rendering explicitly shows that verification was not evaluated.
+- [ ] Connect criterion permalinks to the linked test or proof, its model or specification and production scope where applicable, and each check's execution receipt. Retain individual outcomes and show outstanding proof guards and unavailable artifacts.
 - [ ] Exercise independent fixtures through the real CLI and mdBook adapter, then pilot the complete workflow in this Book. Demonstrate a failure, agent correction from the report, and current results in both agent and rendered views.
 - [ ] Document the working commands and how agents use current reports alongside Markdown sources. Show which methods were evaluated when presenting results for a published Book or a completed milestone.
 
@@ -566,6 +567,13 @@ reports cannot produce a successful current-evidence build.
 
 - **Anchor coverage:** [A-build-current-evidence](../design/system-overview.md#A-build-current-evidence) · `consistent-views`, `current-inputs` — Full.
 - **Evidence:** Pending.
+
+#### Follow a check to its run {#verification-evidence-9-receipts}
+
+In an evidence-enabled fixture, follow two criteria sharing a test and a criterion requiring both a test and a proof. Open each check's source and the receipt for its exact execution. Compare passing and failing runs, a model-only result, a successful proof target with an outstanding guard, and an unavailable artifact. Returning from a receipt restores the selected criterion. These paths preserve the authority map's nodes and citations.
+
+- **Anchor coverage:** [A-build-current-evidence](../design/system-overview.md#A-build-current-evidence) · `traceable-evidence` — Full.
+- **Evidence:** Pending. The viewer links to criterion definitions. The current CLI JSON identifies linked functions and method states and reports proof targets. Build-time report consumption and navigable per-check receipts are outstanding.
 
 #### Independent build loop {#verification-evidence-9-build-loop}
 

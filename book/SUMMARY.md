@@ -2,6 +2,8 @@
 
 [Introduction](introduction.md)
 
+[Explore the Anchor Graph](explore/anchor-graph.md)
+
 [Working on Anchor Book](working-on-anchor-book.md)
 
 [Terminology](glossary.md)
@@ -34,6 +36,7 @@
   - [Project Integration](design/project-integration.md)
 - [Rendering Content]()
   - [Record Rendering](design/record-rendering.md)
+  - [Anchor Graph Viewer](design/anchor-graph-viewer.md)
   - [Book Themes](design/book-themes.md)
 
 # Authority
