@@ -325,6 +325,15 @@ fn readers_can_find_the_graph_and_follow_every_definition_in_print() {
         let graph = card.select(&selector(".ab-graph-link")).next().unwrap();
         assert_eq!(definition.attr("href").unwrap(), format!("#{id}"));
         assert_eq!(graph.attr("href").unwrap(), format!("#{target}"));
+        let criteria: Vec<_> = card.select(&selector(".ab-criteria > li")).collect();
+        let links: Vec<_> = entry.select(&selector(".graph-criteria a")).collect();
+        assert_eq!(links.len(), criteria.len(), "{id}");
+        for (link, criterion) in links.iter().zip(criteria) {
+            let fragment = format!("ab-criterion-{id}--{}", text(*link));
+            assert_eq!(page.ids[&fragment], 1);
+            assert_eq!(link.attr("href"), Some(format!("#{fragment}").as_str()));
+            assert_eq!(criterion.attr("id"), Some(fragment.as_str()));
+        }
     }
 }
 

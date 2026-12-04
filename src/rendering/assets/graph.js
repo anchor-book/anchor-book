@@ -18,6 +18,7 @@
             definition: entry.querySelector('.graph-definition').getAttribute('href'),
             cites: targets('.graph-cites a'),
             citedBy: targets('.graph-cited-by a'),
+            criteria: entry.querySelector('.graph-criteria ul'),
         };
     });
     const byId = new Map(records.map(record => [record.id, record]));
@@ -136,6 +137,11 @@
             relationList('Cites', selected.cites, 'This record cites no authority.'),
             relationList('Cited by', selected.citedBy, 'No record cites this one.'),
         );
+        if (selected.criteria) {
+            const group = html('section', '', 'graph-criteria');
+            group.append(html('h3', 'Verification criteria'), selected.criteria.cloneNode(true));
+            panel.append(group);
+        }
         if (!expanded || !paths.length) return;
         const section = html('section', '', 'graph-paths');
         section.append(html('h3', selected.kind === 'Anchor' ? 'Requirements via decisions' : 'Anchors via decisions'));

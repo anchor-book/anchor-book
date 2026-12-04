@@ -391,7 +391,7 @@ The checked-in mdBook acceptance test covers the published configuration and ass
 **Tasks**
 
 - [x] Resolve the configured viewer chapter and generate its text index, adjacency lists, and links from record cards.
-- [x] Add the whole-Book map, search, record focus, and tracing through decisions to the rendered page.
+- [x] Add the whole-Book map, search, record focus, tracing through decisions, and links from each anchor to its individual verification criteria.
 - [x] Exercise the same reading paths in an independent fixture and this Book, including narrow layouts, keyboard navigation, and print.
 
 ### Completion criteria
@@ -405,10 +405,10 @@ The rendered overview and focused paths match the fixture's authored records and
 
 #### Trace and return {#record-rendering-7-navigation}
 
-A reader can start in a chapter or the overview, distinguish both paths in the worked example, open the right definition, and return to the selected record.
+A reader can start in a chapter or the overview, distinguish both paths in the worked example, open a record or one of its criteria in the defining chapter, and return to the selected record.
 
 - **Anchor coverage:** [A-render-navigable-anchor-graph](../design/anchor-graph-viewer.md#A-render-navigable-anchor-graph) · `record-navigation` — Full
-- **Evidence:** `tests/browser/anchor_graph.py` follows the Introduction link, searches by title and ID, opens a result with the keyboard, follows citations in both directions, and returns from a nested definition using **View in graph**. Reload, Back, Forward, and a missing selection passed. The independent fixture checks chapter-relative links through renamed and percent-encoded output routes.
+- **Evidence:** `tests/browser/anchor_graph.py` follows the Introduction link, searches by title and ID, follows citations in both directions, and returns from a nested definition using **View in graph**. It opens `formal-authority` from the graph, reads its proof scope, and returns with Back, with scripting enabled and disabled. Reload, Forward, and a missing selection passed. The independent fixture resolves criteria with the same name on different anchors through renamed and percent-encoded routes.
 
 #### Text reading paths {#record-rendering-7-text}
 
@@ -419,7 +419,7 @@ Keyboard, script-disabled, narrow, and print readers can identify each related r
 
 ### Completion record
 
-Tested on 2026-12-04 in the `design/anchor-graph-viewer` working tree based on `d3d33e4`. Structural checking, `mdbook build`, current and rendered Book acceptance, the Chromium reading paths, and the independent Rust tests and Clippy on stable and 1.88.0 passed locally.
+Tested on 2026-12-04 on `design/anchor-graph-viewer` based on `2fb3a64`. Structural checking, `mdbook build`, current and rendered Book acceptance, the Chromium reading paths, and the independent Rust tests and Clippy on stable and 1.88.0 passed locally. [Verification Evidence milestone 9](verification-evidence.md#verification-evidence-9-receipts) owns the remaining path from criterion definitions to execution receipts.
 
 ## Handoff and later work
 

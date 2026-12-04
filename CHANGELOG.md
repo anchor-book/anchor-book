@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Books can set `anchor-graph-page` under `[preprocessor.anchorbook]` in `book.toml` to generate an interactive map and a linked text index from their records. Readers can trace citations in either direction and open individual verification criteria from an anchor.
+
 ## [0.1.2](https://github.com/anchor-book/anchor-book/compare/v0.1.1...v0.1.2) - 2026-12-03
 
 ### Added
@@ -14,7 +18,6 @@
 
 ### Added
 
-- Books can set `anchor-graph-page` under `[preprocessor.anchorbook]` in `book.toml` to generate an interactive map and a linked text index from their records. The engine’s Book includes **Explore the Anchor Graph** in its table of contents and a **View in graph** link on each record.
 - The mdBook preprocessor supports numbered navigation groups with empty link targets. The engine’s Book uses them to organize its design chapters and adds an optional Robot Rainbow theme for pages and diagrams.
 
 ## [0.1.1](https://github.com/anchor-book/anchor-book/compare/v0.1.0...v0.1.1) - 2026-12-02

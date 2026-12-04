@@ -75,7 +75,7 @@
 .ab-graph .graph-relations :is(ul, p) { padding: 0; margin: .4em 0 0; font-size: .9em; list-style: none; }
 .ab-graph .graph-relations li + li { margin-top: .5em; }
 .ab-graph .graph-relations small, .ab-graph .graph-result :is(code, small) { display: block; color: var(--graph-muted); overflow-wrap: anywhere; }
-.ab-graph .graph-paths { grid-column: 1 / -1; border-top: 1px solid var(--graph-border); padding-top: .8em; }
+.ab-graph .graph-relations :is(.graph-paths, .graph-criteria) { grid-column: 1 / -1; border-top: 1px solid var(--graph-border); padding-top: .8em; }
 .ab-graph .graph-directory { grid-row: 1; }
 .ab-graph .graph-directory label { display: block; font-weight: 650; }
 .ab-graph .graph-directory input {

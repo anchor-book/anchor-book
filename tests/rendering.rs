@@ -463,8 +463,8 @@ fn renders_required_methods_per_criterion_without_claiming_results() {
     assert!(output.stderr.is_empty());
     let book: Value = serde_json::from_slice(&output.stdout).unwrap();
     let html = book["items"][0]["Chapter"]["content"].as_str().unwrap();
-    assert!(html.contains("<li><code class=\"ab-criterion-id\">source-comparison</code><div class=\"ab-text\">Compare input before and after validation.</div><dl class=\"ab-proof-scope\"><dt>Domain</dt><dd>Every <em>input</em>.</dd><dt>Boundary</dt><dd>The reader.</dd><dt>Assumptions</dt><dd>None.</dd><dt>Exclusions</dt><dd>Integration, covered by <code>second</code>.</dd></dl><p>Required verification: proof, test</p></li>"), "{html}");
-    assert!(html.contains("<li><code class=\"ab-criterion-id\">second</code><div class=\"ab-text\">Exercise the boundary.</div><p>Required verification: test</p></li>"));
+    assert!(html.contains("<li id=\"ab-criterion-A-immutable-input--source-comparison\"><code class=\"ab-criterion-id\">source-comparison</code><div class=\"ab-text\">Compare input before and after validation.</div><dl class=\"ab-proof-scope\"><dt>Domain</dt><dd>Every <em>input</em>.</dd><dt>Boundary</dt><dd>The reader.</dd><dt>Assumptions</dt><dd>None.</dd><dt>Exclusions</dt><dd>Integration, covered by <code>second</code>.</dd></dl><p>Required verification: proof, test</p></li>"), "{html}");
+    assert!(html.contains("<li id=\"ab-criterion-A-immutable-input--second\"><code class=\"ab-criterion-id\">second</code><div class=\"ab-text\">Exercise the boundary.</div><p>Required verification: test</p></li>"));
     assert!(!html.contains("Verified"));
     assert!(!html.contains("Passed"));
     assert!(!html.contains(">Accepted<"));
@@ -620,13 +620,17 @@ fn viewer_and_record_cards_share_the_validated_citations_and_output_routes() {
     use scraper::{Html, Selector};
 
     let records = RECORDS.replace("Inputs do not change", "Inputs & <em>stay</em> intact").replace(
+        "> Property: Parsing observes the input without changing it.",
+        "> Property: Parsing observes the input without changing it.\n> A second *paragraph* uses `code`.",
+    ).replace(
         "> - Criterion `source-comparison` [test]: Compare input before and after validation.",
         "> - Criterion `source-comparison` [proof]: Compare input before and after validation.\n\
          >   - Domain: Inputs.\n>   - Boundary: The reader.\n>   - Assumptions: None.\n\
          >   - Exclusions: Shared behavior, covered by `A-another#same`.",
     );
     let extra = "> **`A-another`**: **Another anchor**\n> Property: Read input.\n\
-                 > Authority: `D-pure-reader`\n> - Criterion `same` [test]: Compare.\n\n\
+                 > Authority: `D-pure-reader`\n> - Criterion `same` [test]: Compare.\n\
+                 > - Criterion `source-comparison` [test]: Read twice.\n\n\
                  > **`R-isolated`**: **Independent requirement**\n> Statement: It stands alone.\n> Source: Fixture.\n";
     let mut input = request(vec![
         chapter("engine/records.md", "rendered/a b.md", &records),
@@ -705,6 +709,42 @@ fn viewer_and_record_cards_share_the_validated_citations_and_output_routes() {
         .select(&selector("#ab-graph-A-immutable-input"))
         .next()
         .unwrap();
+    let excerpt = anchor.select(&selector(".graph-statement")).next().unwrap();
+    assert_eq!(
+        excerpt.text().collect::<String>(),
+        "Parsing observes the input without changing it.\nA second paragraph uses code."
+    );
+    let criteria = |id: &str| -> Vec<(String, String)> {
+        viewer
+            .select(&selector(&format!("#ab-graph-{id} .graph-criteria li")))
+            .map(|li| {
+                let a = li.select(&selector("a")).next().unwrap();
+                (a.attr("href").unwrap().into(), li.text().collect())
+            })
+            .collect()
+    };
+    assert_eq!(
+        criteria("A-immutable-input"),
+        [(
+            "../../rendered/a%20b.html#ab-criterion-A-immutable-input--source-comparison".into(),
+            "source-comparison Required verification: proof".into(),
+        )]
+    );
+    assert_eq!(
+        criteria("A-another"),
+        [
+            (
+                "../../other.html#ab-criterion-A-another--same".into(),
+                "same Required verification: test".into()
+            ),
+            (
+                "../../other.html#ab-criterion-A-another--source-comparison".into(),
+                "source-comparison Required verification: test".into()
+            ),
+        ]
+    );
+    assert!(criteria("D-pure-reader").is_empty());
+    assert!(criteria("R-isolated").is_empty());
     assert_eq!(
         anchor
             .select(&selector(".graph-chapter"))
@@ -733,6 +773,17 @@ fn viewer_and_record_cards_share_the_validated_citations_and_output_routes() {
         Some("../../rendered/a%20b.html#A-immutable-input")
     );
     let cards = content(&with, 0);
+    let criterion = cards
+        .select(&selector(
+            "#ab-criterion-A-immutable-input--source-comparison",
+        ))
+        .next()
+        .unwrap();
+    assert!(
+        criterion
+            .text()
+            .any(|s| s == "Compare input before and after validation.")
+    );
     assert_eq!(
         cards
             .select(&selector("#A-immutable-input .ab-graph-link"))
@@ -760,10 +811,16 @@ fn viewer_selection_requires_a_local_chapter_and_handles_an_empty_inventory() {
         "map.md",
         "# A Book without records",
     )]);
+    for setting in [json!(false), Value::Null, json!(""), json!("  ")] {
+        input[0]["config"]["preprocessor"]["anchorbook"]["anchor-graph-page"] = setting;
+        assert!(
+            preprocess(&input.to_string())
+                .unwrap_err()
+                .to_string()
+                .contains("anchor-graph-page must name a source chapter")
+        );
+    }
     for setting in [
-        json!(false),
-        Value::Null,
-        json!(""),
         json!("../graph.md"),
         json!("/graph.md"),
         json!("missing.md"),

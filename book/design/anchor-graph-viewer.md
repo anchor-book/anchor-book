@@ -8,7 +8,7 @@ A reader looking at an anchor may want to know why it exists. A reader changing 
 > Property: In a Book with a viewer, every validated record is reachable, including a record with no citations. Each displayed connection identifies its authored source and target. Readers can follow either end, distinguish a direct citation from a path through a decision, and open the corresponding definition in its chapter.
 > Authority: `R-readable-records`; `D-shared-record-rendering`
 > - Criterion `graph-fidelity` [test]: Compare displayed IDs and directed endpoint pairs with an independently specified fixture containing a direct citation, two paths to one requirement, two anchors sharing authority, an isolated record, and a cross-anchor proof exclusion. Expanding a path retains the intervening decision and displays each record once. Invalid inventory fails rendering.
-> - Criterion `record-navigation` [test]: Starting in the overview and from a nested chapter, find a record by title or ID, follow a citation in each direction, expand a two-step path, and open the correct definition. Reload a selection, use browser Back and Forward, and exercise an unknown selection and a Book served under a path prefix.
+> - Criterion `record-navigation` [test]: Starting in the overview and from a nested chapter, find a record by title or ID, follow a citation in each direction, expand a two-step path, and open the correct definition. From an anchor, follow a named verification criterion to its statement and required methods. Reload a selection, use browser Back and Forward, and exercise an unknown selection and a Book served under a path prefix.
 > - Criterion `text-navigation` [test]: Traverse the same fixture using keyboard-operated text links with scripting disabled. Check each relationship's direction and definition target in a narrow layout and in the combined print view, including a record with no referrers.
 
 ## The whole Book
@@ -25,6 +25,7 @@ A searchable list accompanies the map. It shows the record's title, ID, and owni
 | Select a neighbor in the map or either list | That neighbor becomes the focus. Arrows retain their authored direction, even when the reader follows a backlink. |
 | Choose **Trace through decisions** on an anchor or requirement | For an anchor, add the requirements cited by its decisions. For a requirement, add the anchors citing its decisions. Keep the intervening decisions, every distinct citation on those paths, and one node per record ID. The text names each path with “via” and the decision's title. |
 | Choose **Open in chapter** | Open the record's existing permalink so the reader can read its property, choice, or requirement in context. Browser Back returns to the selected record. |
+| Choose a link under **Verification criteria** on an anchor | Open that criterion in its defining chapter. The reader sees its statement, required methods and, for a proof, its scope. Back returns to the anchor in the viewer. |
 | Choose **Whole Book** | Restore the overview. Browser Back and Forward revisit selections. A copied viewer link opens with the same record in focus. |
 
 Outgoing records follow the author's citation order. Incoming records use the inventory's stable ID order. When either list is empty, the viewer says which direction is empty. Chapter membership, proof exclusions, verification results, and shared authority create no additional edges.
@@ -42,6 +43,14 @@ flowchart LR
 ```
 
 The diagram follows one decision from this requirement. In the viewer, selecting either anchor reveals its own citations. **Open in chapter** takes the reader to the full wording.
+
+## From a criterion to its evidence
+
+For example, select [the authority-validation anchor](../explore/anchor-graph.md#ab-graph-A-records-valid-authority) and open [`formal-authority`](rust-engine.md#ab-criterion-A-records-valid-authority--formal-authority). The criterion names the property of the production validator, the assumptions of its proof, and the exclusions covered by tests.
+
+In an evidence-enabled build, each required method opens the checks linked to that exact anchor and criterion. A test leads to the test function and its individual execution result. A proof leads to its formal claim, the model or specification it uses, the production functions it covers, and the verifier result for each linked function. Readers can inspect assumptions and exclusions and follow an excluded case to its covering criterion. If a verifier checked a separate model, the view identifies that boundary and any evidence connecting the model to production behavior.
+
+Each check links to its **run receipt**, the result identifying the check, evaluated inputs or revision, runner and version, executed scope, and outcome. The reader can follow the receipt to its supporting report when published and return to the originating criterion. For a proof, a successful target run, a verified function, and outstanding witness or sensitivity checks each have their own meaning. The criterion shows the state supplied by [verification](verification-evidence.md#book-build-evidence). It can stay unsatisfied after the target passes. Without a current result, the reader sees the outstanding obligation and its reason. These links are local to the selected criterion and leave the authority map's citation counts intact.
 
 ## Rendering and links
 

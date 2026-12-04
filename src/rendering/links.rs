@@ -47,3 +47,8 @@ pub(super) fn relative(from: &[String], to: &[String], id: &str) -> String {
     parts.extend(to[common..].iter().map(|s| encode(s)));
     format!("{}#{id}", parts.join("/"))
 }
+
+/// Two adjacent hyphens cannot occur inside a record or criterion ID.
+pub(super) fn criterion_fragment(anchor: &str, criterion: &str) -> String {
+    format!("ab-criterion-{anchor}--{criterion}")
+}

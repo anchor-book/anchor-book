@@ -504,6 +504,8 @@ proof-note payloads.
 
 The Book build supplies agents with the current state of deterministic checks and anchor evidence, under [A-build-current-evidence](system-overview.md#A-build-current-evidence). The library, CLI, versioned structured output, and rendered Book present the same evaluated model. Results retain stable identifiers, source locations, findings, per-method states, scope and limits, and checked or unchecked completion claims. The rendered Book shows this evidence beside criteria and keeps it separate from the agreed design and recorded milestone status.
 
+The [Anchor Graph Viewer](anchor-graph-viewer.md#from-a-criterion-to-its-evidence) uses the same handoff to link a criterion to its checks and their run receipts. A receipt identifies an individual test execution or proof result within the assessed run. A check used by multiple criteria retains its identity and scope at each point of use. An unavailable result or supporting artifact has an explicit state or availability message.
+
 The native project pipeline checks the Book, evaluates evidence, then hands the
 completed report to rendering. Verification either invokes the configured tools
 or consumes their reports from that pipeline run after validating their inputs

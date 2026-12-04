@@ -1,4 +1,8 @@
-use super::{GraphPage, html::escape, links};
+use super::{
+    GraphPage,
+    html::{escape, required_methods},
+    links,
+};
 use crate::records::{Record, RecordData, RecordInventory};
 use pulldown_cmark::{Event, Parser, TagEnd};
 use std::{collections::BTreeMap, fmt::Write, path::Path};
@@ -115,6 +119,22 @@ pub(super) fn viewer(
             inventory.backlinks(id).iter().map(String::as_str),
             inventory,
         );
+        if let RecordData::Anchor(anchor) = record.data() {
+            out.push_str("<section class=\"graph-criteria\"><h4>Verification criteria</h4><ul>");
+            for criterion in &anchor.criteria {
+                let target = links::criterion_fragment(id, &criterion.id);
+                let href = links::relative(&routes[page.source], &routes[path], &target);
+                write!(
+                    out,
+                    "<li><a href=\"{}\">{}</a> <small>Required verification: {}</small></li>",
+                    escape(&href),
+                    escape(&criterion.id),
+                    required_methods(criterion)
+                )
+                .expect("writing to String");
+            }
+            out.push_str("</ul></section>");
+        }
         writeln!(
             out,
             "<p><a class=\"graph-definition\" href=\"{}\">Open in chapter</a> · \

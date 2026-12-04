@@ -92,6 +92,23 @@ def read_text(page):
     expect(page).to_have_url((BOOK / "print.html").as_uri() + "#" + REQUIREMENT)
 
 
+def open_proof_criterion(page, interactive):
+    anchor = "A-records-valid-authority"
+    selected = GRAPH + "#ab-graph-" + anchor
+    page.goto(selected)
+    entry = page.locator(".graph-relations" if interactive else "#ab-graph-" + anchor)
+    entry.get_by_role("link", name="formal-authority", exact=True).press("Enter")
+    target = "ab-criterion-" + anchor + "--formal-authority"
+    expect(page).to_have_url((BOOK / "design/rust-engine.html").as_uri() + "#" + target)
+    criterion = page.locator("#" + target)
+    expect(criterion).to_be_visible()
+    expect(criterion).to_contain_text("Required verification: proof")
+    expect(criterion.locator(".ab-proof-scope")).to_contain_text("Assumptions")
+    page.go_back()
+    expect(page).to_have_url(selected)
+    expect(entry.get_by_role("link", name="formal-authority", exact=True)).to_be_visible()
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
@@ -99,10 +116,13 @@ if __name__ == "__main__":
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         read_map(page)
+        open_proof_criterion(page, interactive=True)
         mobile = browser.new_page(viewport={"width": 390, "height": 844}, color_scheme="dark")
         mobile.on("pageerror", lambda error: errors.append(str(error)))
         read_narrow(mobile)
-        read_text(browser.new_page(java_script_enabled=False, viewport={"width": 390, "height": 844}))
+        text_page = browser.new_page(java_script_enabled=False, viewport={"width": 390, "height": 844})
+        read_text(text_page)
+        open_proof_criterion(text_page, interactive=False)
         assert not errors, errors
         browser.close()
-    print("Passed graph navigation, chapter links, history, narrow layout, script-free traversal, and print.")
+    print("Passed graph navigation, criterion and chapter links, history, narrow layout, script-free traversal, and print.")

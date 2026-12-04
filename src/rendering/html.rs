@@ -1,5 +1,5 @@
 use super::links;
-use crate::records::{Record, RecordData, RecordInventory, RecordKind};
+use crate::records::{Criterion, Record, RecordData, RecordInventory, RecordKind};
 use pulldown_cmark::{Event, LinkType, Options, Parser, Tag, TagEnd};
 use std::{collections::BTreeMap, fmt::Write, path::Path};
 
@@ -37,6 +37,15 @@ fn field(label: &str, text: &str, context: Context<'_>) -> String {
         "<div class=\"ab-field\"><h4>{label}</h4>{}</div>",
         paragraphs(text, context)
     )
+}
+
+pub(super) fn required_methods(criterion: &Criterion) -> String {
+    criterion
+        .verification
+        .iter()
+        .map(|method| method.as_str())
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 /// A link destination that is safe to emit, with chapter links resolved as
@@ -221,12 +230,7 @@ pub(super) fn record(
                 "<div class=\"ab-field\"><h4>Verification criteria</h4><ol class=\"ab-criteria\">",
             );
             for criterion in &anchor.criteria {
-                let methods = criterion
-                    .verification
-                    .iter()
-                    .map(|method| method.as_str())
-                    .collect::<Vec<_>>()
-                    .join(", ");
+                let methods = required_methods(criterion);
                 let scope = criterion.scope.as_ref().map_or(String::new(), |scope| {
                     let mut items = String::from("<dl class=\"ab-proof-scope\">");
                     for (label, text) in [
@@ -243,7 +247,8 @@ pub(super) fn record(
                 });
                 write!(
                     out,
-                    "<li><code class=\"ab-criterion-id\">{}</code>{}{scope}<p>Required verification: {methods}</p></li>",
+                    "<li id=\"{}\"><code class=\"ab-criterion-id\">{}</code>{}{scope}<p>Required verification: {methods}</p></li>",
+                    links::criterion_fragment(record.id(), &criterion.id),
                     escape(&criterion.id),
                     paragraphs(&criterion.statement, context)
                 )
