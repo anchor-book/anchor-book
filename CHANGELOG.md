@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.1.3](https://github.com/anchor-book/anchor-book/compare/v0.1.2...v0.1.3) - 2026-12-04
+
+### Added
+
+- link graph anchors to criteria and design evidence receipts
+- add an interactive Anchor Graph chapter to the Book
+
 ### Added
 
 - Books can set `anchor-graph-page` under `[preprocessor.anchorbook]` in `book.toml` to generate an interactive map and a linked text index from their records. Readers can trace citations in either direction and open individual verification criteria from an anchor.
